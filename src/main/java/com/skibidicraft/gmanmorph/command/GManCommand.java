@@ -13,6 +13,7 @@ import com.skibidicraft.gmanmorph.network.S2COpenMenuPacket;
 import com.skibidicraft.gmanmorph.portal.AlphaHillsBaseBuilder;
 import com.skibidicraft.gmanmorph.portal.CityHQBuilder;
 import com.skibidicraft.gmanmorph.portal.CityPortalManager;
+import com.skibidicraft.gmanmorph.portal.LandmarkKind;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -118,18 +119,63 @@ public final class GManCommand {
                             CityPortalManager.resetAlphaHillsBase(ctx.getSource().getPlayerOrException());
                             return 1;
                         })))
+                .then(Commands.literal("loc")
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(
+                                        java.util.Arrays.stream(LandmarkKind.values()).map(k -> k.id).toList(), b))
+                                .executes(ctx -> {
+                                    LandmarkKind k = LandmarkKind.byId(StringArgumentType.getString(ctx, "id"));
+                                    if (k == null) return 0;
+                                    CityPortalManager.teleportToLandmark(ctx.getSource().getPlayerOrException(), k);
+                                    return 1;
+                                })
+                                .then(Commands.literal("tp").executes(ctx -> {
+                                    LandmarkKind k = LandmarkKind.byId(StringArgumentType.getString(ctx, "id"));
+                                    if (k == null) return 0;
+                                    CityPortalManager.teleportToLandmark(ctx.getSource().getPlayerOrException(), k);
+                                    return 1;
+                                }))
+                                .then(Commands.literal("build").executes(ctx -> {
+                                    LandmarkKind k = LandmarkKind.byId(StringArgumentType.getString(ctx, "id"));
+                                    if (k == null) return 0;
+                                    CityPortalManager.buildLandmarkNearPlayer(ctx.getSource().getPlayerOrException(), k);
+                                    return 1;
+                                }))
+                                .then(Commands.literal("reset").executes(ctx -> {
+                                    LandmarkKind k = LandmarkKind.byId(StringArgumentType.getString(ctx, "id"));
+                                    if (k == null) return 0;
+                                    CityPortalManager.resetLandmark(ctx.getSource().getPlayerOrException(), k);
+                                    return 1;
+                                }))))
                 .then(Commands.literal("resetbase").executes(ctx -> {
                     ServerPlayer sp = ctx.getSource().getPlayerOrException();
                     var data = com.skibidicraft.gmanmorph.portal.CityPortalSavedData.get(sp.server.overworld());
-                    if (sp.level().dimension().equals(CityPortalManager.LOST_CITY_DIM) && data.cityHq != null) {
-                        boolean closerToHq = data.alphaBase == null || !data.alphaInCity
-                                || sp.blockPosition().distSqr(data.cityHq) <= sp.blockPosition().distSqr(data.alphaBase);
-                        if (closerToHq) {
-                            CityPortalManager.resetAllianceHQ(sp);
-                            return 1;
+                    boolean inCity = sp.level().dimension().equals(CityPortalManager.LOST_CITY_DIM);
+                    double bestDistSq = 64.0 * 64.0;
+                    String bestKind = null;
+                    if (data.alphaBase != null && data.alphaInCity == inCity) {
+                        double d = sp.blockPosition().distSqr(data.alphaBase);
+                        if (d < bestDistSq) { bestDistSq = d; bestKind = "alpha"; }
+                    }
+                    net.minecraft.core.BlockPos hqPos = inCity ? data.cityHq : (data.overworldHq != null ? data.overworldHq : data.standaloneHqPos);
+                    if (hqPos != null) {
+                        double d = sp.blockPosition().distSqr(hqPos);
+                        if (d < bestDistSq) { bestDistSq = d; bestKind = "hq"; }
+                    }
+                    for (var e : data.landmarks.entrySet()) {
+                        if (e.getValue().inCity == inCity) {
+                            double d = sp.blockPosition().distSqr(e.getValue().pos);
+                            if (d < bestDistSq) { bestDistSq = d; bestKind = e.getKey(); }
                         }
                     }
-                    CityPortalManager.resetAlphaHillsBase(sp);
+                    if ("hq".equals(bestKind)) {
+                        CityPortalManager.resetAllianceHQ(sp);
+                    } else if (bestKind != null && !"alpha".equals(bestKind)) {
+                        LandmarkKind lk = LandmarkKind.byId(bestKind);
+                        if (lk != null) CityPortalManager.resetLandmark(sp, lk);
+                    } else {
+                        CityPortalManager.resetAlphaHillsBase(sp);
+                    }
                     return 1;
                 }))
                 .then(Commands.literal("hq")

@@ -5,6 +5,7 @@ import com.skibidicraft.gmanmorph.network.C2SMorphActionPacket;
 import com.skibidicraft.gmanmorph.network.C2SMorphActionPacket.Action;
 import com.skibidicraft.gmanmorph.network.GManNetwork;
 import com.skibidicraft.gmanmorph.portal.CityPortalManager;
+import com.skibidicraft.gmanmorph.portal.LandmarkKind;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -17,14 +18,24 @@ import net.minecraft.world.level.Level;
 public class LocationsScreen extends Screen {
     private static final int PANEL_BG = 0xEC0D1017;
     private static final int GOLD = 0xFFF5B727;
-    private static final int CARD_H = 28;
-    private static final int CARD_GAP = 4;
-    private static final int CARDS_TOP = 20;
+    private static final int CARDS_TOP = 37;
+    private static final int CARD_H = 27;
+    private static final int CARD_GAP = 3;
     private static final int RESET_W = 72;
     private static final int RESET_GAP = 4;
 
+    private static int selectedTab = 0; // 0 = Main, 1 = Faction Bases, 2 = Memes & Secrets
+
     private int px, py, pw, ph;
     private Button navBtn;
+
+    private static final LandmarkKind[] FACTION_KINDS = {
+            LandmarkKind.CAMERA_BASE, LandmarkKind.TV_BASE,
+            LandmarkKind.SPEAKER_BASE, LandmarkKind.ASTRO_CITADEL
+    };
+    private static final LandmarkKind[] MEME_KINDS = {
+            LandmarkKind.SKIBIDI_CATHEDRAL, LandmarkKind.EP1_BATHROOM
+    };
 
     public LocationsScreen() {
         super(Component.translatable("gui.gman_morph.locations_title"));
@@ -33,7 +44,7 @@ public class LocationsScreen extends Screen {
     @Override
     protected void init() {
         pw = Math.min(this.width - 12, 420);
-        ph = Math.min(this.height - 8, 232);
+        ph = Math.min(this.height - 6, 234);
         px = (this.width - pw) / 2;
         py = (this.height - ph) / 2;
 
@@ -41,57 +52,120 @@ public class LocationsScreen extends Screen {
         int tpW = innerW - RESET_W - RESET_GAP;
         int lx = px + 10;
         int rx = lx + tpW + RESET_GAP;
-        int y = py + CARDS_TOP;
+
+        // Top 3-tab bar
+        int tgap = 4;
+        int tw = (innerW - tgap * 2) / 3;
+        String[] tabKeys = {"gui.gman_morph.loc_tab_main", "gui.gman_morph.loc_tab_factions", "gui.gman_morph.loc_tab_memes"};
+        for (int t = 0; t < 3; t++) {
+            final int tabIdx = t;
+            int bx = lx + t * (tw + tgap);
+            int curW = (t < 2) ? tw : (innerW - (tw + tgap) * 2);
+            String prefix = (selectedTab == t) ? "§e" : "§7";
+            this.addRenderableWidget(Button.builder(
+                    Component.literal(prefix + Component.translatable(tabKeys[t]).getString()), b -> {
+                        selectedTab = tabIdx;
+                        if (minecraft != null) {
+                            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.1f));
+                            this.rebuildWidgets();
+                        }
+                    }).bounds(bx, py + 17, curW, 16).build());
+        }
 
         String resetText = Component.translatable("gui.gman_morph.loc_reset").getString();
         boolean hasCity = GManClientState.hasLostCityDim();
+        int y = py + CARDS_TOP;
 
-        // 4 split location rows: left Teleport card + right 1-click Reset/Repair button
-        Action[] tpActions = {Action.TELEPORT_ALPHA, Action.TELEPORT_HQ, Action.TELEPORT_PORTAL, Action.TELEPORT_CITY};
-        Action[] resetActions = {Action.RESET_ALPHA, Action.RESET_HQ, Action.RESET_PORTAL, Action.RESET_CITY};
-        String[] resetColors = {"§a", "§e", "§b", hasCity ? "§2" : "§7"};
-
-        for (int i = 0; i < 4; i++) {
-            final Action tpAct = tpActions[i];
-            final Action rsAct = resetActions[i];
-            Button tpBtn = this.addRenderableWidget(Button.builder(Component.empty(), b -> {
-                GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(tpAct));
-                this.onClose();
-            }).bounds(lx, y, tpW, CARD_H).build());
-            Button rsBtn = this.addRenderableWidget(Button.builder(
-                    Component.literal(resetColors[i] + resetText), b -> {
-                        GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(rsAct));
-                        this.onClose();
-                    }).bounds(rx, y, RESET_W, CARD_H).build());
-            if (i == 3) {
-                tpBtn.active = hasCity;
-                rsBtn.active = hasCity;
+        if (selectedTab == 0) {
+            Action[] tpActions = {Action.TELEPORT_ALPHA, Action.TELEPORT_HQ, Action.TELEPORT_PORTAL, Action.TELEPORT_CITY};
+            Action[] resetActions = {Action.RESET_ALPHA, Action.RESET_HQ, Action.RESET_PORTAL, Action.RESET_CITY};
+            String[] resetColors = {"§a", "§e", "§b", hasCity ? "§2" : "§7"};
+            for (int i = 0; i < 4; i++) {
+                final Action tpAct = tpActions[i];
+                final Action rsAct = resetActions[i];
+                Button tpBtn = this.addRenderableWidget(Button.builder(Component.empty(), b -> {
+                    GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(tpAct));
+                    this.onClose();
+                }).bounds(lx, y, tpW, CARD_H).build());
+                Button rsBtn = this.addRenderableWidget(Button.builder(
+                        Component.literal(resetColors[i] + resetText), b -> {
+                            GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(rsAct));
+                            this.onClose();
+                        }).bounds(rx, y, RESET_W, CARD_H).build());
+                if (i == 3) {
+                    tpBtn.active = hasCity;
+                    rsBtn.active = hasCity;
+                }
+                y += CARD_H + CARD_GAP;
             }
-            y += CARD_H + CARD_GAP;
+            int bgap = 4;
+            int bw = (innerW - bgap * 2) / 3;
+            this.addRenderableWidget(Button.builder(
+                    Component.literal("§a" + Component.translatable("gui.gman_morph.loc_build_alpha").getString()), b -> {
+                        GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.BUILD_ALPHA));
+                        this.onClose();
+                    }).bounds(lx, py + 157, bw, 18).build());
+            this.addRenderableWidget(Button.builder(
+                    Component.literal("§6" + Component.translatable("gui.gman_morph.loc_build_hq").getString()), b -> {
+                        GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.BUILD_HQ));
+                        this.onClose();
+                    }).bounds(lx + bw + bgap, py + 157, bw, 18).build());
+            this.addRenderableWidget(Button.builder(
+                    Component.literal("§b" + Component.translatable("gui.gman_morph.loc_build_portal").getString()), b -> {
+                        GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.BUILD_PORTAL));
+                        this.onClose();
+                    }).bounds(lx + (bw + bgap) * 2, py + 157, innerW - (bw + bgap) * 2, 18).build());
+        } else if (selectedTab == 1) {
+            for (LandmarkKind k : FACTION_KINDS) {
+                this.addRenderableWidget(Button.builder(Component.empty(), b -> {
+                    GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.TELEPORT_LANDMARK, k.id));
+                    this.onClose();
+                }).bounds(lx, y, tpW, CARD_H).build());
+                this.addRenderableWidget(Button.builder(
+                        Component.literal(k.chatColor + resetText), b -> {
+                            GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.RESET_LANDMARK, k.id));
+                            this.onClose();
+                        }).bounds(rx, y, RESET_W, CARD_H).build());
+                y += CARD_H + CARD_GAP;
+            }
+            int bgap = 3;
+            int bw = (innerW - bgap * 3) / 4;
+            for (int i = 0; i < FACTION_KINDS.length; i++) {
+                final LandmarkKind k = FACTION_KINDS[i];
+                int bx = lx + i * (bw + bgap);
+                int curW = (i < 3) ? bw : (innerW - (bw + bgap) * 3);
+                this.addRenderableWidget(Button.builder(
+                        Component.literal(k.chatColor + Component.translatable(k.langBase() + ".build").getString()), b -> {
+                            GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.BUILD_LANDMARK, k.id));
+                            this.onClose();
+                        }).bounds(bx, py + 157, curW, 18).build());
+            }
+        } else {
+            for (LandmarkKind k : MEME_KINDS) {
+                this.addRenderableWidget(Button.builder(Component.empty(), b -> {
+                    GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.TELEPORT_LANDMARK, k.id));
+                    this.onClose();
+                }).bounds(lx, y, tpW, CARD_H).build());
+                this.addRenderableWidget(Button.builder(
+                        Component.literal(k.chatColor + resetText), b -> {
+                            GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.RESET_LANDMARK, k.id));
+                            this.onClose();
+                        }).bounds(rx, y, RESET_W, CARD_H).build());
+                y += CARD_H + CARD_GAP;
+            }
+            int bgap = 5;
+            int bw = (innerW - bgap) / 2;
+            for (int i = 0; i < MEME_KINDS.length; i++) {
+                final LandmarkKind k = MEME_KINDS[i];
+                int bx = lx + i * (bw + bgap);
+                int curW = (i == 0) ? bw : (innerW - bw - bgap);
+                this.addRenderableWidget(Button.builder(
+                        Component.literal(k.chatColor + Component.translatable(k.langBase() + ".build").getString()), b -> {
+                            GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.BUILD_LANDMARK, k.id));
+                            this.onClose();
+                        }).bounds(bx, py + 157, curW, 18).build());
+            }
         }
-        y += 2;
-
-        // Build Here buttons (3 equal columns)
-        int bgap = 5;
-        int bw = (innerW - bgap * 2) / 3;
-        this.addRenderableWidget(Button.builder(
-                Component.literal("§a" + Component.translatable("gui.gman_morph.loc_build_alpha").getString()), b -> {
-                    GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.BUILD_ALPHA));
-                    this.onClose();
-                }).bounds(lx, y, bw, 19).build());
-
-        this.addRenderableWidget(Button.builder(
-                Component.literal("§6" + Component.translatable("gui.gman_morph.loc_build_hq").getString()), b -> {
-                    GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.BUILD_HQ));
-                    this.onClose();
-                }).bounds(lx + bw + bgap, y, bw, 19).build());
-
-        this.addRenderableWidget(Button.builder(
-                Component.literal("§b" + Component.translatable("gui.gman_morph.loc_build_portal").getString()), b -> {
-                    GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.BUILD_PORTAL));
-                    this.onClose();
-                }).bounds(lx + (bw + bgap) * 2, y, innerW - (bw + bgap) * 2, 19).build());
-        y += 24;
 
         // HUD Compass Arrow Toggle
         navBtn = this.addRenderableWidget(Button.builder(Component.empty(), b -> {
@@ -100,14 +174,14 @@ public class LocationsScreen extends Screen {
             if (minecraft != null) {
                 minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, on ? 1.25f : 0.9f));
             }
-        }).bounds(lx, y, innerW, 19).build());
+        }).bounds(lx, py + 179, innerW, 18).build());
         updateNavLabel();
 
         // Bottom Back button
         this.addRenderableWidget(Button.builder(
                 Component.translatable("gui.gman_morph.back_menu"), b -> {
                     if (minecraft != null) minecraft.setScreen(new GManMorphScreen());
-                }).bounds(px + pw / 2 - 58, py + ph - 24, 116, 18).build());
+                }).bounds(px + pw / 2 - 58, py + ph - 22, 116, 18).build());
     }
 
     private void updateNavLabel() {
@@ -128,55 +202,100 @@ public class LocationsScreen extends Screen {
         return base;
     }
 
+    private void drawCardOverlay(GuiGraphics gg, int lx, int cy, int cardCenterX, int maxW,
+                                 int accentColor, String title, String sub) {
+        gg.fill(lx + 1, cy + 1, lx + 4, cy + CARD_H - 1, accentColor);
+        String ttl = this.font.width(title) > maxW ? this.font.plainSubstrByWidth(title, maxW - 4) + ".." : title;
+        gg.drawCenteredString(this.font, ttl, cardCenterX, cy + 4, 0xFFFFFFFF);
+        String s = this.font.width(sub) > maxW ? this.font.plainSubstrByWidth(sub, maxW - 4) + ".." : sub;
+        gg.drawCenteredString(this.font, s, cardCenterX, cy + 15, 0xFFB0C4DE);
+    }
+
     @Override
     public void render(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(gg);
         gg.fill(px, py, px + pw, py + ph, PANEL_BG);
         gg.renderOutline(px, py, pw, ph, GOLD);
 
-        gg.drawCenteredString(this.font, this.title, px + pw / 2, py + 7, 0xFFFFE57F);
+        gg.drawCenteredString(this.font, this.title, px + pw / 2, py + 5, 0xFFFFE57F);
 
         super.render(gg, mouseX, mouseY, partialTick);
 
-        // Colored accent stripes + crisp two-line title & live coords/distance centered inside each left Teleport card
         int innerW = pw - 20;
         int tpW = innerW - RESET_W - RESET_GAP;
         int lx = px + 10;
         int cardCenterX = lx + tpW / 2;
         int maxW = tpW - 14;
-        int y = py + CARDS_TOP;
+
+        // Gold highlight outline around active tab
+        int tgap = 4;
+        int tw = (innerW - tgap * 2) / 3;
+        int activeBx = lx + selectedTab * (tw + tgap);
+        int activeW = (selectedTab < 2) ? tw : (innerW - (tw + tgap) * 2);
+        gg.renderOutline(activeBx, py + 17, activeW, 16, GOLD);
+
         boolean inCity = minecraft != null && minecraft.player != null
                 && minecraft.player.level().dimension().equals(CityPortalManager.LOST_CITY_DIM);
         boolean inOw = minecraft != null && minecraft.player != null
                 && minecraft.player.level().dimension().equals(Level.OVERWORLD);
 
-        BlockPos alphaTarget = GManClientState.getAlphaBase();
-        boolean alphaSameDim = GManClientState.isAlphaInCity() ? inCity : inOw;
-        BlockPos hqTarget = GManClientState.hasLostCityDim() ? GManClientState.getCityHq() : GManClientState.getOverworldHq();
-        boolean hqSameDim = GManClientState.hasLostCityDim() ? inCity : inOw;
-
-        String[] titles = {
-                "§a✦ " + Component.translatable("gui.gman_morph.loc_tp_alpha").getString(),
-                "§e✦ " + Component.translatable("gui.gman_morph.loc_tp_hq").getString(),
-                "§b✦ " + Component.translatable("gui.gman_morph.loc_tp_portal").getString(),
-                (GManClientState.hasLostCityDim() ? "§2✦ " : "§7✦ ") + Component.translatable("gui.gman_morph.loc_tp_city").getString()
-        };
-        String[] subs = {
-                coordHint(alphaTarget, alphaSameDim, "gui.gman_morph.loc_sub_alpha"),
-                coordHint(hqTarget, hqSameDim, "gui.gman_morph.loc_sub_hq"),
-                coordHint(GManClientState.getOverworldPortal(), inOw, "gui.gman_morph.loc_sub_portal"),
-                coordHint(GManClientState.getCityPortal(), inCity, "gui.gman_morph.loc_sub_city")
-        };
-        int[] cols = {0xFF55FF66, 0xFFFFD93D, 0xFF22DDFF, 0xFF44FF88};
-        for (int i = 0; i < 4; i++) {
-            int cy = y + i * (CARD_H + CARD_GAP);
-            gg.fill(lx + 1, cy + 1, lx + 4, cy + CARD_H - 1, cols[i]);
-            String ttl = titles[i];
-            if (this.font.width(ttl) > maxW) ttl = this.font.plainSubstrByWidth(ttl, maxW - 4) + "..";
-            gg.drawCenteredString(this.font, ttl, cardCenterX, cy + 4, 0xFFFFFFFF);
-            String sub = subs[i];
-            if (this.font.width(sub) > maxW) sub = this.font.plainSubstrByWidth(sub, maxW - 4) + "..";
-            gg.drawCenteredString(this.font, sub, cardCenterX, cy + 16, 0xFFB0C4DE);
+        int y = py + CARDS_TOP;
+        if (selectedTab == 0) {
+            BlockPos alphaTarget = GManClientState.getAlphaBase();
+            boolean alphaSameDim = GManClientState.isAlphaInCity() ? inCity : inOw;
+            BlockPos hqTarget = GManClientState.hasLostCityDim() ? GManClientState.getCityHq() : GManClientState.getOverworldHq();
+            boolean hqSameDim = GManClientState.hasLostCityDim() ? inCity : inOw;
+            String[] titles = {
+                    "§a✦ " + Component.translatable("gui.gman_morph.loc_tp_alpha").getString(),
+                    "§e✦ " + Component.translatable("gui.gman_morph.loc_tp_hq").getString(),
+                    "§b✦ " + Component.translatable("gui.gman_morph.loc_tp_portal").getString(),
+                    (GManClientState.hasLostCityDim() ? "§2✦ " : "§7✦ ") + Component.translatable("gui.gman_morph.loc_tp_city").getString()
+            };
+            String[] subs = {
+                    coordHint(alphaTarget, alphaSameDim, "gui.gman_morph.loc_sub_alpha"),
+                    coordHint(hqTarget, hqSameDim, "gui.gman_morph.loc_sub_hq"),
+                    coordHint(GManClientState.getOverworldPortal(), inOw, "gui.gman_morph.loc_sub_portal"),
+                    coordHint(GManClientState.getCityPortal(), inCity, "gui.gman_morph.loc_sub_city")
+            };
+            int[] cols = {0xFF55FF66, 0xFFFFD93D, 0xFF22DDFF, 0xFF44FF88};
+            for (int i = 0; i < 4; i++) {
+                drawCardOverlay(gg, lx, y + i * (CARD_H + CARD_GAP), cardCenterX, maxW, cols[i], titles[i], subs[i]);
+            }
+        } else if (selectedTab == 1) {
+            for (int i = 0; i < FACTION_KINDS.length; i++) {
+                LandmarkKind k = FACTION_KINDS[i];
+                BlockPos pos = GManClientState.getLandmarkPos(k.id);
+                boolean sameDim = GManClientState.isLandmarkInCity(k.id) ? inCity : inOw;
+                String title = k.chatColor + "✦ " + Component.translatable(k.langBase()).getString();
+                String sub = coordHint(pos, sameDim, k.langBase() + ".sub");
+                drawCardOverlay(gg, lx, y + i * (CARD_H + CARD_GAP), cardCenterX, maxW, 0xFF000000 | k.colorRgb, title, sub);
+            }
+        } else {
+            for (int i = 0; i < MEME_KINDS.length; i++) {
+                LandmarkKind k = MEME_KINDS[i];
+                BlockPos pos = GManClientState.getLandmarkPos(k.id);
+                boolean sameDim = GManClientState.isLandmarkInCity(k.id) ? inCity : inOw;
+                String title = k.chatColor + "✦ " + Component.translatable(k.langBase()).getString();
+                String sub = coordHint(pos, sameDim, k.langBase() + ".sub");
+                drawCardOverlay(gg, lx, y + i * (CARD_H + CARD_GAP), cardCenterX, maxW, 0xFF000000 | k.colorRgb, title, sub);
+            }
+            // Secret tips box in the open space below the 2 meme cards
+            int tipY = py + 98;
+            int tipH = 54;
+            gg.fill(lx, tipY, lx + innerW, tipY + tipH, 0xD0141A24);
+            gg.renderOutline(lx, tipY, innerW, tipH, 0xFF3E556B);
+            gg.drawCenteredString(this.font, Component.translatable("gui.gman_morph.meme_tips_title"), px + pw / 2, tipY + 6, 0xFFFFE57F);
+            String[] lines = {
+                    Component.translatable("gui.gman_morph.meme_tip_1").getString(),
+                    Component.translatable("gui.gman_morph.meme_tip_2").getString(),
+                    Component.translatable("gui.gman_morph.meme_tip_3").getString()
+            };
+            for (int i = 0; i < lines.length; i++) {
+                String line = this.font.width(lines[i]) > innerW - 14
+                        ? this.font.plainSubstrByWidth(lines[i], innerW - 18) + ".."
+                        : lines[i];
+                gg.drawCenteredString(this.font, line, px + pw / 2, tipY + 19 + i * 11, 0xFFC5D6E8);
+            }
         }
     }
 

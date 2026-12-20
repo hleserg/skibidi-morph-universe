@@ -1,0 +1,60 @@
+package com.skibidicraft.gmanmorph.portal;
+
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Locale;
+
+public enum LandmarkKind {
+    CAMERA_BASE("camera", 0x33BBFF, "§b", 1, 96, -72, 16, 15, 19, 0.5, 10.5, 180.0f, 22.0),
+    TV_BASE("tv", 0xBB55FF, "§d", 1, -96, -72, 16, 15, 20, 0.5, 10.5, 180.0f, 22.0),
+    SPEAKER_BASE("speaker", 0xFF3344, "§c", 1, 118, 22, 15, 14, 19, 0.5, 9.5, 180.0f, 20.0),
+    ASTRO_CITADEL("astro", 0xFF6622, "§6", 1, -118, 22, 16, 16, 22, 0.5, 10.5, 180.0f, 22.0),
+    SKIBIDI_CATHEDRAL("cathedral", 0xFFDD44, "§e", 2, 68, 108, 13, 15, 21, 0.5, 10.5, 180.0f, 20.0),
+    EP1_BATHROOM("bathroom", 0x55FF88, "§a", 2, -68, 108, 11, 12, 15, 0.5, 6.5, 180.0f, 16.0);
+
+    public final String id;
+    public final int colorRgb;
+    public final String chatColor;
+    public final int tabIndex;
+    public final int defaultOffX;
+    public final int defaultOffZ;
+    public final int halfX;
+    public final int halfZ;
+    public final int maxHeight;
+    public final double tpOffsetX;
+    public final double tpOffsetZ;
+    public final float tpYaw;
+    public final double buildDistance;
+
+    LandmarkKind(String id, int colorRgb, String chatColor, int tabIndex,
+                 int defaultOffX, int defaultOffZ,
+                 int halfX, int halfZ, int maxHeight,
+                 double tpOffsetX, double tpOffsetZ, float tpYaw, double buildDistance) {
+        this.id = id;
+        this.colorRgb = colorRgb;
+        this.chatColor = chatColor;
+        this.tabIndex = tabIndex;
+        this.defaultOffX = defaultOffX;
+        this.defaultOffZ = defaultOffZ;
+        this.halfX = halfX;
+        this.halfZ = halfZ;
+        this.maxHeight = maxHeight;
+        this.tpOffsetX = tpOffsetX;
+        this.tpOffsetZ = tpOffsetZ;
+        this.tpYaw = tpYaw;
+        this.buildDistance = buildDistance;
+    }
+
+    public String langBase() {
+        return "landmark.gman_morph." + id;
+    }
+
+    public static @Nullable LandmarkKind byId(@Nullable String id) {
+        if (id == null || id.isEmpty()) return null;
+        String lower = id.toLowerCase(Locale.ROOT);
+        for (LandmarkKind k : values()) {
+            if (k.id.equals(lower)) return k;
+        }
+        return null;
+    }
+}

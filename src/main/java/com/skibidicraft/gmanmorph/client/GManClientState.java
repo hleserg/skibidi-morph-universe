@@ -4,6 +4,7 @@ import com.skibidicraft.gmanmorph.client.render.GManMorphAnimatable;
 import com.skibidicraft.gmanmorph.client.render.GManMorphRenderer;
 import com.skibidicraft.gmanmorph.client.render.GManVisualEffects;
 import com.skibidicraft.gmanmorph.morph.*;
+import com.skibidicraft.gmanmorph.network.S2CSyncLocationsPacket.LandmarkSync;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -35,6 +36,8 @@ public final class GManClientState {
     @Nullable private static BlockPos cityHq = null;
     @Nullable private static BlockPos alphaBase = null;
     private static boolean alphaInCity = false;
+    private static final Map<String, BlockPos> LANDMARK_POS = new ConcurrentHashMap<>();
+    private static final Map<String, Boolean> LANDMARK_IN_CITY = new ConcurrentHashMap<>();
     private static boolean navigatorEnabled = true;
     private static boolean navPrefLoaded = false;
 
@@ -121,7 +124,8 @@ public final class GManClientState {
                                     @Nullable BlockPos cPortal,
                                     @Nullable BlockPos cHq,
                                     @Nullable BlockPos aBase,
-                                    boolean aInCity) {
+                                    boolean aInCity,
+                                    Map<String, LandmarkSync> landmarks) {
         hasLostCityDim = hasCity;
         overworldPortal = owPortal;
         overworldHq = owHq;
@@ -129,6 +133,14 @@ public final class GManClientState {
         cityHq = cHq;
         alphaBase = aBase;
         alphaInCity = aInCity;
+        LANDMARK_POS.clear();
+        LANDMARK_IN_CITY.clear();
+        if (landmarks != null) {
+            for (Map.Entry<String, LandmarkSync> e : landmarks.entrySet()) {
+                LANDMARK_POS.put(e.getKey(), e.getValue().pos());
+                LANDMARK_IN_CITY.put(e.getKey(), e.getValue().inCity());
+            }
+        }
     }
 
     public static boolean hasLostCityDim() { return hasLostCityDim; }
@@ -138,6 +150,8 @@ public final class GManClientState {
     public static @Nullable BlockPos getCityHq() { return cityHq; }
     public static @Nullable BlockPos getAlphaBase() { return alphaBase; }
     public static boolean isAlphaInCity() { return alphaInCity; }
+    public static @Nullable BlockPos getLandmarkPos(String id) { return LANDMARK_POS.get(id); }
+    public static boolean isLandmarkInCity(String id) { return Boolean.TRUE.equals(LANDMARK_IN_CITY.get(id)); }
 
     private static Path navFile() {
         return FMLPaths.CONFIGDIR.get().resolve("gman_morph_nav.txt");
@@ -183,6 +197,8 @@ public final class GManClientState {
         cityHq = null;
         alphaBase = null;
         alphaInCity = false;
+        LANDMARK_POS.clear();
+        LANDMARK_IN_CITY.clear();
         renderingInventory = false;
         wasHoldDown = false;
         heldSlotClient = -1;

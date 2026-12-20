@@ -4,10 +4,12 @@ import com.skibidicraft.gmanmorph.GManMorphMod;
 import com.skibidicraft.gmanmorph.entity.BaseNpcEntity;
 import com.skibidicraft.gmanmorph.morph.GManSounds;
 import com.skibidicraft.gmanmorph.morph.MorphManager;
+import com.skibidicraft.gmanmorph.morph.TitleUtil;
 import com.skibidicraft.gmanmorph.network.GManNetwork;
 import com.skibidicraft.gmanmorph.network.S2CSpawnEffectPacket;
 import com.skibidicraft.gmanmorph.network.S2CSpawnEffectPacket.EffectKind;
 import com.skibidicraft.gmanmorph.network.S2CSyncLocationsPacket;
+import com.skibidicraft.gmanmorph.network.S2CSyncLocationsPacket.LandmarkSync;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -42,6 +44,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.ITeleporter;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.function.Function;
 
 public final class CityPortalManager {
@@ -59,9 +63,13 @@ public final class CityPortalManager {
         boolean hasCity = sp.server.getLevel(LOST_CITY_DIM) != null;
         BlockPos owHq = data.overworldHq != null ? data.overworldHq : data.standaloneHqPos;
         BlockPos cHq = data.cityHq != null ? data.cityHq : (data.cityPortal != null ? data.cityPortal.offset(18, 0, 0) : null);
+        Map<String, LandmarkSync> lms = new LinkedHashMap<>();
+        for (Map.Entry<String, CityPortalSavedData.LandmarkRecord> e : data.landmarks.entrySet()) {
+            lms.put(e.getKey(), new LandmarkSync(e.getValue().pos, e.getValue().inCity));
+        }
         GManNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp),
                 new S2CSyncLocationsPacket(hasCity, data.overworldPortal, owHq, data.cityPortal, cHq,
-                        data.alphaBase, data.alphaInCity));
+                        data.alphaBase, data.alphaInCity, lms));
     }
 
     public static void syncLocationsToAll(MinecraftServer server) {
@@ -554,6 +562,167 @@ public final class CityPortalManager {
                 new Vec3(px + 0.5, py + 3.0, pz + 0.5), 180.0f, 16.0f, 0x44FF88, 24);
         syncLocationsToAll(sp.server);
         sp.displayClientMessage(Component.translatable("msg.gman_morph.city_reset", px, py, pz), false);
+    }
+
+    private static void dispatchBuildLandmark(ServerLevel level, BlockPos pos, LandmarkKind kind, int buildGen) {
+        switch (kind) {
+            case CAMERA_BASE -> SkibidiFactionBasesBuilder.buildCameraBase(level, pos, buildGen);
+            case TV_BASE -> SkibidiFactionBasesBuilder.buildTvBase(level, pos, buildGen);
+            case SPEAKER_BASE -> SkibidiFactionBasesBuilder.buildSpeakerBase(level, pos, buildGen);
+            case ASTRO_CITADEL -> SkibidiFactionBasesBuilder.buildAstroCitadel(level, pos, buildGen);
+            case SKIBIDI_CATHEDRAL -> SkibidiMemeLandmarksBuilder.buildCathedral(level, pos, buildGen);
+            case EP1_BATHROOM -> SkibidiMemeLandmarksBuilder.buildEp1Bathroom(level, pos, buildGen);
+        }
+    }
+
+    private static boolean farFromAllExisting(CityPortalSavedData data, int x, int z, String skipId) {
+        BlockPos[] fixed = {data.overworldPortal, data.overworldHq, data.standaloneHqPos, data.alphaBase};
+        for (BlockPos p : fixed) {
+            if (p != null && Math.hypot(x - p.getX(), z - p.getZ()) < 48.0) return false;
+        }
+        for (Map.Entry<String, CityPortalSavedData.LandmarkRecord> e : data.landmarks.entrySet()) {
+            if (e.getKey().equals(skipId) || e.getValue().inCity) continue;
+            BlockPos p = e.getValue().pos;
+            if (Math.hypot(x - p.getX(), z - p.getZ()) < 48.0) return false;
+        }
+        return true;
+    }
+
+    private static BlockPos findLandmarkSpot(ServerLevel level, BlockPos spawn,
+                                             CityPortalSavedData data, LandmarkKind kind) {
+        int[][] deltas = {
+                {0, 0}, {32, 0}, {-32, 0}, {0, 32}, {0, -32},
+                {48, 48}, {-48, 48}, {48, -48}, {-48, -48},
+                {72, 0}, {-72, 0}, {0, 72}, {0, -72}
+        };
+        BlockPos dryFallback = null;
+        BlockPos anyFallback = null;
+        for (int[] d : deltas) {
+            int x = spawn.getX() + kind.defaultOffX + d[0];
+            int z = spawn.getZ() + kind.defaultOffZ + d[1];
+            if (!farFromAllExisting(data, x, z, kind.id)) continue;
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            if (y < level.getMinBuildHeight() + 4) y = spawn.getY();
+            BlockPos cand = new BlockPos(x, y, z);
+            if (anyFallback == null) anyFallback = cand;
+            BlockState below = level.getBlockState(cand.below());
+            if (below.getFluidState().isEmpty() && y >= 62 && y <= 140) {
+                if (dryFallback == null) dryFallback = cand;
+                if (isNaturalTerrain(below.getBlock())) {
+                    return cand;
+                }
+            }
+        }
+        if (dryFallback != null) return dryFallback;
+        return anyFallback != null ? anyFallback : spawn.offset(kind.defaultOffX, 0, kind.defaultOffZ);
+    }
+
+    private static CityPortalSavedData.LandmarkRecord ensureLandmark(ServerLevel overworld, LandmarkKind kind,
+                                                                     boolean[] freshlyBuiltOut) {
+        CityPortalSavedData data = CityPortalSavedData.get(overworld);
+        CityPortalSavedData.LandmarkRecord existing = data.landmarks.get(kind.id);
+        if (existing != null) {
+            freshlyBuiltOut[0] = false;
+            return existing;
+        }
+        BlockPos chosen = findLandmarkSpot(overworld, overworld.getSharedSpawnPos(), data, kind);
+        dispatchBuildLandmark(overworld, chosen, kind, 1);
+        CityPortalSavedData.LandmarkRecord rec = new CityPortalSavedData.LandmarkRecord(chosen, false, 1);
+        data.landmarks.put(kind.id, rec);
+        data.setDirty();
+        freshlyBuiltOut[0] = true;
+        GManMorphMod.LOGGER.info("Built Skibidi Landmark {} at X={} Y={} Z={}",
+                kind.id, chosen.getX(), chosen.getY(), chosen.getZ());
+        syncLocationsToAll(overworld.getServer());
+        return rec;
+    }
+
+    public static void teleportToLandmark(ServerPlayer sp, LandmarkKind kind) {
+        ServerLevel overworld = sp.server.overworld();
+        boolean[] fresh = {false};
+        CityPortalSavedData.LandmarkRecord rec = ensureLandmark(overworld, kind, fresh);
+        ServerLevel targetLevel = (rec.inCity && sp.server.getLevel(LOST_CITY_DIM) != null)
+                ? sp.server.getLevel(LOST_CITY_DIM)
+                : overworld;
+        BlockPos pos = rec.pos;
+        Vec3 dst = new Vec3(pos.getX() + kind.tpOffsetX, pos.getY() + 1.1, pos.getZ() + kind.tpOffsetZ);
+        sp.getPersistentData().putLong("gman_city_portal_cd_ms", System.currentTimeMillis() + COOLDOWN_MS);
+        if (!sp.level().dimension().equals(targetLevel.dimension())) {
+            sp.changeDimension(targetLevel, new CityTeleporter(dst, kind.tpYaw));
+        } else {
+            sp.teleportTo(targetLevel, dst.x, dst.y, dst.z, kind.tpYaw, 0.0f);
+        }
+        sp.fallDistance = 0.0f;
+        MorphManager.loadFromPersistent(sp);
+        sp.refreshDimensions();
+        S2CSpawnEffectPacket.send(targetLevel, EffectKind.WARP_RING, dst.add(0, 1.5, -2.0),
+                kind.tpYaw, 4.5f, kind.colorRgb, 20);
+        GManSounds.playTeleport(sp);
+        Component name = Component.translatable(kind.langBase());
+        sp.displayClientMessage(Component.translatable("msg.gman_morph.landmark_tp", name, pos.getX(), pos.getY(), pos.getZ()), false);
+        if (fresh[0]) {
+            TitleUtil.sendTitle(sp,
+                    Component.literal(kind.chatColor + "★ ").append(name),
+                    Component.translatable(kind.langBase() + ".sub"),
+                    6, 48, 12);
+        }
+        syncLocations(sp);
+    }
+
+    public static void resetLandmark(ServerPlayer sp, LandmarkKind kind) {
+        ServerLevel overworld = sp.server.overworld();
+        CityPortalSavedData data = CityPortalSavedData.get(overworld);
+        boolean[] fresh = {false};
+        CityPortalSavedData.LandmarkRecord rec = ensureLandmark(overworld, kind, fresh);
+        ServerLevel targetLevel = (rec.inCity && sp.server.getLevel(LOST_CITY_DIM) != null)
+                ? sp.server.getLevel(LOST_CITY_DIM)
+                : overworld;
+        rec.resetGen++;
+        data.setDirty();
+
+        BlockPos pos = rec.pos;
+        int x = pos.getX(), y = pos.getY(), z = pos.getZ();
+        AABB box = new AABB(x - kind.halfX, y - 2, z - kind.halfZ,
+                x + kind.halfX, y + kind.maxHeight, z + kind.halfZ);
+        cleanupAftermath(targetLevel, box, true);
+        dispatchBuildLandmark(targetLevel, pos, kind, rec.resetGen);
+        rescueStuckPlayers(targetLevel, box,
+                new Vec3(x + kind.tpOffsetX, y + 1.1, z + kind.tpOffsetZ), kind.tpYaw);
+
+        targetLevel.playSound(null, x + 0.5, y + 2.0, z + 0.5,
+                SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.4f, 1.1f);
+        S2CSpawnEffectPacket.send(targetLevel, EffectKind.SHOCKWAVE_RING,
+                new Vec3(x + 0.5, y + 2.2, z + 0.5), kind.tpYaw, 18.0f, kind.colorRgb, 26);
+        syncLocationsToAll(sp.server);
+        sp.displayClientMessage(Component.translatable("msg.gman_morph.landmark_reset",
+                Component.translatable(kind.langBase()), x, y, z), false);
+    }
+
+    public static BlockPos buildLandmarkNearPlayer(ServerPlayer sp, LandmarkKind kind) {
+        ServerLevel sl = (ServerLevel) sp.level();
+        Vec3 lookH = new Vec3(sp.getLookAngle().x, 0, sp.getLookAngle().z);
+        if (lookH.lengthSqr() < 0.01) lookH = new Vec3(0, 0, -1);
+        Vec3 ahead = sp.position().add(lookH.normalize().scale(kind.buildDistance));
+        int x = (int) Math.floor(ahead.x);
+        int z = (int) Math.floor(ahead.z);
+        int y = sl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        if (y < sl.getMinBuildHeight() + 4) y = (int) Math.floor(sp.getY());
+        BlockPos pos = new BlockPos(x, y, z);
+
+        CityPortalSavedData data = CityPortalSavedData.get(sp.server.overworld());
+        CityPortalSavedData.LandmarkRecord prev = data.landmarks.get(kind.id);
+        int nextGen = (prev == null ? 0 : prev.resetGen) + 1;
+        dispatchBuildLandmark(sl, pos, kind, nextGen);
+        data.landmarks.put(kind.id, new CityPortalSavedData.LandmarkRecord(pos, sl.dimension().equals(LOST_CITY_DIM), nextGen));
+        data.setDirty();
+        syncLocationsToAll(sp.server);
+
+        S2CSpawnEffectPacket.send(sl, EffectKind.SHOCKWAVE_RING,
+                new Vec3(x + 0.5, y + 2.5, z + 0.5), sp.getYRot(), 18.0f, kind.colorRgb, 26);
+        GManSounds.playMorph(sp, MorphManager.get(sp).def());
+        sp.sendSystemMessage(Component.translatable("msg.gman_morph.landmark_built",
+                Component.translatable(kind.langBase()), x, y, z));
+        return pos;
     }
 
     public static void teleportToCityArch(ServerPlayer sp) {

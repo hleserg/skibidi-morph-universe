@@ -8,9 +8,13 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.function.Supplier;
 
 public class S2CSyncLocationsPacket {
+    public record LandmarkSync(BlockPos pos, boolean inCity) {}
+
     public final boolean hasLostCityDim;
     @Nullable public final BlockPos overworldPortal;
     @Nullable public final BlockPos overworldHq;
@@ -18,6 +22,7 @@ public class S2CSyncLocationsPacket {
     @Nullable public final BlockPos cityHq;
     @Nullable public final BlockPos alphaBase;
     public final boolean alphaInCity;
+    public final Map<String, LandmarkSync> landmarks;
 
     public S2CSyncLocationsPacket(boolean hasLostCityDim,
                                   @Nullable BlockPos overworldPortal,
@@ -25,7 +30,8 @@ public class S2CSyncLocationsPacket {
                                   @Nullable BlockPos cityPortal,
                                   @Nullable BlockPos cityHq,
                                   @Nullable BlockPos alphaBase,
-                                  boolean alphaInCity) {
+                                  boolean alphaInCity,
+                                  Map<String, LandmarkSync> landmarks) {
         this.hasLostCityDim = hasLostCityDim;
         this.overworldPortal = overworldPortal;
         this.overworldHq = overworldHq;
@@ -33,6 +39,7 @@ public class S2CSyncLocationsPacket {
         this.cityHq = cityHq;
         this.alphaBase = alphaBase;
         this.alphaInCity = alphaInCity;
+        this.landmarks = landmarks == null ? Map.of() : landmarks;
     }
 
     private static void writeOptPos(FriendlyByteBuf buf, @Nullable BlockPos pos) {
@@ -52,18 +59,31 @@ public class S2CSyncLocationsPacket {
         writeOptPos(buf, msg.cityHq);
         writeOptPos(buf, msg.alphaBase);
         buf.writeBoolean(msg.alphaInCity);
+        buf.writeVarInt(msg.landmarks.size());
+        for (Map.Entry<String, LandmarkSync> e : msg.landmarks.entrySet()) {
+            buf.writeUtf(e.getKey(), 32);
+            buf.writeBlockPos(e.getValue().pos());
+            buf.writeBoolean(e.getValue().inCity());
+        }
     }
 
     public static S2CSyncLocationsPacket decode(FriendlyByteBuf buf) {
-        return new S2CSyncLocationsPacket(
-                buf.readBoolean(),
-                readOptPos(buf),
-                readOptPos(buf),
-                readOptPos(buf),
-                readOptPos(buf),
-                readOptPos(buf),
-                buf.readBoolean()
-        );
+        boolean hasCity = buf.readBoolean();
+        BlockPos owPortal = readOptPos(buf);
+        BlockPos owHq = readOptPos(buf);
+        BlockPos cPortal = readOptPos(buf);
+        BlockPos cHq = readOptPos(buf);
+        BlockPos aBase = readOptPos(buf);
+        boolean aInCity = buf.readBoolean();
+        int count = Math.min(32, Math.max(0, buf.readVarInt()));
+        Map<String, LandmarkSync> map = new LinkedHashMap<>();
+        for (int i = 0; i < count; i++) {
+            String key = buf.readUtf(32);
+            BlockPos pos = buf.readBlockPos();
+            boolean inCity = buf.readBoolean();
+            map.put(key, new LandmarkSync(pos, inCity));
+        }
+        return new S2CSyncLocationsPacket(hasCity, owPortal, owHq, cPortal, cHq, aBase, aInCity, map);
     }
 
     public static void handle(S2CSyncLocationsPacket msg, Supplier<NetworkEvent.Context> ctx) {

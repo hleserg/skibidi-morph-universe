@@ -217,14 +217,14 @@ public final class GManHudOverlay {
         return x + w + 3;
     }
 
-    private record NavEntry(BlockPos pos, String label, int color) {}
+    private record NavEntry(BlockPos pos, String label, int color, double distSq) {}
 
     private static void renderNavigator(GuiGraphics gg, Font font, Player player, int screenW) {
         boolean inCity = player.level().dimension().equals(CityPortalManager.LOST_CITY_DIM);
         boolean inOverworld = player.level().dimension().equals(Level.OVERWORLD);
         if (!inCity && !inOverworld) return;
 
-        java.util.List<NavEntry> entries = new java.util.ArrayList<>(3);
+        java.util.List<NavEntry> all = new java.util.ArrayList<>();
         String hintRow = null;
         BlockPos alphaPos = GManClientState.getAlphaBase();
         boolean alphaHere = alphaPos != null && (GManClientState.isAlphaInCity() == inCity);
@@ -233,30 +233,28 @@ public final class GManHudOverlay {
             BlockPos cPortal = GManClientState.getCityPortal();
             BlockPos cHq = GManClientState.getCityHq();
             if (cHq == null && cPortal != null) cHq = cPortal.offset(18, 0, 0);
-            if (alphaHere) {
-                entries.add(new NavEntry(alphaPos, Component.translatable("nav.gman_morph.alpha").getString(), 0xFF55FF66));
-            }
-            if (cHq != null) {
-                entries.add(new NavEntry(cHq, Component.translatable("nav.gman_morph.hq").getString(), 0xFFFFD93D));
-            }
-            if (cPortal != null) {
-                entries.add(new NavEntry(cPortal, Component.translatable("nav.gman_morph.return_portal").getString(), 0xFF44FF88));
-            }
+            if (alphaHere) addNav(all, player, alphaPos, Component.translatable("nav.gman_morph.alpha").getString(), 0xFF55FF66);
+            if (cHq != null) addNav(all, player, cHq, Component.translatable("nav.gman_morph.hq").getString(), 0xFFFFD93D);
+            if (cPortal != null) addNav(all, player, cPortal, Component.translatable("nav.gman_morph.return_portal").getString(), 0xFF44FF88);
         } else {
             BlockPos owPortal = GManClientState.getOverworldPortal();
             BlockPos owHq = GManClientState.getOverworldHq();
-            if (owPortal != null) {
-                entries.add(new NavEntry(owPortal, Component.translatable("nav.gman_morph.portal").getString(), 0xFF22DDFF));
-            }
-            if (alphaHere) {
-                entries.add(new NavEntry(alphaPos, Component.translatable("nav.gman_morph.alpha").getString(), 0xFF55FF66));
-            }
-            if (owHq != null) {
-                entries.add(new NavEntry(owHq, Component.translatable("nav.gman_morph.hq").getString(), 0xFFFFD93D));
-            } else if (GManClientState.hasLostCityDim() && entries.size() < 3) {
-                hintRow = Component.translatable("nav.gman_morph.hq_in_city").getString();
+            if (owPortal != null) addNav(all, player, owPortal, Component.translatable("nav.gman_morph.portal").getString(), 0xFF22DDFF);
+            if (alphaHere) addNav(all, player, alphaPos, Component.translatable("nav.gman_morph.alpha").getString(), 0xFF55FF66);
+            if (owHq != null) addNav(all, player, owHq, Component.translatable("nav.gman_morph.hq").getString(), 0xFFFFD93D);
+            else if (GManClientState.hasLostCityDim()) hintRow = Component.translatable("nav.gman_morph.hq_in_city").getString();
+        }
+        // Include any built faction bases or meme landmarks in current dimension
+        for (com.skibidicraft.gmanmorph.portal.LandmarkKind k : com.skibidicraft.gmanmorph.portal.LandmarkKind.values()) {
+            BlockPos lp = GManClientState.getLandmarkPos(k.id);
+            if (lp != null && GManClientState.isLandmarkInCity(k.id) == inCity) {
+                addNav(all, player, lp, Component.translatable(k.langBase() + ".nav").getString(), 0xFF000000 | k.colorRgb);
             }
         }
+        all.sort(java.util.Comparator.comparingDouble(NavEntry::distSq));
+        int showCount = Math.min(3, all.size());
+        java.util.List<NavEntry> entries = all.subList(0, showCount);
+        if (entries.size() >= 3) hintRow = null;
 
         int rows = entries.size() + (hintRow != null ? 1 : 0);
         if (rows == 0) return;
@@ -287,6 +285,12 @@ public final class GManHudOverlay {
             String h = font.width(hintRow) > cardW - 8 ? font.plainSubstrByWidth(hintRow, cardW - 8) : hintRow;
             gg.drawString(font, h, x + 5, ry + 3, 0xFF88CCEE, false);
         }
+    }
+
+    private static void addNav(java.util.List<NavEntry> out, Player p, BlockPos pos, String label, int color) {
+        double dx = (pos.getX() + 0.5) - p.getX();
+        double dz = (pos.getZ() + 0.5) - p.getZ();
+        out.add(new NavEntry(pos, label, color, dx * dx + dz * dz));
     }
 
     private static void drawNavRow(GuiGraphics gg, Font font, Player player, int x, int y, int w,

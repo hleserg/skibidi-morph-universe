@@ -6,8 +6,23 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 public class CityPortalSavedData extends SavedData {
     private static final String NAME = "gman_morph_city_portals";
+
+    public static final class LandmarkRecord {
+        public BlockPos pos;
+        public boolean inCity;
+        public int resetGen;
+
+        public LandmarkRecord(BlockPos pos, boolean inCity, int resetGen) {
+            this.pos = pos;
+            this.inCity = inCity;
+            this.resetGen = resetGen;
+        }
+    }
 
     @Nullable public BlockPos overworldPortal;
     @Nullable public BlockPos overworldHq;
@@ -24,6 +39,7 @@ public class CityPortalSavedData extends SavedData {
     public boolean cityHqBuilt;
     public boolean standaloneHqBuilt;
     public int hqVersion;
+    public final Map<String, LandmarkRecord> landmarks = new LinkedHashMap<>();
 
     public static CityPortalSavedData get(ServerLevel overworld) {
         return overworld.getDataStorage().computeIfAbsent(
@@ -62,6 +78,19 @@ public class CityPortalSavedData extends SavedData {
         d.cityHqBuilt = tag.getBoolean("cityHqBuilt");
         d.standaloneHqBuilt = tag.getBoolean("standaloneHqBuilt");
         d.hqVersion = tag.getInt("hqVersion");
+        if (tag.contains("landmarks")) {
+            CompoundTag ltag = tag.getCompound("landmarks");
+            for (String key : ltag.getAllKeys()) {
+                CompoundTag entry = ltag.getCompound(key);
+                if (entry.contains("pos")) {
+                    d.landmarks.put(key, new LandmarkRecord(
+                            BlockPos.of(entry.getLong("pos")),
+                            entry.getBoolean("inCity"),
+                            entry.getInt("resetGen")
+                    ));
+                }
+            }
+        }
         return d;
     }
 
@@ -94,6 +123,17 @@ public class CityPortalSavedData extends SavedData {
         tag.putBoolean("cityHqBuilt", cityHqBuilt);
         tag.putBoolean("standaloneHqBuilt", standaloneHqBuilt);
         tag.putInt("hqVersion", hqVersion);
+        if (!landmarks.isEmpty()) {
+            CompoundTag ltag = new CompoundTag();
+            for (Map.Entry<String, LandmarkRecord> e : landmarks.entrySet()) {
+                CompoundTag entry = new CompoundTag();
+                entry.putLong("pos", e.getValue().pos.asLong());
+                entry.putBoolean("inCity", e.getValue().inCity);
+                entry.putInt("resetGen", e.getValue().resetGen);
+                ltag.put(e.getKey(), entry);
+            }
+            tag.put("landmarks", ltag);
+        }
         return tag;
     }
 }

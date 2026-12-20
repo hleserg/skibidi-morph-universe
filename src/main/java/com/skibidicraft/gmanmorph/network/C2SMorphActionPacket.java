@@ -4,6 +4,7 @@ import com.skibidicraft.gmanmorph.morph.*;
 import com.skibidicraft.gmanmorph.portal.AlphaHillsBaseBuilder;
 import com.skibidicraft.gmanmorph.portal.CityHQBuilder;
 import com.skibidicraft.gmanmorph.portal.CityPortalManager;
+import com.skibidicraft.gmanmorph.portal.LandmarkKind;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
@@ -33,6 +34,9 @@ public class C2SMorphActionPacket {
         RESET_HQ,
         RESET_PORTAL,
         RESET_CITY,
+        TELEPORT_LANDMARK,
+        RESET_LANDMARK,
+        BUILD_LANDMARK,
         TOGGLE_EVOLUTION
     }
 
@@ -91,6 +95,18 @@ public class C2SMorphActionPacket {
                 case RESET_HQ -> CityPortalManager.resetAllianceHQ(player);
                 case RESET_PORTAL -> CityPortalManager.resetOverworldPortal(player);
                 case RESET_CITY -> CityPortalManager.resetCityPortal(player);
+                case TELEPORT_LANDMARK -> {
+                    LandmarkKind k = LandmarkKind.byId(msg.arg);
+                    if (k != null) CityPortalManager.teleportToLandmark(player, k);
+                }
+                case RESET_LANDMARK -> {
+                    LandmarkKind k = LandmarkKind.byId(msg.arg);
+                    if (k != null) CityPortalManager.resetLandmark(player, k);
+                }
+                case BUILD_LANDMARK -> {
+                    LandmarkKind k = LandmarkKind.byId(msg.arg);
+                    if (k != null) CityPortalManager.buildLandmarkNearPlayer(player, k);
+                }
                 case TOGGLE_EVOLUTION -> EvolutionManager.setEvolutionMode(player, !state.evolutionMode);
             }
         });

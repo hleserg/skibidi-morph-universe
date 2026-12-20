@@ -56,10 +56,24 @@ public class BaseNpcEntity extends Mob {
     private static final String[] SCIENTIST_MORPHS = {
             "scientist_dnz", "scientist_mech_2", "scientist_toilet_3", "scientist_toilet_1", "astro_duchess"
     };
+    private static final String[] TITAN_CAMERA_CYCLE = {
+            "titan_cameraman_2", "titan_cameraman_astro", "titan_cameraman_1", "titan_cameraman_dnz", "titan_astro_duchess"
+    };
+    private static final String[] TITAN_TV_CYCLE = {
+            "titan_tvman_3", "titan_tvman_2", "titan_tvman_1", "infected_titan_tv", "titan_astro_duchess"
+    };
+    private static final String[] TITAN_SPEAKER_CYCLE = {
+            "titan_speakerman_2", "titan_speakerman_1", "titan_speakerman_craft", "titan_astro_duchess"
+    };
+    private static final String[] ASTRO_BOSS_CYCLE = {
+            "titan_astro_duchess", "astro_juggernaut", "astro_detainer", "astro_mothership",
+            "astro_carrier", "astro_duchess", "astro_obliterator"
+    };
 
     private float stationYaw = 0.0f;
     private int buildGen = 0;
     @Nullable private BlockPos baseOrigin = null;
+    private String landmarkKey = "alpha";
 
     public BaseNpcEntity(EntityType<? extends Mob> type, Level level) {
         super(type, level);
@@ -119,8 +133,13 @@ public class BaseNpcEntity extends Mob {
     }
 
     public void setBuildMeta(@Nullable BlockPos origin, int gen) {
+        setBuildMeta(origin, gen, "alpha");
+    }
+
+    public void setBuildMeta(@Nullable BlockPos origin, int gen, String landmarkKey) {
         this.baseOrigin = origin == null ? null : origin.immutable();
         this.buildGen = gen;
+        this.landmarkKey = (landmarkKey == null || landmarkKey.isEmpty()) ? "alpha" : landmarkKey;
     }
 
     @Override
@@ -191,9 +210,17 @@ public class BaseNpcEntity extends Mob {
                 && this.buildGen > 0 && this.baseOrigin != null
                 && this.level() instanceof ServerLevel sl) {
             CityPortalSavedData data = CityPortalSavedData.get(sl.getServer().overworld());
-            if (this.baseOrigin.equals(data.alphaBase) && this.buildGen < data.alphaResetGen) {
-                this.discard();
-                return;
+            if ("alpha".equals(this.landmarkKey)) {
+                if (this.baseOrigin.equals(data.alphaBase) && this.buildGen < data.alphaResetGen) {
+                    this.discard();
+                    return;
+                }
+            } else {
+                CityPortalSavedData.LandmarkRecord rec = data.landmarks.get(this.landmarkKey);
+                if (rec != null && this.baseOrigin.equals(rec.pos) && this.buildGen < rec.resetGen) {
+                    this.discard();
+                    return;
+                }
             }
         }
         Vec3 dm = this.getDeltaMovement();
@@ -236,9 +263,9 @@ public class BaseNpcEntity extends Mob {
         return CharacterRegistry.byId("titan_astro_duchess");
     }
 
-    private static List<CharacterDef> availableGmanCycle() {
+    private static List<CharacterDef> availableCycle(String[] ids) {
         List<CharacterDef> list = new ArrayList<>();
-        for (String id : GMAN_CYCLE) {
+        for (String id : ids) {
             CharacterDef d = CharacterRegistry.byIdOrNull(id);
             if (d != null && d.isAvailable()) list.add(d);
         }
@@ -248,42 +275,90 @@ public class BaseNpcEntity extends Mob {
         return list;
     }
 
+    private void handleCycleOrMorph(ServerPlayer sp, String[] pool, int ringColor, String prefix) {
+        if (sp.isShiftKeyDown()) {
+            List<CharacterDef> cycle = availableCycle(pool);
+            int idx = 0;
+            for (int i = 0; i < cycle.size(); i++) {
+                if (cycle.get(i).id.equals(getFormId())) {
+                    idx = (i + 1) % cycle.size();
+                    break;
+                }
+            }
+            CharacterDef next = cycle.get(idx);
+            this.entityData.set(DATA_FORM_ID, next.id);
+            this.setCustomName(Component.literal(prefix).append(next.displayName()));
+            this.setCustomNameVisible(true);
+            if (this.level() instanceof ServerLevel sl) {
+                S2CSpawnEffectPacket.send(sl, EffectKind.SHOCKWAVE_RING,
+                        this.position().add(0, 0.35, 0), this.stationYaw, 8.0f, ringColor, 20);
+            }
+            GManSounds.playMorph(sp, next);
+            sp.displayClientMessage(Component.translatable("msg.gman_morph.alpha_gman_cycle", next.displayName()), true);
+        } else {
+            CharacterDef def = CharacterRegistry.byIdOrNull(getFormId());
+            if (def == null || !def.isAvailable()) {
+                def = firstAvailable(pool);
+            }
+            MorphManager.setForm(sp, def, true);
+            if (this.level() instanceof ServerLevel sl) {
+                S2CSpawnEffectPacket.send(sl, EffectKind.WARP_RING,
+                        sp.position().add(0, 1.5, 0), sp.getYRot(), 3.8f, ringColor, 16);
+            }
+            sp.displayClientMessage(Component.translatable("msg.gman_morph.alpha_gman_morph", def.displayName()), true);
+        }
+    }
+
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (!this.level().isClientSide && player instanceof ServerPlayer sp) {
             String role = getRole();
             if ("gman".equals(role)) {
+                handleCycleOrMorph(sp, GMAN_CYCLE, 0xFFD93D, "★ ");
+            } else if ("titan_camera".equals(role)) {
+                handleCycleOrMorph(sp, TITAN_CAMERA_CYCLE, 0x33BBFF, "§b★ ");
+            } else if ("titan_tv".equals(role)) {
+                handleCycleOrMorph(sp, TITAN_TV_CYCLE, 0xBB55FF, "§d★ ");
+            } else if ("titan_speaker".equals(role)) {
+                handleCycleOrMorph(sp, TITAN_SPEAKER_CYCLE, 0xFF3344, "§c★ ");
+            } else if ("astro_boss".equals(role)) {
+                handleCycleOrMorph(sp, ASTRO_BOSS_CYCLE, 0xFF6622, "§6★ ");
+            } else if ("holy_meme".equals(role)) {
+                CharacterDef def = firstAvailable(getFormId(), "holy_toilet", "angel_toilet", "gman_1_0", "titan_astro_duchess");
+                MorphManager.setForm(sp, def, true);
+                this.level().playSound(null, this.getX(), this.getY() + 1.5, this.getZ(),
+                        SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 1.6f, 0.9f);
+                if (this.level() instanceof ServerLevel sl) {
+                    S2CSpawnEffectPacket.send(sl, EffectKind.SHOCKWAVE_RING,
+                            this.position().add(0, 0.35, 0), 0.0f, 10.0f, 0xFFDD44, 24);
+                }
+                sp.displayClientMessage(Component.translatable("msg.gman_morph.meme_holy"), true);
+            } else if ("ep1_skibidi".equals(role)) {
+                CharacterDef def = firstAvailable(getFormId(), "skibidi_toilet", "big_toilet", "astro_interceptor");
+                MorphManager.setForm(sp, def, true);
+                this.level().playSound(null, this.getX(), this.getY() + 1.0, this.getZ(),
+                        SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.NEUTRAL, 1.2f, 1.25f);
+                sp.displayClientMessage(Component.translatable("msg.gman_morph.meme_ep1"), true);
+            } else if ("pov_camera".equals(role)) {
+                CharacterDef def = firstAvailable(getFormId(), "cameraman", "plungerman", "astro_interceptor");
+                MorphManager.setForm(sp, def, true);
+                this.level().playSound(null, this.getX(), this.getY() + 1.0, this.getZ(),
+                        SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.NEUTRAL, 1.0f, 1.0f);
+                sp.displayClientMessage(Component.translatable("msg.gman_morph.meme_pov"), true);
+            } else if ("secret_agent".equals(role)) {
                 if (sp.isShiftKeyDown()) {
-                    List<CharacterDef> cycle = availableGmanCycle();
-                    int idx = 0;
-                    for (int i = 0; i < cycle.size(); i++) {
-                        if (cycle.get(i).id.equals(getFormId())) {
-                            idx = (i + 1) % cycle.size();
-                            break;
-                        }
-                    }
-                    CharacterDef next = cycle.get(idx);
-                    this.entityData.set(DATA_FORM_ID, next.id);
-                    this.setCustomName(Component.literal("★ ").append(next.displayName()));
-                    this.setCustomNameVisible(true);
-                    if (this.level() instanceof ServerLevel sl) {
-                        S2CSpawnEffectPacket.send(sl, EffectKind.SHOCKWAVE_RING,
-                                this.position().add(0, 0.35, 0), this.stationYaw, 8.0f, 0xFFD93D, 20);
-                    }
-                    GManSounds.playMorph(sp, next);
-                    sp.displayClientMessage(Component.translatable("msg.gman_morph.alpha_gman_cycle", next.displayName()), true);
-                } else {
-                    CharacterDef def = CharacterRegistry.byIdOrNull(getFormId());
-                    if (def == null || !def.isAvailable()) {
-                        def = firstAvailable(GMAN_CYCLE);
-                    }
+                    CharacterDef def = firstAvailable("glitch_toilet", "tv_woman", "astro_duchess");
                     MorphManager.setForm(sp, def, true);
+                    sp.displayClientMessage(Component.translatable("msg.gman_morph.alpha_gman_morph", def.displayName()), true);
+                } else {
+                    this.level().playSound(null, this.getX(), this.getY() + 1.0, this.getZ(),
+                            SoundEvents.ENDERMAN_TELEPORT, SoundSource.NEUTRAL, 1.1f, 0.75f);
                     if (this.level() instanceof ServerLevel sl) {
                         S2CSpawnEffectPacket.send(sl, EffectKind.WARP_RING,
-                                sp.position().add(0, 1.5, 0), sp.getYRot(), 3.8f, 0xFFD93D, 16);
+                                this.position().add(0, 1.2, 0), sp.getYRot(), 3.6f, 0x33FF66, 20);
                     }
-                    sp.displayClientMessage(Component.translatable("msg.gman_morph.alpha_gman_morph", def.displayName()), true);
+                    sp.displayClientMessage(Component.translatable("msg.gman_morph.meme_secret_agent"), true);
                 }
             } else if ("scientist".equals(role)) {
                 if (sp.isShiftKeyDown()) {
@@ -336,6 +411,7 @@ public class BaseNpcEntity extends Mob {
         tag.putString("Role", getRole());
         tag.putFloat("StationYaw", this.stationYaw);
         tag.putInt("BuildGen", this.buildGen);
+        tag.putString("LandmarkKey", this.landmarkKey);
         if (this.baseOrigin != null) {
             tag.putLong("BaseOrigin", this.baseOrigin.asLong());
         }
@@ -349,6 +425,7 @@ public class BaseNpcEntity extends Mob {
         if (tag.contains("Role")) this.entityData.set(DATA_ROLE, tag.getString("Role"));
         if (tag.contains("StationYaw")) this.stationYaw = tag.getFloat("StationYaw");
         if (tag.contains("BuildGen")) this.buildGen = tag.getInt("BuildGen");
+        if (tag.contains("LandmarkKey")) this.landmarkKey = tag.getString("LandmarkKey");
         if (tag.contains("BaseOrigin")) this.baseOrigin = BlockPos.of(tag.getLong("BaseOrigin"));
         this.refreshDimensions();
     }
