@@ -20,6 +20,8 @@ public class LocationsScreen extends Screen {
     private static final int CARD_H = 28;
     private static final int CARD_GAP = 4;
     private static final int CARDS_TOP = 20;
+    private static final int RESET_W = 72;
+    private static final int RESET_GAP = 4;
 
     private int px, py, pw, ph;
     private Button navBtn;
@@ -36,34 +38,38 @@ public class LocationsScreen extends Screen {
         py = (this.height - ph) / 2;
 
         int innerW = pw - 20;
+        int tpW = innerW - RESET_W - RESET_GAP;
         int lx = px + 10;
+        int rx = lx + tpW + RESET_GAP;
         int y = py + CARDS_TOP;
 
-        // 4 compact 1-click Teleport cards (labels + live coords/distance drawn cleanly in render())
-        this.addRenderableWidget(Button.builder(Component.empty(), b -> {
-            GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.TELEPORT_ALPHA));
-            this.onClose();
-        }).bounds(lx, y, innerW, CARD_H).build());
-        y += CARD_H + CARD_GAP;
+        String resetText = Component.translatable("gui.gman_morph.loc_reset").getString();
+        boolean hasCity = GManClientState.hasLostCityDim();
 
-        this.addRenderableWidget(Button.builder(Component.empty(), b -> {
-            GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.TELEPORT_HQ));
-            this.onClose();
-        }).bounds(lx, y, innerW, CARD_H).build());
-        y += CARD_H + CARD_GAP;
+        // 4 split location rows: left Teleport card + right 1-click Reset/Repair button
+        Action[] tpActions = {Action.TELEPORT_ALPHA, Action.TELEPORT_HQ, Action.TELEPORT_PORTAL, Action.TELEPORT_CITY};
+        Action[] resetActions = {Action.RESET_ALPHA, Action.RESET_HQ, Action.RESET_PORTAL, Action.RESET_CITY};
+        String[] resetColors = {"§a", "§e", "§b", hasCity ? "§2" : "§7"};
 
-        this.addRenderableWidget(Button.builder(Component.empty(), b -> {
-            GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.TELEPORT_PORTAL));
-            this.onClose();
-        }).bounds(lx, y, innerW, CARD_H).build());
-        y += CARD_H + CARD_GAP;
-
-        Button cityBtn = this.addRenderableWidget(Button.builder(Component.empty(), b -> {
-            GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.TELEPORT_CITY));
-            this.onClose();
-        }).bounds(lx, y, innerW, CARD_H).build());
-        cityBtn.active = GManClientState.hasLostCityDim();
-        y += CARD_H + 6;
+        for (int i = 0; i < 4; i++) {
+            final Action tpAct = tpActions[i];
+            final Action rsAct = resetActions[i];
+            Button tpBtn = this.addRenderableWidget(Button.builder(Component.empty(), b -> {
+                GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(tpAct));
+                this.onClose();
+            }).bounds(lx, y, tpW, CARD_H).build());
+            Button rsBtn = this.addRenderableWidget(Button.builder(
+                    Component.literal(resetColors[i] + resetText), b -> {
+                        GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(rsAct));
+                        this.onClose();
+                    }).bounds(rx, y, RESET_W, CARD_H).build());
+            if (i == 3) {
+                tpBtn.active = hasCity;
+                rsBtn.active = hasCity;
+            }
+            y += CARD_H + CARD_GAP;
+        }
+        y += 2;
 
         // Build Here buttons (3 equal columns)
         int bgap = 5;
@@ -132,8 +138,12 @@ public class LocationsScreen extends Screen {
 
         super.render(gg, mouseX, mouseY, partialTick);
 
-        // Colored accent stripes + crisp two-line title & live coords/distance inside each card
+        // Colored accent stripes + crisp two-line title & live coords/distance centered inside each left Teleport card
+        int innerW = pw - 20;
+        int tpW = innerW - RESET_W - RESET_GAP;
         int lx = px + 10;
+        int cardCenterX = lx + tpW / 2;
+        int maxW = tpW - 14;
         int y = py + CARDS_TOP;
         boolean inCity = minecraft != null && minecraft.player != null
                 && minecraft.player.level().dimension().equals(CityPortalManager.LOST_CITY_DIM);
@@ -161,11 +171,12 @@ public class LocationsScreen extends Screen {
         for (int i = 0; i < 4; i++) {
             int cy = y + i * (CARD_H + CARD_GAP);
             gg.fill(lx + 1, cy + 1, lx + 4, cy + CARD_H - 1, cols[i]);
-            gg.drawCenteredString(this.font, titles[i], px + pw / 2, cy + 4, 0xFFFFFFFF);
+            String ttl = titles[i];
+            if (this.font.width(ttl) > maxW) ttl = this.font.plainSubstrByWidth(ttl, maxW - 4) + "..";
+            gg.drawCenteredString(this.font, ttl, cardCenterX, cy + 4, 0xFFFFFFFF);
             String sub = subs[i];
-            int maxW = pw - 36;
             if (this.font.width(sub) > maxW) sub = this.font.plainSubstrByWidth(sub, maxW - 4) + "..";
-            gg.drawCenteredString(this.font, sub, px + pw / 2, cy + 16, 0xFFB0C4DE);
+            gg.drawCenteredString(this.font, sub, cardCenterX, cy + 16, 0xFFB0C4DE);
         }
     }
 

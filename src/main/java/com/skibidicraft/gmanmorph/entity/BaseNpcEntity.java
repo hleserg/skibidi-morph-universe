@@ -9,6 +9,7 @@ import com.skibidicraft.gmanmorph.network.GManNetwork;
 import com.skibidicraft.gmanmorph.network.S2COpenMenuPacket;
 import com.skibidicraft.gmanmorph.network.S2CSpawnEffectPacket;
 import com.skibidicraft.gmanmorph.network.S2CSpawnEffectPacket.EffectKind;
+import com.skibidicraft.gmanmorph.portal.CityPortalSavedData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -35,6 +36,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,6 +58,8 @@ public class BaseNpcEntity extends Mob {
     };
 
     private float stationYaw = 0.0f;
+    private int buildGen = 0;
+    @Nullable private BlockPos baseOrigin = null;
 
     public BaseNpcEntity(EntityType<? extends Mob> type, Level level) {
         super(type, level);
@@ -112,6 +116,11 @@ public class BaseNpcEntity extends Mob {
 
     public float getStationYaw() {
         return this.stationYaw;
+    }
+
+    public void setBuildMeta(@Nullable BlockPos origin, int gen) {
+        this.baseOrigin = origin == null ? null : origin.immutable();
+        this.buildGen = gen;
     }
 
     @Override
@@ -178,6 +187,15 @@ public class BaseNpcEntity extends Mob {
     @Override
     public void tick() {
         super.tick();
+        if (!this.level().isClientSide && this.tickCount % 40 == 10
+                && this.buildGen > 0 && this.baseOrigin != null
+                && this.level() instanceof ServerLevel sl) {
+            CityPortalSavedData data = CityPortalSavedData.get(sl.getServer().overworld());
+            if (this.baseOrigin.equals(data.alphaBase) && this.buildGen < data.alphaResetGen) {
+                this.discard();
+                return;
+            }
+        }
         Vec3 dm = this.getDeltaMovement();
         if (dm.x != 0 || dm.z != 0) {
             this.setDeltaMovement(0.0, Math.min(0.0, dm.y), 0.0);
@@ -317,6 +335,10 @@ public class BaseNpcEntity extends Mob {
         tag.putFloat("VisualHeight", getVisualHeight());
         tag.putString("Role", getRole());
         tag.putFloat("StationYaw", this.stationYaw);
+        tag.putInt("BuildGen", this.buildGen);
+        if (this.baseOrigin != null) {
+            tag.putLong("BaseOrigin", this.baseOrigin.asLong());
+        }
     }
 
     @Override
@@ -326,6 +348,8 @@ public class BaseNpcEntity extends Mob {
         if (tag.contains("VisualHeight")) this.entityData.set(DATA_VISUAL_HEIGHT, Math.max(1.0f, tag.getFloat("VisualHeight")));
         if (tag.contains("Role")) this.entityData.set(DATA_ROLE, tag.getString("Role"));
         if (tag.contains("StationYaw")) this.stationYaw = tag.getFloat("StationYaw");
+        if (tag.contains("BuildGen")) this.buildGen = tag.getInt("BuildGen");
+        if (tag.contains("BaseOrigin")) this.baseOrigin = BlockPos.of(tag.getLong("BaseOrigin"));
         this.refreshDimensions();
     }
 }

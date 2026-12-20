@@ -690,5 +690,10 @@
   "msg.gman_morph.alpha_built": "§a✦ Построена База Alpha Hills (ТВ и G-Man): §bX=%s Y=%s Z=%s",
   "msg.gman_morph.tp_alpha": "§a✦ Телепорт на Базу Alpha Hills (ТВ и G-Man): §bX=%s Y=%s Z=%s",
   "msg.gman_morph.alpha_spawn_announce": "§a✦ Рядом со спавном построена База Alpha Hills (ТВ и G-Man) на §bX=%s Y=%s Z=%s§a!",
-  "msg.gman_morph.alpha_click_tp": "[ТЕЛЕПОРТ В БУНКЕР]"
+  "msg.gman_morph.alpha_click_tp": "[ТЕЛЕПОРТ В БУНКЕР]",
+  "gui.gman_morph.loc_reset": "⟲ Починить",
+  "msg.gman_morph.alpha_reset": "§a⟲ База Alpha Hills (ТВ и G-Man) восстановлена вместе со всеми мобами: §bX=%s Y=%s Z=%s",
+  "msg.gman_morph.hq_reset": "§e⟲ База Альянса (Штаб v2) полностью восстановлена: §bX=%s Y=%s Z=%s",
+  "msg.gman_morph.portal_reset": "§b⟲ Арка-Портал у спавна восстановлена: §bX=%s Y=%s Z=%s",
+  "msg.gman_morph.city_reset": "§a⟲ Возвратная арка в Заброшенном Городе восстановлена: §bX=%s Y=%s Z=%s"
 }

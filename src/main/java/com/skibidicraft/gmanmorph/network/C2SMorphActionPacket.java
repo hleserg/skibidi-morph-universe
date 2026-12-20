@@ -29,6 +29,10 @@ public class C2SMorphActionPacket {
         BUILD_PORTAL,
         BUILD_HQ,
         BUILD_ALPHA,
+        RESET_ALPHA,
+        RESET_HQ,
+        RESET_PORTAL,
+        RESET_CITY,
         TOGGLE_EVOLUTION
     }
 
@@ -83,6 +87,10 @@ public class C2SMorphActionPacket {
                 case BUILD_PORTAL -> CityPortalManager.buildPortalNearPlayer(player);
                 case BUILD_HQ -> CityHQBuilder.buildNearPlayer(player);
                 case BUILD_ALPHA -> AlphaHillsBaseBuilder.buildNearPlayer(player);
+                case RESET_ALPHA -> CityPortalManager.resetAlphaHillsBase(player);
+                case RESET_HQ -> CityPortalManager.resetAllianceHQ(player);
+                case RESET_PORTAL -> CityPortalManager.resetOverworldPortal(player);
+                case RESET_CITY -> CityPortalManager.resetCityPortal(player);
                 case TOGGLE_EVOLUTION -> EvolutionManager.setEvolutionMode(player, !state.evolutionMode);
             }
         });

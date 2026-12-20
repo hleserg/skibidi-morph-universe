@@ -690,5 +690,10 @@
   "msg.gman_morph.alpha_built": "§a✦ Built Alpha Hills Base (TV & G-Man): §bX=%s Y=%s Z=%s",
   "msg.gman_morph.tp_alpha": "§a✦ Teleported to Alpha Hills Base (TV & G-Man): §bX=%s Y=%s Z=%s",
   "msg.gman_morph.alpha_spawn_announce": "§a✦ Alpha Hills Base (TV & G-Man) built near spawn at §bX=%s Y=%s Z=%s§a!",
-  "msg.gman_morph.alpha_click_tp": "[TP TO BUNKER]"
+  "msg.gman_morph.alpha_click_tp": "[TP TO BUNKER]",
+  "gui.gman_morph.loc_reset": "⟲ Reset",
+  "msg.gman_morph.alpha_reset": "§a⟲ Alpha Hills Base (TV & G-Man) restored with all NPCs: §bX=%s Y=%s Z=%s",
+  "msg.gman_morph.hq_reset": "§e⟲ Alliance HQ v2 fully restored: §bX=%s Y=%s Z=%s",
+  "msg.gman_morph.portal_reset": "§b⟲ Spawn Arch Portal restored: §bX=%s Y=%s Z=%s",
+  "msg.gman_morph.city_reset": "§a⟲ Lost City Return Arch restored: §bX=%s Y=%s Z=%s"
 }

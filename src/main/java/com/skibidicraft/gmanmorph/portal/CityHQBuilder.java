@@ -118,7 +118,14 @@ public final class CityHQBuilder {
         }
         level.setBlock(new BlockPos(bx, by + 8, bz), Blocks.BEACON.defaultBlockState(), 2);
         level.setBlock(new BlockPos(bx, by + 9, bz), Blocks.CYAN_STAINED_GLASS.defaultBlockState(), 2);
-        level.setBlock(new BlockPos(bx, by + 10, bz), air, 2);
+        // Clear sky beam airspace above HQ roof beacon so stray rubble never blocks it
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                for (int dy = 10; dy <= 18; dy++) {
+                    level.setBlock(new BlockPos(bx + dx, by + dy, bz + dz), air, 2);
+                }
+            }
+        }
         for (int[] c : new int[][]{{-6, -6}, {6, -6}, {-6, 6}, {6, 6}}) {
             level.setBlock(new BlockPos(bx + c[0], by + 8, bz + c[1]), lantern, 2);
             level.setBlock(new BlockPos(bx + c[0], by + 9, bz + c[1]), endRod, 2);

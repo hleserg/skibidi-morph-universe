@@ -1,6 +1,7 @@
 package com.skibidicraft.gmanmorph.portal;
 
 import com.skibidicraft.gmanmorph.GManMorphMod;
+import com.skibidicraft.gmanmorph.entity.BaseNpcEntity;
 import com.skibidicraft.gmanmorph.morph.GManSounds;
 import com.skibidicraft.gmanmorph.morph.MorphManager;
 import com.skibidicraft.gmanmorph.network.GManNetwork;
@@ -23,12 +24,20 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.PortalInfo;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.ITeleporter;
 import org.jetbrains.annotations.Nullable;
@@ -166,11 +175,39 @@ public final class CityPortalManager {
 
     private static void buildCityHqAndBridge(ServerLevel cityLevel, BlockPos archBase) {
         CityHQBuilder.buildHQ(cityLevel, archBase.offset(18, 0, 0));
+        restoreCityBridge(cityLevel, archBase);
+    }
+
+    private static void restoreCityBridge(ServerLevel cityLevel, BlockPos archBase) {
         for (int wx = 9; wx <= 11; wx++) {
             for (int wz = -1; wz <= 1; wz++) {
                 cityLevel.setBlock(archBase.offset(wx, 0, wz),
                         wz == 0 ? net.minecraft.world.level.block.Blocks.SEA_LANTERN.defaultBlockState()
                                 : net.minecraft.world.level.block.Blocks.CYAN_CONCRETE.defaultBlockState(), 2);
+            }
+        }
+    }
+
+    private static void cleanupAftermath(ServerLevel level, AABB box, boolean sweepHostileMobs) {
+        for (Entity e : level.getEntitiesOfClass(Entity.class, box, ent ->
+                ent instanceof ItemEntity
+                        || ent instanceof ExperienceOrb
+                        || ent instanceof Projectile
+                        || ent instanceof PrimedTnt
+                        || ent instanceof FallingBlockEntity
+                        || (sweepHostileMobs && ent instanceof Mob m
+                                && !(m instanceof BaseNpcEntity)
+                                && !(m instanceof TamableAnimal ta && ta.isTame())))) {
+            e.discard();
+        }
+    }
+
+    private static void rescueStuckPlayers(ServerLevel level, AABB box, Vec3 safeSpot, float yaw) {
+        for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, box)) {
+            BlockPos bp = p.blockPosition();
+            if (!level.getBlockState(bp).isAir() || !level.getBlockState(bp.above()).isAir()) {
+                p.teleportTo(level, safeSpot.x, safeSpot.y, safeSpot.z, yaw, 0.0f);
+                p.fallDistance = 0.0f;
             }
         }
     }
@@ -331,7 +368,8 @@ public final class CityPortalManager {
             if (buildLevel != overworld && data.alphaBase != null) {
                 chosen = data.alphaBase;
             }
-            AlphaHillsBaseBuilder.buildBase(buildLevel, chosen);
+            data.alphaResetGen++;
+            AlphaHillsBaseBuilder.buildBase(buildLevel, chosen, data.alphaResetGen);
             data.alphaBase = chosen;
             data.alphaInCity = (buildLevel != overworld);
             data.alphaVersion = AlphaHillsBaseBuilder.ALPHA_VERSION;
@@ -409,6 +447,113 @@ public final class CityPortalManager {
                 alphaPos.getX(), alphaPos.getY(), alphaPos.getZ()), false);
         GManSounds.playTeleport(sp);
         syncLocations(sp);
+    }
+
+    public static void resetAlphaHillsBase(ServerPlayer sp) {
+        ServerLevel overworld = sp.server.overworld();
+        CityPortalSavedData data = CityPortalSavedData.get(overworld);
+        BlockPos pos = ensureAlphaHillsBase(overworld, null);
+        ServerLevel targetLevel = (data.alphaInCity && sp.server.getLevel(LOST_CITY_DIM) != null)
+                ? sp.server.getLevel(LOST_CITY_DIM)
+                : overworld;
+        data.alphaResetGen++;
+        data.setDirty();
+
+        int bx = pos.getX(), by = pos.getY(), bz = pos.getZ();
+        AABB box = new AABB(bx - 17, by - 2, bz - 22, bx + 17, by + 24, bz + 19);
+        cleanupAftermath(targetLevel, box, true);
+        AlphaHillsBaseBuilder.buildBase(targetLevel, pos, data.alphaResetGen);
+        rescueStuckPlayers(targetLevel, box, new Vec3(bx + 0.5, by + 1.1, bz + 10.5), 180.0f);
+
+        targetLevel.playSound(null, bx + 0.5, by + 2.0, bz + 0.5,
+                SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.4f, 1.1f);
+        S2CSpawnEffectPacket.send(targetLevel, EffectKind.SHOCKWAVE_RING,
+                new Vec3(bx + 0.5, by + 2.5, bz + 0.5), 180.0f, 20.0f, 0x55FF66, 26);
+        syncLocationsToAll(sp.server);
+        sp.displayClientMessage(Component.translatable("msg.gman_morph.alpha_reset", bx, by, bz), false);
+    }
+
+    public static void resetAllianceHQ(ServerPlayer sp) {
+        ServerLevel overworld = sp.server.overworld();
+        CityPortalSavedData data = CityPortalSavedData.get(overworld);
+        ServerLevel cityLevel = sp.server.getLevel(LOST_CITY_DIM);
+        ServerLevel targetLevel;
+        BlockPos hqPos;
+        if ((sp.level().dimension().equals(Level.OVERWORLD) && data.overworldHq != null) || cityLevel == null) {
+            targetLevel = overworld;
+            if (data.overworldHq != null) {
+                hqPos = data.overworldHq;
+            } else {
+                hqPos = ensureOverworldPortal(overworld, null);
+            }
+        } else {
+            targetLevel = cityLevel;
+            BlockPos cityArch = ensureCityPortal(cityLevel);
+            hqPos = data.cityHq != null ? data.cityHq : cityArch.offset(18, 0, 0);
+        }
+
+        int hx = hqPos.getX(), hy = hqPos.getY(), hz = hqPos.getZ();
+        AABB box = new AABB(hx - 9, hy - 2, hz - 9, hx + 9, hy + 14, hz + 9);
+        cleanupAftermath(targetLevel, box, true);
+        CityHQBuilder.buildHQ(targetLevel, hqPos);
+        if (targetLevel == cityLevel && data.cityPortal != null && hqPos.equals(data.cityPortal.offset(18, 0, 0))) {
+            restoreCityBridge(cityLevel, data.cityPortal);
+        }
+        rescueStuckPlayers(targetLevel, box, new Vec3(hx + 0.5, hy + 1.1, hz + 4.5), 180.0f);
+
+        targetLevel.playSound(null, hx + 0.5, hy + 2.0, hz + 0.5,
+                SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.4f, 1.15f);
+        S2CSpawnEffectPacket.send(targetLevel, EffectKind.SHOCKWAVE_RING,
+                new Vec3(hx + 0.5, hy + 2.0, hz + 0.5), 180.0f, 14.0f, 0x22DDFF, 24);
+        syncLocationsToAll(sp.server);
+        sp.displayClientMessage(Component.translatable("msg.gman_morph.hq_reset", hx, hy, hz), false);
+    }
+
+    public static void resetOverworldPortal(ServerPlayer sp) {
+        ServerLevel overworld = sp.server.overworld();
+        boolean hasCity = sp.server.getLevel(LOST_CITY_DIM) != null;
+        if (!hasCity) {
+            resetAllianceHQ(sp);
+            return;
+        }
+        BlockPos pos = ensureOverworldPortal(overworld, null);
+        int px = pos.getX(), py = pos.getY(), pz = pos.getZ();
+        AABB box = new AABB(px - 10, py - 2, pz - 8, px + 10, py + 23, pz + 10);
+        cleanupAftermath(overworld, box, false);
+        CityPortalBuilder.buildArch(overworld, pos, false);
+        rescueStuckPlayers(overworld, box, new Vec3(px + 0.5, py + 1.1, pz + 6.5), 180.0f);
+
+        overworld.playSound(null, px + 0.5, py + 3.0, pz + 0.5,
+                SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.4f, 1.0f);
+        S2CSpawnEffectPacket.send(overworld, EffectKind.SHOCKWAVE_RING,
+                new Vec3(px + 0.5, py + 3.0, pz + 0.5), 180.0f, 16.0f, 0x22DDFF, 24);
+        syncLocationsToAll(sp.server);
+        sp.displayClientMessage(Component.translatable("msg.gman_morph.portal_reset", px, py, pz), false);
+    }
+
+    public static void resetCityPortal(ServerPlayer sp) {
+        ServerLevel cityLevel = sp.server.getLevel(LOST_CITY_DIM);
+        if (cityLevel == null) {
+            sp.displayClientMessage(Component.translatable("msg.gman_morph.portal_no_city_dim"), false);
+            return;
+        }
+        CityPortalSavedData data = CityPortalSavedData.get(sp.server.overworld());
+        BlockPos pos = ensureCityPortal(cityLevel);
+        int px = pos.getX(), py = pos.getY(), pz = pos.getZ();
+        AABB box = new AABB(px - 10, py - 2, pz - 8, px + 10, py + 23, pz + 10);
+        cleanupAftermath(cityLevel, box, false);
+        CityPortalBuilder.buildArch(cityLevel, pos, true);
+        if (data.cityHq != null && data.cityHq.equals(pos.offset(18, 0, 0))) {
+            restoreCityBridge(cityLevel, pos);
+        }
+        rescueStuckPlayers(cityLevel, box, new Vec3(px + 0.5, py + 1.1, pz + 6.5), 180.0f);
+
+        cityLevel.playSound(null, px + 0.5, py + 3.0, pz + 0.5,
+                SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.4f, 1.0f);
+        S2CSpawnEffectPacket.send(cityLevel, EffectKind.SHOCKWAVE_RING,
+                new Vec3(px + 0.5, py + 3.0, pz + 0.5), 180.0f, 16.0f, 0x44FF88, 24);
+        syncLocationsToAll(sp.server);
+        sp.displayClientMessage(Component.translatable("msg.gman_morph.city_reset", px, py, pz), false);
     }
 
     public static void teleportToCityArch(ServerPlayer sp) {

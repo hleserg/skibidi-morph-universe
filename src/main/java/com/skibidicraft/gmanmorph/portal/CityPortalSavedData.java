@@ -18,6 +18,7 @@ public class CityPortalSavedData extends SavedData {
     public boolean alphaInCity;
     public boolean announcedAlpha;
     public int alphaVersion;
+    public int alphaResetGen;
     public boolean announcedToPlayer;
     public boolean overworldTerminalBuilt;
     public boolean cityHqBuilt;
@@ -55,6 +56,7 @@ public class CityPortalSavedData extends SavedData {
         d.alphaInCity = tag.getBoolean("alphaInCity");
         d.announcedAlpha = tag.getBoolean("announcedAlpha");
         d.alphaVersion = tag.getInt("alphaVersion");
+        d.alphaResetGen = tag.getInt("alphaResetGen");
         d.announcedToPlayer = tag.getBoolean("announcedToPlayer");
         d.overworldTerminalBuilt = tag.getBoolean("overworldTerminalBuilt");
         d.cityHqBuilt = tag.getBoolean("cityHqBuilt");
@@ -86,6 +88,7 @@ public class CityPortalSavedData extends SavedData {
         tag.putBoolean("alphaInCity", alphaInCity);
         tag.putBoolean("announcedAlpha", announcedAlpha);
         tag.putInt("alphaVersion", alphaVersion);
+        tag.putInt("alphaResetGen", alphaResetGen);
         tag.putBoolean("announcedToPlayer", announcedToPlayer);
         tag.putBoolean("overworldTerminalBuilt", overworldTerminalBuilt);
         tag.putBoolean("cityHqBuilt", cityHqBuilt);

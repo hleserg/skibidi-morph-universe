@@ -47,6 +47,10 @@ public final class AlphaHillsBaseBuilder {
      * and stationary interactive GeckoLib BaseNpcEntity cast (G-Man, Scientist, Assistants, Spider, Parasite).
      */
     public static void buildBase(ServerLevel level, BlockPos baseCenter) {
+        buildBase(level, baseCenter, 0);
+    }
+
+    public static void buildBase(ServerLevel level, BlockPos baseCenter, int buildGen) {
         int bx = baseCenter.getX();
         int by = baseCenter.getY();
         int bz = baseCenter.getZ();
@@ -99,6 +103,21 @@ public final class AlphaHillsBaseBuilder {
         for (int dx = -8; dx <= 8; dx++) {
             for (int dz = 15; dz <= 18; dz++) {
                 for (int dy = 1; dy <= 15; dy++) {
+                    level.setBlock(new BlockPos(bx + dx, by + dy, bz + dz), air, 2);
+                }
+            }
+        }
+        // Clear beacon sky beam column & antenna airspace so combat rubble never blocks them
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                for (int dy = 17; dy <= 24; dy++) {
+                    level.setBlock(new BlockPos(bx + dx, by + dy, bz + dz), air, 2);
+                }
+            }
+        }
+        for (int dx = 9; dx <= 11; dx++) {
+            for (int dz = -11; dz <= -9; dz++) {
+                for (int dy = 15; dy <= 24; dy++) {
                     level.setBlock(new BlockPos(bx + dx, by + dy, bz + dz), air, 2);
                 }
             }
@@ -545,17 +564,17 @@ public final class AlphaHillsBaseBuilder {
                 new AABB(bx - 17, by - 2, bz - 22, bx + 17, by + 16, bz + 16))) {
             old.discard();
         }
-        spawnNpc(level, bx + 3.5, by + 1.0, bz + 0.5, 7.2f, "gman", 32.0f,
+        spawnNpc(level, baseCenter, buildGen, bx + 3.5, by + 1.0, bz + 0.5, 7.2f, "gman", 32.0f,
                 "gman_4_0", "gman_3_5_dnz", "gman_1_rage", "gman_1_0", "gman_5_0", "titan_astro_duchess");
-        spawnNpc(level, bx + 0.5, by + 8.0, bz - 10.2, 3.2f, "scientist", 0.0f,
+        spawnNpc(level, baseCenter, buildGen, bx + 0.5, by + 8.0, bz - 10.2, 3.2f, "scientist", 0.0f,
                 "scientist_dnz", "scientist_toilet_3", "scientist_toilet_1", "astro_duchess");
-        spawnNpc(level, bx - 4.0, by + 8.0, bz - 10.5, 2.2f, "assistant", 0.0f,
+        spawnNpc(level, baseCenter, buildGen, bx - 4.0, by + 8.0, bz - 10.5, 2.2f, "assistant", 0.0f,
                 "skibidi_toilet", "big_toilet", "astro_interceptor");
-        spawnNpc(level, bx + 5.0, by + 8.0, bz - 10.5, 2.2f, "assistant", 0.0f,
+        spawnNpc(level, baseCenter, buildGen, bx + 5.0, by + 8.0, bz - 10.5, 2.2f, "assistant", 0.0f,
                 "skibidi_toilet", "big_toilet", "astro_interceptor");
-        spawnNpc(level, bx + 11.2, by + 2.0, bz + 10.5, 3.4f, "spider", 135.0f,
+        spawnNpc(level, baseCenter, buildGen, bx + 11.2, by + 2.0, bz + 10.5, 3.4f, "spider", 135.0f,
                 "spider_toilet", "astro_interceptor");
-        spawnNpc(level, bx + 4.5, by + 8.0, bz - 17.5, 1.5f, "parasite", 0.0f,
+        spawnNpc(level, baseCenter, buildGen, bx + 4.5, by + 8.0, bz - 17.5, 1.5f, "parasite", 0.0f,
                 "parasite_toilet", "astro_interceptor");
     }
 
@@ -591,13 +610,15 @@ public final class AlphaHillsBaseBuilder {
         return CharacterRegistry.byId("titan_astro_duchess");
     }
 
-    private static void spawnNpc(ServerLevel level, double x, double y, double z,
+    private static void spawnNpc(ServerLevel level, BlockPos baseCenter, int buildGen,
+                                 double x, double y, double z,
                                  float visualHeight, String role, float yaw, String... preferredForms) {
         BaseNpcEntity npc = ModEntities.BASE_NPC.get().create(level);
         if (npc == null) return;
         CharacterDef def = firstAvailable(preferredForms);
         npc.setPos(x, y, z);
         npc.configure(def.id, visualHeight, role, yaw);
+        npc.setBuildMeta(baseCenter, buildGen);
         String prefix = "gman".equals(role) ? "§6★ " : ("scientist".equals(role) ? "§a✦ " : "§7");
         npc.setCustomName(Component.literal(prefix).append(def.displayName()));
         npc.setCustomNameVisible("gman".equals(role) || "scientist".equals(role));
@@ -614,9 +635,9 @@ public final class AlphaHillsBaseBuilder {
         int y = sl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         if (y < sl.getMinBuildHeight() + 4) y = (int) Math.floor(sp.getY());
         BlockPos base = new BlockPos(x, y, z);
-        buildBase(sl, base);
-
         CityPortalSavedData data = CityPortalSavedData.get(sp.server.overworld());
+        data.alphaResetGen++;
+        buildBase(sl, base, data.alphaResetGen);
         data.alphaBase = base;
         data.alphaInCity = sl.dimension().equals(CityPortalManager.LOST_CITY_DIM);
         data.alphaVersion = ALPHA_VERSION;

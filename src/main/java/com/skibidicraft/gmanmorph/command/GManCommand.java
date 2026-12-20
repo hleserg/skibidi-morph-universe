@@ -68,6 +68,10 @@ public final class GManCommand {
                             ServerPlayer sp = ctx.getSource().getPlayerOrException();
                             CityPortalManager.buildPortalNearPlayer(sp);
                             return 1;
+                        }))
+                        .then(Commands.literal("reset").executes(ctx -> {
+                            CityPortalManager.resetOverworldPortal(ctx.getSource().getPlayerOrException());
+                            return 1;
                         })))
                 .then(Commands.literal("city").executes(ctx -> {
                     ServerPlayer sp = ctx.getSource().getPlayerOrException();
@@ -109,7 +113,25 @@ public final class GManCommand {
                         .then(Commands.literal("build").executes(ctx -> {
                             AlphaHillsBaseBuilder.buildNearPlayer(ctx.getSource().getPlayerOrException());
                             return 1;
+                        }))
+                        .then(Commands.literal("reset").executes(ctx -> {
+                            CityPortalManager.resetAlphaHillsBase(ctx.getSource().getPlayerOrException());
+                            return 1;
                         })))
+                .then(Commands.literal("resetbase").executes(ctx -> {
+                    ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                    var data = com.skibidicraft.gmanmorph.portal.CityPortalSavedData.get(sp.server.overworld());
+                    if (sp.level().dimension().equals(CityPortalManager.LOST_CITY_DIM) && data.cityHq != null) {
+                        boolean closerToHq = data.alphaBase == null || !data.alphaInCity
+                                || sp.blockPosition().distSqr(data.cityHq) <= sp.blockPosition().distSqr(data.alphaBase);
+                        if (closerToHq) {
+                            CityPortalManager.resetAllianceHQ(sp);
+                            return 1;
+                        }
+                    }
+                    CityPortalManager.resetAlphaHillsBase(sp);
+                    return 1;
+                }))
                 .then(Commands.literal("hq")
                         .executes(ctx -> {
                             ServerPlayer sp = ctx.getSource().getPlayerOrException();
@@ -122,6 +144,10 @@ public final class GManCommand {
                         }))
                         .then(Commands.literal("build").executes(ctx -> {
                             CityHQBuilder.buildNearPlayer(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        }))
+                        .then(Commands.literal("reset").executes(ctx -> {
+                            CityPortalManager.resetAllianceHQ(ctx.getSource().getPlayerOrException());
                             return 1;
                         })))
                 .then(Commands.literal("invasion")
