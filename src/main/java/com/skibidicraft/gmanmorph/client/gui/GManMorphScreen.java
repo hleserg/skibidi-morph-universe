@@ -102,16 +102,15 @@ public class GManMorphScreen extends Screen {
         px = (this.width - pw) / 2;
         py = (this.height - ph) / 2;
 
-        // Compact top-right header pills: Evo | Battles | Portal
-        int portalBtnW = 48;
+        // Compact top-right header pills: Evo | Battles | Locations
+        int portalBtnW = 56;
         int battlesBtnW = 48;
         int evoBtnW = 68;
         int hx = px + pw - 8 - portalBtnW;
         this.addRenderableWidget(Button.builder(
-                Component.literal("§b" + Component.translatable("gui.gman_morph.portal_btn").getString()),
+                Component.literal("§b" + Component.translatable("gui.gman_morph.locations_btn").getString()),
                 btn -> {
-                    GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(C2SMorphActionPacket.Action.TELEPORT_PORTAL));
-                    this.onClose();
+                    if (minecraft != null) minecraft.setScreen(new LocationsScreen());
                 }).bounds(hx, py + 3, portalBtnW, 14).build());
         hx -= battlesBtnW + 3;
         this.addRenderableWidget(Button.builder(
@@ -343,7 +342,7 @@ public class GManMorphScreen extends Screen {
         // Title + active filter count (clamped cleanly left of header pills!)
         String searchingCount = " (" + filtered.size() + "/" + CharacterRegistry.available(false).size() + ")";
         String titleStr = this.title.getString() + searchingCount;
-        int maxTitleW = pw - 186;
+        int maxTitleW = pw - 196;
         if (this.font.width(titleStr) > maxTitleW) {
             titleStr = this.font.plainSubstrByWidth(titleStr, maxTitleW);
         }

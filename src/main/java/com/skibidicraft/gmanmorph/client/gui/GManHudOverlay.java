@@ -1,21 +1,34 @@
 package com.skibidicraft.gmanmorph.client.gui;
 
+import com.skibidicraft.gmanmorph.client.GManClientState;
 import com.skibidicraft.gmanmorph.item.SkillSlotItem;
 import com.skibidicraft.gmanmorph.morph.*;
+import com.skibidicraft.gmanmorph.portal.CityPortalManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 
 public final class GManHudOverlay {
     private static final int GOLD = 0xFFF5B727;
     private static final int BG = 0xB80E1016;
+    private static final String[] COMPASS_ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
 
     public static final IGuiOverlay HUD = (gui, gg, partialTick, screenW, screenH) -> {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.screen != null) return;
+
+        // Top-right toggleable live compass navigator works BOTH as Human AND when Morphed!
+        if (GManClientState.isNavigatorEnabled()) {
+            renderNavigator(gg, mc.font, mc.player, screenW);
+        }
+
         MorphState state = MorphManager.get(mc.player);
         if (!state.isMorphed()) return;
 
@@ -202,6 +215,117 @@ public final class GManHudOverlay {
         gg.renderOutline(x, y, w, 11, borderColor);
         gg.drawString(font, text, x + 3, y + 2, borderColor, false);
         return x + w + 3;
+    }
+
+    private static void renderNavigator(GuiGraphics gg, Font font, Player player, int screenW) {
+        boolean inCity = player.level().dimension().equals(CityPortalManager.LOST_CITY_DIM);
+        boolean inOverworld = player.level().dimension().equals(Level.OVERWORLD);
+        if (!inCity && !inOverworld) return;
+
+        BlockPos row1Pos = null;
+        String row1Label = null;
+        int row1Col = 0xFF22DDFF;
+
+        BlockPos row2Pos = null;
+        String row2Label = null;
+        int row2Col = 0xFFFFD93D;
+        String hintRow = null;
+
+        if (inCity) {
+            BlockPos cPortal = GManClientState.getCityPortal();
+            BlockPos cHq = GManClientState.getCityHq();
+            if (cHq == null && cPortal != null) cHq = cPortal.offset(18, 0, 0);
+            if (cHq != null) {
+                row1Pos = cHq;
+                row1Label = Component.translatable("nav.gman_morph.hq").getString();
+                row1Col = 0xFFFFD93D;
+            }
+            if (cPortal != null) {
+                row2Pos = cPortal;
+                row2Label = Component.translatable("nav.gman_morph.return_portal").getString();
+                row2Col = 0xFF44FF88;
+            }
+        } else {
+            BlockPos owPortal = GManClientState.getOverworldPortal();
+            BlockPos owHq = GManClientState.getOverworldHq();
+            if (owPortal != null) {
+                row1Pos = owPortal;
+                row1Label = Component.translatable("nav.gman_morph.portal").getString();
+                row1Col = 0xFF22DDFF;
+            }
+            if (owHq != null) {
+                row2Pos = owHq;
+                row2Label = Component.translatable("nav.gman_morph.hq").getString();
+                row2Col = 0xFFFFD93D;
+            } else if (GManClientState.hasLostCityDim()) {
+                hintRow = Component.translatable("nav.gman_morph.hq_in_city").getString();
+            }
+        }
+
+        int rows = (row1Pos != null ? 1 : 0) + (row2Pos != null ? 1 : 0) + (hintRow != null ? 1 : 0);
+        if (rows == 0) return;
+
+        int maxW = Math.min(148, screenW / 3);
+        int cardW = 104;
+        if (row1Pos != null) cardW = Math.max(cardW, font.width(row1Label) + 54);
+        if (row2Pos != null) cardW = Math.max(cardW, font.width(row2Label) + 54);
+        if (hintRow != null) cardW = Math.max(cardW, font.width(hintRow) + 12);
+        cardW = Math.min(maxW, cardW);
+
+        int rowH = 14;
+        int cardH = rows * rowH + 6;
+        int x = screenW - cardW - 6;
+        // Never overlap top-center BossBars on narrow virtual resolutions (e.g. 427x240)
+        int y = (x <= screenW / 2 + 96) ? 26 : 6;
+
+        gg.fill(x, y, x + cardW, y + cardH, 0xCC0D111A);
+        gg.renderOutline(x, y, cardW, cardH, 0xFF42526B);
+
+        int ry = y + 3;
+        if (row1Pos != null) {
+            drawNavRow(gg, font, player, x + 3, ry, cardW - 6, row1Pos, row1Label, row1Col);
+            ry += rowH;
+        }
+        if (row2Pos != null) {
+            drawNavRow(gg, font, player, x + 3, ry, cardW - 6, row2Pos, row2Label, row2Col);
+            ry += rowH;
+        }
+        if (hintRow != null) {
+            String h = font.width(hintRow) > cardW - 8 ? font.plainSubstrByWidth(hintRow, cardW - 8) : hintRow;
+            gg.drawString(font, h, x + 5, ry + 3, 0xFF88CCEE, false);
+        }
+    }
+
+    private static void drawNavRow(GuiGraphics gg, Font font, Player player, int x, int y, int w,
+                                   BlockPos target, String label, int color) {
+        double dx = (target.getX() + 0.5) - player.getX();
+        double dz = (target.getZ() + 0.5) - player.getZ();
+        double dist = Math.hypot(dx, dz);
+        boolean near = dist < 14.0;
+
+        String arrow;
+        if (near) {
+            arrow = "★";
+        } else {
+            double targetYaw = Math.toDegrees(Math.atan2(-dx, dz));
+            float rel = Mth.wrapDegrees((float) targetYaw - player.getYRot());
+            int sector = Math.floorMod(Math.round(rel / 45.0f), 8);
+            arrow = COMPASS_ARROWS[sector];
+        }
+
+        gg.fill(x, y + 1, x + 11, y + 12, 0xEE182233);
+        gg.renderOutline(x, y + 1, 11, 11, color);
+        gg.drawCenteredString(font, arrow, x + 6, y + 2, color);
+
+        String distStr = near
+                ? Component.translatable("nav.gman_morph.here").getString()
+                : Component.translatable("nav.gman_morph.dist", Math.round(dist)).getString();
+        int distW = font.width(distStr);
+        gg.drawString(font, distStr, x + w - distW - 2, y + 3, near ? 0xFF55FF88 : 0xFFE6ECF8, false);
+
+        int maxLblW = Math.max(20, w - distW - 18);
+        String lbl = font.width(label) > maxLblW ? font.plainSubstrByWidth(label, maxLblW - 4) + ".." : label;
+        gg.drawString(font, lbl, x + 14, y + 3, color, false);
     }
 
     private static void drawTile(GuiGraphics gg, Font font, int x, int y, int w, int h,

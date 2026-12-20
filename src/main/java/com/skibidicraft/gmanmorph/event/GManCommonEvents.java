@@ -61,6 +61,7 @@ public class GManCommonEvents {
         if (event.getEntity() instanceof ServerPlayer sp) {
             MorphManager.loadFromPersistent(sp);
             CityPortalManager.ensureOverworldPortal(sp.server.overworld(), sp);
+            CityPortalManager.syncLocations(sp);
         }
     }
 
@@ -84,6 +85,7 @@ public class GManCommonEvents {
     public void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer sp) {
             MorphManager.loadFromPersistent(sp);
+            CityPortalManager.syncLocations(sp);
         }
     }
 

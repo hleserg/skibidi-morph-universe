@@ -1,6 +1,7 @@
 package com.skibidicraft.gmanmorph.network;
 
 import com.skibidicraft.gmanmorph.morph.*;
+import com.skibidicraft.gmanmorph.portal.CityHQBuilder;
 import com.skibidicraft.gmanmorph.portal.CityPortalManager;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,6 +22,10 @@ public class C2SMorphActionPacket {
         CYCLE_MODE,
         SET_ACTIVE_SLOT,
         TELEPORT_PORTAL,
+        TELEPORT_HQ,
+        TELEPORT_CITY,
+        BUILD_PORTAL,
+        BUILD_HQ,
         TOGGLE_EVOLUTION
     }
 
@@ -69,6 +74,10 @@ public class C2SMorphActionPacket {
                     } catch (NumberFormatException ignored) {}
                 }
                 case TELEPORT_PORTAL -> CityPortalManager.teleportToOverworldArch(player);
+                case TELEPORT_HQ -> CityPortalManager.teleportToAllianceHQ(player);
+                case TELEPORT_CITY -> CityPortalManager.teleportToCityArch(player);
+                case BUILD_PORTAL -> CityPortalManager.buildPortalNearPlayer(player);
+                case BUILD_HQ -> CityHQBuilder.buildNearPlayer(player);
                 case TOGGLE_EVOLUTION -> EvolutionManager.setEvolutionMode(player, !state.evolutionMode);
             }
         });

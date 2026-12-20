@@ -3,8 +3,11 @@ package com.skibidicraft.gmanmorph.portal;
 import com.skibidicraft.gmanmorph.GManMorphMod;
 import com.skibidicraft.gmanmorph.morph.GManSounds;
 import com.skibidicraft.gmanmorph.morph.MorphManager;
+import com.skibidicraft.gmanmorph.network.GManNetwork;
 import com.skibidicraft.gmanmorph.network.S2CSpawnEffectPacket;
 import com.skibidicraft.gmanmorph.network.S2CSpawnEffectPacket.EffectKind;
+import com.skibidicraft.gmanmorph.network.S2CSyncLocationsPacket;
+import net.minecraftforge.network.PacketDistributor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -40,6 +43,24 @@ public final class CityPortalManager {
 
     private CityPortalManager() {}
 
+    public static void syncLocations(ServerPlayer sp) {
+        if (sp == null || sp.server == null) return;
+        ServerLevel overworld = sp.server.overworld();
+        CityPortalSavedData data = CityPortalSavedData.get(overworld);
+        boolean hasCity = sp.server.getLevel(LOST_CITY_DIM) != null;
+        BlockPos owHq = data.overworldHq != null ? data.overworldHq : data.standaloneHqPos;
+        BlockPos cHq = data.cityHq != null ? data.cityHq : (data.cityPortal != null ? data.cityPortal.offset(18, 0, 0) : null);
+        GManNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp),
+                new S2CSyncLocationsPacket(hasCity, data.overworldPortal, owHq, data.cityPortal, cHq));
+    }
+
+    public static void syncLocationsToAll(MinecraftServer server) {
+        if (server == null) return;
+        for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
+            syncLocations(sp);
+        }
+    }
+
     public static BlockPos ensureOverworldPortal(ServerLevel overworld, @Nullable ServerPlayer announceTarget) {
         CityPortalSavedData data = CityPortalSavedData.get(overworld);
         boolean hasCity = overworld.getServer().getLevel(LOST_CITY_DIM) != null;
@@ -51,11 +72,13 @@ public final class CityPortalManager {
                 BlockPos chosen = findCleanOverworldSpot(overworld, spawn);
                 CityHQBuilder.buildHQ(overworld, chosen);
                 data.standaloneHqPos = chosen;
+                data.overworldHq = chosen;
                 data.standaloneHqBuilt = true;
                 data.hqVersion = 2;
                 data.setDirty();
                 GManMorphMod.LOGGER.info("Built Standalone Alliance Command HQ v2 near spawn at X={} Y={} Z={}",
                         chosen.getX(), chosen.getY(), chosen.getZ());
+                syncLocationsToAll(overworld.getServer());
             }
             if (announceTarget != null && !data.announcedToPlayer) {
                 BlockPos p = data.standaloneHqPos;
@@ -83,6 +106,7 @@ public final class CityPortalManager {
             data.setDirty();
             GManMorphMod.LOGGER.info("Built Giant Lost City Arch Portal near spawn at X={} Y={} Z={}",
                     chosen.getX(), chosen.getY(), chosen.getZ());
+            syncLocationsToAll(overworld.getServer());
         } else if (!data.overworldTerminalBuilt) {
             // Upgrade existing v2.1/v2.2 saves with the Battle Director Command Terminal on the plaza!
             BlockPos termPos = data.overworldPortal.offset(7, 1, 6);
@@ -118,19 +142,23 @@ public final class CityPortalManager {
             CityPortalBuilder.buildArch(cityLevel, chosen, true);
             buildCityHqAndBridge(cityLevel, chosen);
             data.cityPortal = chosen;
+            data.cityHq = chosen.offset(18, 0, 0);
             data.cityHqBuilt = true;
             data.hqVersion = 2;
             data.setDirty();
             GManMorphMod.LOGGER.info("Built Giant Return Arch Portal + Alliance HQ v2 in Lost City at X={} Y={} Z={}",
                     chosen.getX(), chosen.getY(), chosen.getZ());
+            syncLocationsToAll(overworld.getServer());
         } else if (!data.cityHqBuilt || data.hqVersion < 2) {
             // Upgrade existing saves seamlessly to HQ v2 (5 terminals + cyan beacon + guards)!
             buildCityHqAndBridge(cityLevel, data.cityPortal);
+            data.cityHq = data.cityPortal.offset(18, 0, 0);
             data.cityHqBuilt = true;
             data.hqVersion = 2;
             data.setDirty();
             GManMorphMod.LOGGER.info("Upgraded Lost City return arch with Alliance HQ v2 at X={} Y={} Z={}",
                     data.cityPortal.getX(), data.cityPortal.getY(), data.cityPortal.getZ());
+            syncLocationsToAll(overworld.getServer());
         }
         return data.cityPortal;
     }
@@ -223,6 +251,7 @@ public final class CityPortalManager {
             data.overworldPortal = base;
         }
         data.setDirty();
+        syncLocationsToAll(sp.server);
 
         sl.playSound(null, base.getX() + 0.5, base.getY() + 4.0, base.getZ() + 0.5,
                 SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.4f, 0.9f);
@@ -252,6 +281,61 @@ public final class CityPortalManager {
         sp.displayClientMessage(Component.translatable(
                 "msg.gman_morph.portal_tp_spawn", arch.getX(), arch.getY(), arch.getZ()), false);
         GManSounds.playTeleport(sp);
+        syncLocations(sp);
+    }
+
+    public static void teleportToAllianceHQ(ServerPlayer sp) {
+        ServerLevel overworld = sp.server.overworld();
+        CityPortalSavedData data = CityPortalSavedData.get(overworld);
+        ServerLevel cityLevel = sp.server.getLevel(LOST_CITY_DIM);
+        ServerLevel targetLevel;
+        BlockPos hqPos;
+        if (cityLevel != null) {
+            BlockPos cityArch = ensureCityPortal(cityLevel);
+            hqPos = data.cityHq != null ? data.cityHq : cityArch.offset(18, 0, 0);
+            targetLevel = cityLevel;
+        } else {
+            BlockPos fallback = ensureOverworldPortal(overworld, null);
+            hqPos = data.overworldHq != null ? data.overworldHq : fallback;
+            targetLevel = overworld;
+        }
+        Vec3 dst = new Vec3(hqPos.getX() + 0.5, hqPos.getY() + 1.1, hqPos.getZ() + 9.5);
+        sp.getPersistentData().putLong("gman_city_portal_cd_ms", System.currentTimeMillis() + COOLDOWN_MS);
+        if (!sp.level().dimension().equals(targetLevel.dimension())) {
+            sp.changeDimension(targetLevel, new CityTeleporter(dst, 180.0f));
+        } else {
+            sp.teleportTo(targetLevel, dst.x, dst.y, dst.z, 180.0f, 0.0f);
+        }
+        sp.fallDistance = 0.0f;
+        MorphManager.loadFromPersistent(sp);
+        sp.refreshDimensions();
+        S2CSpawnEffectPacket.send(targetLevel, EffectKind.WARP_RING, dst.add(0, 1.5, -2.0), 180.0f, 4.0f, 0xFFD93D, 18);
+        sp.displayClientMessage(Component.translatable("msg.gman_morph.tp_hq", hqPos.getX(), hqPos.getY(), hqPos.getZ()), false);
+        GManSounds.playTeleport(sp);
+        syncLocations(sp);
+    }
+
+    public static void teleportToCityArch(ServerPlayer sp) {
+        ServerLevel cityLevel = sp.server.getLevel(LOST_CITY_DIM);
+        if (cityLevel == null) {
+            sp.displayClientMessage(Component.translatable("msg.gman_morph.portal_no_city_dim"), false);
+            return;
+        }
+        BlockPos cityArch = ensureCityPortal(cityLevel);
+        Vec3 dst = new Vec3(cityArch.getX() + 0.5, cityArch.getY() + 1.1, cityArch.getZ() + 6.5);
+        sp.getPersistentData().putLong("gman_city_portal_cd_ms", System.currentTimeMillis() + COOLDOWN_MS);
+        if (!sp.level().dimension().equals(LOST_CITY_DIM)) {
+            sp.changeDimension(cityLevel, new CityTeleporter(dst, 180.0f));
+        } else {
+            sp.teleportTo(cityLevel, dst.x, dst.y, dst.z, 180.0f, 0.0f);
+        }
+        sp.fallDistance = 0.0f;
+        MorphManager.loadFromPersistent(sp);
+        sp.refreshDimensions();
+        S2CSpawnEffectPacket.send(cityLevel, EffectKind.WARP_RING, dst.add(0, 2.0, -2.0), 180.0f, 6.0f, 0x33FF88, 20);
+        sp.displayClientMessage(Component.translatable("msg.gman_morph.portal_arrived_city"), false);
+        GManSounds.playTeleport(sp);
+        syncLocations(sp);
     }
 
     public static void teleportThroughPortal(ServerPlayer sp, BlockPos enteredPos) {

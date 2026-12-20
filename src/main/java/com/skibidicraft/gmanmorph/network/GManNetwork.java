@@ -53,5 +53,9 @@ public final class GManNetwork {
         CHANNEL.registerMessage(nextId++, C2SDirectorActionPacket.class,
                 C2SDirectorActionPacket::encode, C2SDirectorActionPacket::decode,
                 C2SDirectorActionPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+
+        CHANNEL.registerMessage(nextId++, S2CSyncLocationsPacket.class,
+                S2CSyncLocationsPacket::encode, S2CSyncLocationsPacket::decode,
+                S2CSyncLocationsPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 }

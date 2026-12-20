@@ -201,6 +201,16 @@ public final class CityHQBuilder {
         if (y < sl.getMinBuildHeight() + 4) y = (int) Math.floor(sp.getY());
         BlockPos base = new BlockPos(x, y, z);
         buildHQ(sl, base);
+        CityPortalSavedData data = CityPortalSavedData.get(sp.server.overworld());
+        if (sl.dimension().equals(CityPortalManager.LOST_CITY_DIM)) {
+            data.cityHq = base;
+            data.cityHqBuilt = true;
+            data.hqVersion = 2;
+        } else if (sl.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) {
+            data.overworldHq = base;
+        }
+        data.setDirty();
+        CityPortalManager.syncLocationsToAll(sp.server);
         S2CSpawnEffectPacket.send(sl, EffectKind.SHOCKWAVE_RING,
                 new Vec3(base.getX() + 0.5, base.getY() + 2.0, base.getZ() + 0.5),
                 sp.getYRot(), 14.0f, 0x22DDFF, 24);

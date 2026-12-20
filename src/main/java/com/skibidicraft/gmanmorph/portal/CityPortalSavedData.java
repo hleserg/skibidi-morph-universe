@@ -10,7 +10,9 @@ public class CityPortalSavedData extends SavedData {
     private static final String NAME = "gman_morph_city_portals";
 
     @Nullable public BlockPos overworldPortal;
+    @Nullable public BlockPos overworldHq;
     @Nullable public BlockPos cityPortal;
+    @Nullable public BlockPos cityHq;
     @Nullable public BlockPos standaloneHqPos;
     public boolean announcedToPlayer;
     public boolean overworldTerminalBuilt;
@@ -31,8 +33,14 @@ public class CityPortalSavedData extends SavedData {
         if (tag.contains("overworldPortal")) {
             d.overworldPortal = BlockPos.of(tag.getLong("overworldPortal"));
         }
+        if (tag.contains("overworldHq")) {
+            d.overworldHq = BlockPos.of(tag.getLong("overworldHq"));
+        }
         if (tag.contains("cityPortal")) {
             d.cityPortal = BlockPos.of(tag.getLong("cityPortal"));
+        }
+        if (tag.contains("cityHq")) {
+            d.cityHq = BlockPos.of(tag.getLong("cityHq"));
         }
         if (tag.contains("standaloneHqPos")) {
             d.standaloneHqPos = BlockPos.of(tag.getLong("standaloneHqPos"));
@@ -50,8 +58,14 @@ public class CityPortalSavedData extends SavedData {
         if (overworldPortal != null) {
             tag.putLong("overworldPortal", overworldPortal.asLong());
         }
+        if (overworldHq != null) {
+            tag.putLong("overworldHq", overworldHq.asLong());
+        }
         if (cityPortal != null) {
             tag.putLong("cityPortal", cityPortal.asLong());
+        }
+        if (cityHq != null) {
+            tag.putLong("cityHq", cityHq.asLong());
         }
         if (standaloneHqPos != null) {
             tag.putLong("standaloneHqPos", standaloneHqPos.asLong());

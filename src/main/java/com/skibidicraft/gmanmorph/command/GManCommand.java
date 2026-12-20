@@ -88,11 +88,24 @@ public final class GManCommand {
                     TitanBattleManager.spawnTrainingDummy(sp, sp.blockPosition());
                     return 1;
                 }))
-                .then(Commands.literal("hq").executes(ctx -> {
-                    ServerPlayer sp = ctx.getSource().getPlayerOrException();
-                    CityHQBuilder.buildNearPlayer(sp);
+                .then(Commands.literal("base").executes(ctx -> {
+                    CityPortalManager.teleportToAllianceHQ(ctx.getSource().getPlayerOrException());
                     return 1;
                 }))
+                .then(Commands.literal("hq")
+                        .executes(ctx -> {
+                            ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                            CityHQBuilder.buildNearPlayer(sp);
+                            return 1;
+                        })
+                        .then(Commands.literal("tp").executes(ctx -> {
+                            CityPortalManager.teleportToAllianceHQ(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        }))
+                        .then(Commands.literal("build").executes(ctx -> {
+                            CityHQBuilder.buildNearPlayer(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        })))
                 .then(Commands.literal("invasion")
                         .then(Commands.literal("alliance").executes(ctx -> {
                             InvasionManager.startInvasion(ctx.getSource().getPlayerOrException(), InvasionManager.Side.DEFEND_ALLIANCE);

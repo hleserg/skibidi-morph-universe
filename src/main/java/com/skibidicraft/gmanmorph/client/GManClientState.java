@@ -5,9 +5,11 @@ import com.skibidicraft.gmanmorph.client.render.GManMorphRenderer;
 import com.skibidicraft.gmanmorph.client.render.GManVisualEffects;
 import com.skibidicraft.gmanmorph.morph.*;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraftforge.fml.loading.FMLPaths;
+import org.jetbrains.annotations.Nullable;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -24,6 +26,15 @@ public final class GManClientState {
     private static final Map<String, GManMorphAnimatable> ANIMATABLES = new ConcurrentHashMap<>();
     private static final Set<String> FAVORITES = ConcurrentHashMap.newKeySet();
     private static boolean favoritesLoaded = false;
+
+    // Synced mod world locations & toggleable on-screen compass arrow navigator
+    private static boolean hasLostCityDim = false;
+    @Nullable private static BlockPos overworldPortal = null;
+    @Nullable private static BlockPos overworldHq = null;
+    @Nullable private static BlockPos cityPortal = null;
+    @Nullable private static BlockPos cityHq = null;
+    private static boolean navigatorEnabled = true;
+    private static boolean navPrefLoaded = false;
 
     private static final UUID PREVIEW_UUID = UUID.fromString("00000000-0000-0000-0000-000000000999");
 
@@ -102,11 +113,66 @@ public final class GManClientState {
         } catch (Exception ignored) {}
     }
 
+    public static void setLocations(boolean hasCity,
+                                    @Nullable BlockPos owPortal,
+                                    @Nullable BlockPos owHq,
+                                    @Nullable BlockPos cPortal,
+                                    @Nullable BlockPos cHq) {
+        hasLostCityDim = hasCity;
+        overworldPortal = owPortal;
+        overworldHq = owHq;
+        cityPortal = cPortal;
+        cityHq = cHq;
+    }
+
+    public static boolean hasLostCityDim() { return hasLostCityDim; }
+    public static @Nullable BlockPos getOverworldPortal() { return overworldPortal; }
+    public static @Nullable BlockPos getOverworldHq() { return overworldHq; }
+    public static @Nullable BlockPos getCityPortal() { return cityPortal; }
+    public static @Nullable BlockPos getCityHq() { return cityHq; }
+
+    private static Path navFile() {
+        return FMLPaths.CONFIGDIR.get().resolve("gman_morph_nav.txt");
+    }
+
+    public static boolean isNavigatorEnabled() {
+        if (!navPrefLoaded) {
+            navPrefLoaded = true;
+            try {
+                Path p = navFile();
+                if (Files.exists(p)) {
+                    String s = Files.readString(p, StandardCharsets.UTF_8).trim();
+                    navigatorEnabled = !"false".equalsIgnoreCase(s);
+                }
+            } catch (Exception ignored) {}
+        }
+        return navigatorEnabled;
+    }
+
+    public static void setNavigatorEnabled(boolean enabled) {
+        navigatorEnabled = enabled;
+        navPrefLoaded = true;
+        try {
+            Files.writeString(navFile(), enabled ? "true" : "false", StandardCharsets.UTF_8);
+        } catch (Exception ignored) {}
+    }
+
+    public static boolean toggleNavigator() {
+        boolean next = !isNavigatorEnabled();
+        setNavigatorEnabled(next);
+        return next;
+    }
+
     public static void clear() {
         ANIMATABLES.clear();
         RENDERERS.clear();
         GManVisualEffects.clear();
         MorphManager.clearClient();
+        hasLostCityDim = false;
+        overworldPortal = null;
+        overworldHq = null;
+        cityPortal = null;
+        cityHq = null;
         renderingInventory = false;
         wasHoldDown = false;
         heldSlotClient = -1;

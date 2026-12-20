@@ -7,6 +7,7 @@ import com.skibidicraft.gmanmorph.morph.MorphManager;
 import com.skibidicraft.gmanmorph.morph.MorphState;
 import com.skibidicraft.gmanmorph.network.S2CScreenShakePacket;
 import com.skibidicraft.gmanmorph.network.S2CSpawnEffectPacket;
+import com.skibidicraft.gmanmorph.network.S2CSyncLocationsPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 
@@ -55,5 +56,10 @@ public final class GManClientPacketHandler {
 
     public static void handleEffect(S2CSpawnEffectPacket pkt) {
         GManVisualEffects.add(pkt);
+    }
+
+    public static void handleSyncLocations(S2CSyncLocationsPacket pkt) {
+        GManClientState.setLocations(pkt.hasLostCityDim,
+                pkt.overworldPortal, pkt.overworldHq, pkt.cityPortal, pkt.cityHq);
     }
 }
