@@ -1,0 +1,77 @@
+package com.skibidicraft.gmanmorph.network;
+
+import com.skibidicraft.gmanmorph.morph.*;
+import com.skibidicraft.gmanmorph.portal.CityPortalManager;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
+
+public class C2SMorphActionPacket {
+    public enum Action {
+        SET_FORM,
+        NEXT_FORM,
+        PREV_FORM,
+        CYCLE_SIZE,
+        SET_SIZE,
+        TOGGLE_BREAK_BLOCKS,
+        GIVE_KIT,
+        GIVE_WEAPONS,
+        CYCLE_MODE,
+        SET_ACTIVE_SLOT,
+        TELEPORT_PORTAL,
+        TOGGLE_EVOLUTION
+    }
+
+    private final Action action;
+    private final String arg;
+
+    public C2SMorphActionPacket(Action action, String arg) {
+        this.action = action;
+        this.arg = arg == null ? "" : arg;
+    }
+
+    public C2SMorphActionPacket(Action action) {
+        this(action, "");
+    }
+
+    public static void encode(C2SMorphActionPacket msg, FriendlyByteBuf buf) {
+        buf.writeEnum(msg.action);
+        buf.writeUtf(msg.arg, 64);
+    }
+
+    public static C2SMorphActionPacket decode(FriendlyByteBuf buf) {
+        return new C2SMorphActionPacket(buf.readEnum(Action.class), buf.readUtf(64));
+    }
+
+    public static void handle(C2SMorphActionPacket msg, Supplier<NetworkEvent.Context> ctx) {
+        ctx.get().enqueueWork(() -> {
+            ServerPlayer player = ctx.get().getSender();
+            if (player == null) return;
+            MorphState state = MorphManager.get(player);
+            switch (msg.action) {
+                case SET_FORM -> {
+                    CharacterDef d = CharacterRegistry.byIdOrNull(msg.arg);
+                    if (d != null) MorphManager.setForm(player, d, true);
+                }
+                case NEXT_FORM -> MorphManager.setForm(player, CharacterRegistry.nextAvailable(state.def()), true);
+                case PREV_FORM -> MorphManager.setForm(player, CharacterRegistry.prevAvailable(state.def()), true);
+                case CYCLE_SIZE -> MorphManager.setSize(player, state.sizeTier.next());
+                case SET_SIZE -> MorphManager.setSize(player, SizeTier.byId(msg.arg));
+                case TOGGLE_BREAK_BLOCKS -> MorphManager.setBreakBlocks(player, !state.breakBlocks);
+                case GIVE_KIT -> GManAbilities.giveSkillHotbar(player);
+                case GIVE_WEAPONS -> GManAbilities.giveWeaponKit(player);
+                case CYCLE_MODE -> MorphManager.cycleMode(player);
+                case SET_ACTIVE_SLOT -> {
+                    try {
+                        MorphManager.setActiveSlot(player, Integer.parseInt(msg.arg));
+                    } catch (NumberFormatException ignored) {}
+                }
+                case TELEPORT_PORTAL -> CityPortalManager.teleportToOverworldArch(player);
+                case TOGGLE_EVOLUTION -> EvolutionManager.setEvolutionMode(player, !state.evolutionMode);
+            }
+        });
+        ctx.get().setPacketHandled(true);
+    }
+}

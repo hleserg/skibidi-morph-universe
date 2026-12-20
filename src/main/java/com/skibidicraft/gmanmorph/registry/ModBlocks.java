@@ -1,0 +1,24 @@
+package com.skibidicraft.gmanmorph.registry;
+
+import com.skibidicraft.gmanmorph.GManMorphMod;
+import com.skibidicraft.gmanmorph.block.CityPortalBlock;
+import com.skibidicraft.gmanmorph.block.CommandTerminalBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class ModBlocks {
+    public static final DeferredRegister<Block> BLOCKS =
+            DeferredRegister.create(ForgeRegistries.BLOCKS, GManMorphMod.MOD_ID);
+
+    public static final RegistryObject<Block> CITY_PORTAL = BLOCKS.register("city_portal", CityPortalBlock::new);
+    public static final RegistryObject<Block> COMMAND_TERMINAL = BLOCKS.register("command_terminal", CommandTerminalBlock::new);
+
+    private ModBlocks() {}
+
+    public static void register(IEventBus bus) {
+        BLOCKS.register(bus);
+    }
+}

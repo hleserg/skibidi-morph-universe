@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "gman_morph:block/terminal_top",
+    "front": "gman_morph:block/terminal_front_battle",
+    "side": "gman_morph:block/terminal_side"
+  }
+}

@@ -1,0 +1,58 @@
+package com.skibidicraft.gmanmorph.registry;
+
+import com.skibidicraft.gmanmorph.GManMorphMod;
+import com.skibidicraft.gmanmorph.entity.AstroKind;
+import com.skibidicraft.gmanmorph.item.*;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraftforge.common.ForgeSpawnEggItem;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class ModItems {
+    public static final DeferredRegister<Item> ITEMS =
+            DeferredRegister.create(ForgeRegistries.ITEMS, GManMorphMod.MOD_ID);
+
+    public static final RegistryObject<Item> GMAN_CORE = ITEMS.register("gman_core", GManCoreItem::new);
+    public static final RegistryObject<Item> SKILL_SLOT_1 = ITEMS.register("skill_slot_1", () -> new SkillSlotItem(0));
+    public static final RegistryObject<Item> SKILL_SLOT_2 = ITEMS.register("skill_slot_2", () -> new SkillSlotItem(1));
+    public static final RegistryObject<Item> SKILL_SLOT_3 = ITEMS.register("skill_slot_3", () -> new SkillSlotItem(2));
+    public static final RegistryObject<Item> SKILL_SLOT_4 = ITEMS.register("skill_slot_4", () -> new SkillSlotItem(3));
+
+    // Legacy G-Man weapons (kept for 100% save compatibility!)
+    public static final RegistryObject<Item> GMAN_LASER_CANNON = ITEMS.register("gman_laser_cannon", GManLaserCannonItem::new);
+    public static final RegistryObject<Item> GMAN_ORB_LAUNCHER = ITEMS.register("gman_orb_launcher", GManOrbLauncherItem::new);
+    public static final RegistryObject<Item> GMAN_SHIELD = ITEMS.register("gman_shield", GManShieldItem::new);
+    public static final RegistryObject<Item> GMAN_ASTRO_GAUNTLET = ITEMS.register("gman_astro_gauntlet", GManAstroGauntletItem::new);
+    public static final RegistryObject<Item> GMAN_MEGA_CORE = ITEMS.register("gman_mega_core", GManMegaCoreItem::new);
+    public static final RegistryObject<Item> GMAN_SUMMONER = ITEMS.register("gman_summoner", GManSummonerItem::new);
+
+    // v2.1: Lost City Giant Arch Portal Builder + 6 Custom Astro Spawn Eggs
+    public static final RegistryObject<Item> CITY_PORTAL_BUILDER = ITEMS.register("city_portal_builder", CityPortalBuilderItem::new);
+
+    // v3.0: Titan Battle Director & Alliance Command Terminal
+    public static final RegistryObject<Item> BATTLE_DIRECTOR = ITEMS.register("battle_director", BattleDirectorItem::new);
+    public static final RegistryObject<Item> COMMAND_TERMINAL_ITEM = ITEMS.register("command_terminal",
+            () -> new BlockItem(ModBlocks.COMMAND_TERMINAL.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> ASTRO_INTERCEPTOR_SPAWN_EGG = ITEMS.register("astro_interceptor_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.ASTRO_INTERCEPTOR, AstroKind.INTERCEPTOR.eggPrimary, AstroKind.INTERCEPTOR.eggSecondary, new Item.Properties()));
+    public static final RegistryObject<Item> ASTRO_OBLITERATOR_SPAWN_EGG = ITEMS.register("astro_obliterator_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.ASTRO_OBLITERATOR, AstroKind.OBLITERATOR.eggPrimary, AstroKind.OBLITERATOR.eggSecondary, new Item.Properties()));
+    public static final RegistryObject<Item> ASTRO_DUCHESS_SPAWN_EGG = ITEMS.register("astro_duchess_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.ASTRO_DUCHESS, AstroKind.DUCHESS.eggPrimary, AstroKind.DUCHESS.eggSecondary, new Item.Properties()));
+    public static final RegistryObject<Item> ASTRO_CARRIER_SPAWN_EGG = ITEMS.register("astro_carrier_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.ASTRO_CARRIER, AstroKind.CARRIER.eggPrimary, AstroKind.CARRIER.eggSecondary, new Item.Properties()));
+    public static final RegistryObject<Item> TITAN_ASTRO_DUCHESS_SPAWN_EGG = ITEMS.register("titan_astro_duchess_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.TITAN_ASTRO_DUCHESS, AstroKind.TITAN_DUCHESS.eggPrimary, AstroKind.TITAN_DUCHESS.eggSecondary, new Item.Properties()));
+    public static final RegistryObject<Item> ASTRO_MOTHERSHIP_SPAWN_EGG = ITEMS.register("astro_mothership_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.ASTRO_MOTHERSHIP, AstroKind.MOTHERSHIP.eggPrimary, AstroKind.MOTHERSHIP.eggSecondary, new Item.Properties()));
+
+    private ModItems() {}
+
+    public static void register(IEventBus bus) {
+        ITEMS.register(bus);
+    }
+}

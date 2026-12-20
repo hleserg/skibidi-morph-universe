@@ -1,0 +1,64 @@
+package com.skibidicraft.gmanmorph.network;
+
+import com.skibidicraft.gmanmorph.battle.TitanBattleManager;
+import com.skibidicraft.gmanmorph.invasion.InvasionManager;
+import com.skibidicraft.gmanmorph.portal.CityHQBuilder;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
+
+public class C2SDirectorActionPacket {
+    public enum Action {
+        START_INVASION,
+        STOP_INVASION,
+        START_BATTLE,
+        RANDOM_BATTLE,
+        CLEAR_BATTLES,
+        BUILD_HQ
+    }
+
+    private final Action action;
+    private final String arg;
+
+    public C2SDirectorActionPacket(Action action, String arg) {
+        this.action = action;
+        this.arg = arg == null ? "" : arg;
+    }
+
+    public C2SDirectorActionPacket(Action action) {
+        this(action, "");
+    }
+
+    public static void encode(C2SDirectorActionPacket msg, FriendlyByteBuf buf) {
+        buf.writeEnum(msg.action);
+        buf.writeUtf(msg.arg, 64);
+    }
+
+    public static C2SDirectorActionPacket decode(FriendlyByteBuf buf) {
+        return new C2SDirectorActionPacket(buf.readEnum(Action.class), buf.readUtf(64));
+    }
+
+    public static void handle(C2SDirectorActionPacket msg, Supplier<NetworkEvent.Context> ctx) {
+        ctx.get().enqueueWork(() -> {
+            ServerPlayer sp = ctx.get().getSender();
+            if (sp == null || !(sp.level() instanceof ServerLevel sl)) return;
+            switch (msg.action) {
+                case START_INVASION -> InvasionManager.startInvasion(sp, InvasionManager.Side.byId(msg.arg));
+                case STOP_INVASION -> InvasionManager.stopInvasion(sl, sp);
+                case START_BATTLE -> {
+                    try {
+                        int idx = Integer.parseInt(msg.arg);
+                        TitanBattleManager.startPreset(sp, idx);
+                    } catch (NumberFormatException ignored) {}
+                }
+                case RANDOM_BATTLE -> TitanBattleManager.startRandomBattle(sp);
+                case CLEAR_BATTLES -> TitanBattleManager.clearBattleUnits(sl, sp.position(), 160.0, sp);
+                case BUILD_HQ -> CityHQBuilder.buildNearPlayer(sp);
+            }
+        });
+        ctx.get().setPacketHandled(true);
+    }
+}

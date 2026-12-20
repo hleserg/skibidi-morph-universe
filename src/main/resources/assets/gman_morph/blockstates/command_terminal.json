@@ -1,0 +1,79 @@
+{
+  "variants": {
+    "facing=north,role=invasion": {
+      "model": "gman_morph:block/terminal_invasion"
+    },
+    "facing=east,role=invasion": {
+      "model": "gman_morph:block/terminal_invasion",
+      "y": 90
+    },
+    "facing=south,role=invasion": {
+      "model": "gman_morph:block/terminal_invasion",
+      "y": 180
+    },
+    "facing=west,role=invasion": {
+      "model": "gman_morph:block/terminal_invasion",
+      "y": 270
+    },
+    "facing=north,role=battle": {
+      "model": "gman_morph:block/terminal_battle"
+    },
+    "facing=east,role=battle": {
+      "model": "gman_morph:block/terminal_battle",
+      "y": 90
+    },
+    "facing=south,role=battle": {
+      "model": "gman_morph:block/terminal_battle",
+      "y": 180
+    },
+    "facing=west,role=battle": {
+      "model": "gman_morph:block/terminal_battle",
+      "y": 270
+    },
+    "facing=north,role=kit": {
+      "model": "gman_morph:block/terminal_kit"
+    },
+    "facing=east,role=kit": {
+      "model": "gman_morph:block/terminal_kit",
+      "y": 90
+    },
+    "facing=south,role=kit": {
+      "model": "gman_morph:block/terminal_kit",
+      "y": 180
+    },
+    "facing=west,role=kit": {
+      "model": "gman_morph:block/terminal_kit",
+      "y": 270
+    },
+    "facing=north,role=heal": {
+      "model": "gman_morph:block/terminal_heal"
+    },
+    "facing=east,role=heal": {
+      "model": "gman_morph:block/terminal_heal",
+      "y": 90
+    },
+    "facing=south,role=heal": {
+      "model": "gman_morph:block/terminal_heal",
+      "y": 180
+    },
+    "facing=west,role=heal": {
+      "model": "gman_morph:block/terminal_heal",
+      "y": 270
+    },
+    "facing=north,role=dummy": {
+      "model": "gman_morph:block/terminal_dummy"
+    },
+    "facing=east,role=dummy": {
+      "model": "gman_morph:block/terminal_dummy",
+      "y": 90
+    },
+    "facing=south,role=dummy": {
+      "model": "gman_morph:block/terminal_dummy",
+      "y": 180
+    },
+    "facing=west,role=dummy": {
+      "model": "gman_morph:block/terminal_dummy",
+      "y": 270
+    }
+  }
+}

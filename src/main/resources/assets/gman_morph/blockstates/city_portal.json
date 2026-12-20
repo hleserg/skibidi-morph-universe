@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "gman_morph:block/city_portal"
+    },
+    "axis=z": {
+      "model": "gman_morph:block/city_portal",
+      "y": 90
+    }
+  }
+}

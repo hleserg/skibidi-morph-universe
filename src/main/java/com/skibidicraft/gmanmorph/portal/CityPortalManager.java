@@ -1,0 +1,310 @@
+package com.skibidicraft.gmanmorph.portal;
+
+import com.skibidicraft.gmanmorph.GManMorphMod;
+import com.skibidicraft.gmanmorph.morph.GManSounds;
+import com.skibidicraft.gmanmorph.morph.MorphManager;
+import com.skibidicraft.gmanmorph.network.S2CSpawnEffectPacket;
+import com.skibidicraft.gmanmorph.network.S2CSpawnEffectPacket.EffectKind;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.portal.PortalInfo;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.util.ITeleporter;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Function;
+
+public final class CityPortalManager {
+    public static final ResourceKey<Level> LOST_CITY_DIM =
+            ResourceKey.create(Registries.DIMENSION, new ResourceLocation("lostcities", "lostcity"));
+
+    private static final long COOLDOWN_MS = 4500L;
+
+    private CityPortalManager() {}
+
+    public static BlockPos ensureOverworldPortal(ServerLevel overworld, @Nullable ServerPlayer announceTarget) {
+        CityPortalSavedData data = CityPortalSavedData.get(overworld);
+        boolean hasCity = overworld.getServer().getLevel(LOST_CITY_DIM) != null;
+
+        // Standalone mode (no Lost Cities mod): build the Alliance Command HQ v2 near spawn instead of a dead portal!
+        if (!hasCity) {
+            if (!data.standaloneHqBuilt || data.standaloneHqPos == null) {
+                BlockPos spawn = overworld.getSharedSpawnPos();
+                BlockPos chosen = findCleanOverworldSpot(overworld, spawn);
+                CityHQBuilder.buildHQ(overworld, chosen);
+                data.standaloneHqPos = chosen;
+                data.standaloneHqBuilt = true;
+                data.hqVersion = 2;
+                data.setDirty();
+                GManMorphMod.LOGGER.info("Built Standalone Alliance Command HQ v2 near spawn at X={} Y={} Z={}",
+                        chosen.getX(), chosen.getY(), chosen.getZ());
+            }
+            if (announceTarget != null && !data.announcedToPlayer) {
+                BlockPos p = data.standaloneHqPos;
+                MutableComponent msg = Component.translatable(
+                        "msg.gman_morph.standalone_hq_spawn", p.getX(), p.getY(), p.getZ()).copy();
+                MutableComponent tpBtn = Component.translatable("msg.gman_morph.hq_click_tp").copy()
+                        .withStyle(style -> style
+                                .withColor(ChatFormatting.GREEN)
+                                .withBold(true)
+                                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/morph portal tp"))
+                                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("/morph portal tp"))));
+                announceTarget.sendSystemMessage(msg.append(Component.literal(" ")).append(tpBtn));
+                data.announcedToPlayer = true;
+                data.setDirty();
+            }
+            return data.standaloneHqPos;
+        }
+
+        if (data.overworldPortal == null) {
+            BlockPos spawn = overworld.getSharedSpawnPos();
+            BlockPos chosen = findCleanOverworldSpot(overworld, spawn);
+            CityPortalBuilder.buildArch(overworld, chosen, false);
+            data.overworldPortal = chosen;
+            data.overworldTerminalBuilt = true;
+            data.setDirty();
+            GManMorphMod.LOGGER.info("Built Giant Lost City Arch Portal near spawn at X={} Y={} Z={}",
+                    chosen.getX(), chosen.getY(), chosen.getZ());
+        } else if (!data.overworldTerminalBuilt) {
+            // Upgrade existing v2.1/v2.2 saves with the Battle Director Command Terminal on the plaza!
+            BlockPos termPos = data.overworldPortal.offset(7, 1, 6);
+            overworld.setBlock(termPos.below(), net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 2);
+            overworld.setBlock(termPos, com.skibidicraft.gmanmorph.registry.ModBlocks.COMMAND_TERMINAL.get().defaultBlockState()
+                    .setValue(com.skibidicraft.gmanmorph.block.CommandTerminalBlock.FACING, net.minecraft.core.Direction.SOUTH)
+                    .setValue(com.skibidicraft.gmanmorph.block.CommandTerminalBlock.ROLE, com.skibidicraft.gmanmorph.block.CommandTerminalBlock.TerminalRole.BATTLE), 2);
+            data.overworldTerminalBuilt = true;
+            data.setDirty();
+        }
+        if (announceTarget != null && !data.announcedToPlayer) {
+            BlockPos p = data.overworldPortal;
+            MutableComponent msg = Component.translatable(
+                    "msg.gman_morph.portal_built_spawn", p.getX(), p.getY(), p.getZ()).copy();
+            MutableComponent tpBtn = Component.translatable("msg.gman_morph.portal_click_tp").copy()
+                    .withStyle(style -> style
+                            .withColor(ChatFormatting.GREEN)
+                            .withBold(true)
+                            .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/morph portal tp"))
+                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("/morph portal tp"))));
+            announceTarget.sendSystemMessage(msg.append(Component.literal(" ")).append(tpBtn));
+            data.announcedToPlayer = true;
+            data.setDirty();
+        }
+        return data.overworldPortal;
+    }
+
+    public static BlockPos ensureCityPortal(ServerLevel cityLevel) {
+        ServerLevel overworld = cityLevel.getServer().overworld();
+        CityPortalSavedData data = CityPortalSavedData.get(overworld);
+        if (data.cityPortal == null) {
+            BlockPos chosen = findCityStreetSpot(cityLevel);
+            CityPortalBuilder.buildArch(cityLevel, chosen, true);
+            buildCityHqAndBridge(cityLevel, chosen);
+            data.cityPortal = chosen;
+            data.cityHqBuilt = true;
+            data.hqVersion = 2;
+            data.setDirty();
+            GManMorphMod.LOGGER.info("Built Giant Return Arch Portal + Alliance HQ v2 in Lost City at X={} Y={} Z={}",
+                    chosen.getX(), chosen.getY(), chosen.getZ());
+        } else if (!data.cityHqBuilt || data.hqVersion < 2) {
+            // Upgrade existing saves seamlessly to HQ v2 (5 terminals + cyan beacon + guards)!
+            buildCityHqAndBridge(cityLevel, data.cityPortal);
+            data.cityHqBuilt = true;
+            data.hqVersion = 2;
+            data.setDirty();
+            GManMorphMod.LOGGER.info("Upgraded Lost City return arch with Alliance HQ v2 at X={} Y={} Z={}",
+                    data.cityPortal.getX(), data.cityPortal.getY(), data.cityPortal.getZ());
+        }
+        return data.cityPortal;
+    }
+
+    private static void buildCityHqAndBridge(ServerLevel cityLevel, BlockPos archBase) {
+        CityHQBuilder.buildHQ(cityLevel, archBase.offset(18, 0, 0));
+        for (int wx = 9; wx <= 11; wx++) {
+            for (int wz = -1; wz <= 1; wz++) {
+                cityLevel.setBlock(archBase.offset(wx, 0, wz),
+                        wz == 0 ? net.minecraft.world.level.block.Blocks.SEA_LANTERN.defaultBlockState()
+                                : net.minecraft.world.level.block.Blocks.CYAN_CONCRETE.defaultBlockState(), 2);
+            }
+        }
+    }
+
+    private static boolean isNaturalTerrain(Block b) {
+        return b == Blocks.GRASS_BLOCK || b == Blocks.DIRT || b == Blocks.COARSE_DIRT
+                || b == Blocks.PODZOL || b == Blocks.SAND || b == Blocks.RED_SAND
+                || b == Blocks.STONE || b == Blocks.SNOW_BLOCK || b == Blocks.GRAVEL
+                || b == Blocks.MYCELIUM || b == Blocks.TERRACOTTA;
+    }
+
+    private static BlockPos findCleanOverworldSpot(ServerLevel level, BlockPos spawn) {
+        int[][] offsets = {
+                {0, -24}, {22, -16}, {-22, -16}, {26, 0}, {-26, 0},
+                {0, 26}, {24, 24}, {-24, 24}, {34, -18}, {-34, -18},
+                {40, 0}, {-40, 0}, {0, -40}
+        };
+        BlockPos dryFallback = null;
+        BlockPos anyFallback = null;
+        for (int[] off : offsets) {
+            int x = spawn.getX() + off[0];
+            int z = spawn.getZ() + off[1];
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            if (y < level.getMinBuildHeight() + 4) y = spawn.getY();
+            BlockPos cand = new BlockPos(x, y, z);
+            if (anyFallback == null) anyFallback = cand;
+            BlockState below = level.getBlockState(cand.below());
+            if (below.getFluidState().isEmpty() && y >= 62 && y <= 140) {
+                if (dryFallback == null) dryFallback = cand;
+                if (isNaturalTerrain(below.getBlock())) {
+                    return cand;
+                }
+            }
+        }
+        if (dryFallback != null) return dryFallback;
+        return anyFallback != null ? anyFallback : spawn.offset(0, 0, -24);
+    }
+
+    private static BlockPos findCityStreetSpot(ServerLevel cityLevel) {
+        // Prefer Lost City street elevation (~71..78) rather than rooftop of a tall skyscraper
+        int[] coords = {0, 16, -16, 32, -32, 48, -48, 64, -64};
+        BlockPos best = null;
+        int bestScore = Integer.MAX_VALUE;
+        for (int x : coords) {
+            for (int z : coords) {
+                int y = cityLevel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                BlockState below = cityLevel.getBlockState(new BlockPos(x, Math.max(1, y - 1), z));
+                int penalty = below.getFluidState().isEmpty() ? 0 : 120;
+                int distPenalty = (Math.abs(x) + Math.abs(z)) / 8;
+                int elevDiff = Math.abs(y - 72);
+                int score = elevDiff * 4 + distPenalty + penalty;
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = new BlockPos(x, Math.max(71, Math.min(y, 110)), z);
+                }
+            }
+        }
+        return best != null ? best : new BlockPos(0, 72, 0);
+    }
+
+    public static BlockPos buildPortalNearPlayer(ServerPlayer sp) {
+        ServerLevel sl = (ServerLevel) sp.level();
+        Vec3 lookH = new Vec3(sp.getLookAngle().x, 0, sp.getLookAngle().z);
+        if (lookH.lengthSqr() < 0.01) lookH = new Vec3(0, 0, -1);
+        Vec3 ahead = sp.position().add(lookH.normalize().scale(18.0));
+        int x = (int) Math.floor(ahead.x);
+        int z = (int) Math.floor(ahead.z);
+        int y = sl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        if (y < sl.getMinBuildHeight() + 4) y = (int) Math.floor(sp.getY());
+        BlockPos base = new BlockPos(x, y, z);
+
+        boolean isCity = sl.dimension().equals(LOST_CITY_DIM);
+        CityPortalBuilder.buildArch(sl, base, isCity);
+
+        CityPortalSavedData data = CityPortalSavedData.get(sp.server.overworld());
+        if (isCity) {
+            data.cityPortal = base;
+        } else if (sl.dimension().equals(Level.OVERWORLD)) {
+            data.overworldPortal = base;
+        }
+        data.setDirty();
+
+        sl.playSound(null, base.getX() + 0.5, base.getY() + 4.0, base.getZ() + 0.5,
+                SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.4f, 0.9f);
+        S2CSpawnEffectPacket.send(sl, EffectKind.SHOCKWAVE_RING,
+                new Vec3(base.getX() + 0.5, base.getY() + 3.0, base.getZ() + 0.5),
+                sp.getYRot(), 16.0f, isCity ? 0x33FF88 : 0x22DDFF, 28);
+        sp.sendSystemMessage(Component.translatable(
+                "msg.gman_morph.portal_built_here", base.getX(), base.getY(), base.getZ()));
+        return base;
+    }
+
+    public static void teleportToOverworldArch(ServerPlayer sp) {
+        ServerLevel overworld = sp.server.overworld();
+        boolean hasCity = sp.server.getLevel(LOST_CITY_DIM) != null;
+        BlockPos arch = ensureOverworldPortal(overworld, null);
+        double zOff = hasCity ? 6.5 : 9.5;
+        Vec3 dst = new Vec3(arch.getX() + 0.5, arch.getY() + 1.1, arch.getZ() + zOff);
+        sp.getPersistentData().putLong("gman_city_portal_cd_ms", System.currentTimeMillis() + COOLDOWN_MS);
+        if (!sp.level().dimension().equals(Level.OVERWORLD)) {
+            sp.changeDimension(overworld, new CityTeleporter(dst, 180.0f));
+        } else {
+            sp.teleportTo(overworld, dst.x, dst.y, dst.z, 180.0f, 0.0f);
+        }
+        sp.fallDistance = 0.0f;
+        MorphManager.loadFromPersistent(sp);
+        sp.refreshDimensions();
+        sp.displayClientMessage(Component.translatable(
+                "msg.gman_morph.portal_tp_spawn", arch.getX(), arch.getY(), arch.getZ()), false);
+        GManSounds.playTeleport(sp);
+    }
+
+    public static void teleportThroughPortal(ServerPlayer sp, BlockPos enteredPos) {
+        MinecraftServer server = sp.server;
+        boolean currentlyInCity = sp.level().dimension().equals(LOST_CITY_DIM);
+        ServerLevel targetLevel = currentlyInCity ? server.overworld() : server.getLevel(LOST_CITY_DIM);
+        if (targetLevel == null) {
+            sp.getPersistentData().putLong("gman_city_portal_cd_ms", System.currentTimeMillis() + 3000L);
+            sp.displayClientMessage(Component.translatable("msg.gman_morph.portal_no_city_dim"), false);
+            return;
+        }
+
+        BlockPos destArch = currentlyInCity
+                ? ensureOverworldPortal(targetLevel, null)
+                : ensureCityPortal(targetLevel);
+
+        // Land 6 blocks in front of the arch curtain so even Titans clear the portal completely
+        Vec3 destVec = new Vec3(destArch.getX() + 0.5, destArch.getY() + 1.1, destArch.getZ() + 6.0);
+        long cdUntil = System.currentTimeMillis() + COOLDOWN_MS;
+        sp.getPersistentData().putLong("gman_city_portal_cd_ms", cdUntil);
+
+        sp.changeDimension(targetLevel, new CityTeleporter(destVec, 0.0f));
+        sp.fallDistance = 0.0f;
+        sp.getPersistentData().putLong("gman_city_portal_cd_ms", cdUntil);
+        MorphManager.loadFromPersistent(sp);
+        sp.refreshDimensions();
+
+        targetLevel.playSound(null, destVec.x, destVec.y + 1.0, destVec.z,
+                SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.9f, 1.0f);
+        S2CSpawnEffectPacket.send(targetLevel, EffectKind.WARP_RING,
+                destVec.add(0, 2.0, -2.0), 0.0f, 6.0f, currentlyInCity ? 0x33FF88 : 0x22DDFF, 20);
+        sp.displayClientMessage(Component.translatable(
+                currentlyInCity ? "msg.gman_morph.portal_arrived_overworld" : "msg.gman_morph.portal_arrived_city"), false);
+    }
+
+    private static final class CityTeleporter implements ITeleporter {
+        private final Vec3 dest;
+        private final float yaw;
+
+        CityTeleporter(Vec3 dest, float yaw) {
+            this.dest = dest;
+            this.yaw = yaw;
+        }
+
+        @Override
+        public boolean isVanilla() {
+            return false;
+        }
+
+        @Override
+        public @Nullable PortalInfo getPortalInfo(Entity entity, ServerLevel destWorld,
+                                                  Function<ServerLevel, PortalInfo> defaultPortalInfo) {
+            return new PortalInfo(dest, Vec3.ZERO, yaw, 0.0f);
+        }
+    }
+}

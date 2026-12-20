@@ -1,0 +1,66 @@
+package com.skibidicraft.gmanmorph.portal;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.saveddata.SavedData;
+import org.jetbrains.annotations.Nullable;
+
+public class CityPortalSavedData extends SavedData {
+    private static final String NAME = "gman_morph_city_portals";
+
+    @Nullable public BlockPos overworldPortal;
+    @Nullable public BlockPos cityPortal;
+    @Nullable public BlockPos standaloneHqPos;
+    public boolean announcedToPlayer;
+    public boolean overworldTerminalBuilt;
+    public boolean cityHqBuilt;
+    public boolean standaloneHqBuilt;
+    public int hqVersion;
+
+    public static CityPortalSavedData get(ServerLevel overworld) {
+        return overworld.getDataStorage().computeIfAbsent(
+                CityPortalSavedData::load,
+                CityPortalSavedData::new,
+                NAME
+        );
+    }
+
+    public static CityPortalSavedData load(CompoundTag tag) {
+        CityPortalSavedData d = new CityPortalSavedData();
+        if (tag.contains("overworldPortal")) {
+            d.overworldPortal = BlockPos.of(tag.getLong("overworldPortal"));
+        }
+        if (tag.contains("cityPortal")) {
+            d.cityPortal = BlockPos.of(tag.getLong("cityPortal"));
+        }
+        if (tag.contains("standaloneHqPos")) {
+            d.standaloneHqPos = BlockPos.of(tag.getLong("standaloneHqPos"));
+        }
+        d.announcedToPlayer = tag.getBoolean("announcedToPlayer");
+        d.overworldTerminalBuilt = tag.getBoolean("overworldTerminalBuilt");
+        d.cityHqBuilt = tag.getBoolean("cityHqBuilt");
+        d.standaloneHqBuilt = tag.getBoolean("standaloneHqBuilt");
+        d.hqVersion = tag.getInt("hqVersion");
+        return d;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag) {
+        if (overworldPortal != null) {
+            tag.putLong("overworldPortal", overworldPortal.asLong());
+        }
+        if (cityPortal != null) {
+            tag.putLong("cityPortal", cityPortal.asLong());
+        }
+        if (standaloneHqPos != null) {
+            tag.putLong("standaloneHqPos", standaloneHqPos.asLong());
+        }
+        tag.putBoolean("announcedToPlayer", announcedToPlayer);
+        tag.putBoolean("overworldTerminalBuilt", overworldTerminalBuilt);
+        tag.putBoolean("cityHqBuilt", cityHqBuilt);
+        tag.putBoolean("standaloneHqBuilt", standaloneHqBuilt);
+        tag.putInt("hqVersion", hqVersion);
+        return tag;
+    }
+}
