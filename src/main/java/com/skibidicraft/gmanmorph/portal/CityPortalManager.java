@@ -51,7 +51,8 @@ public final class CityPortalManager {
         BlockPos owHq = data.overworldHq != null ? data.overworldHq : data.standaloneHqPos;
         BlockPos cHq = data.cityHq != null ? data.cityHq : (data.cityPortal != null ? data.cityPortal.offset(18, 0, 0) : null);
         GManNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp),
-                new S2CSyncLocationsPacket(hasCity, data.overworldPortal, owHq, data.cityPortal, cHq));
+                new S2CSyncLocationsPacket(hasCity, data.overworldPortal, owHq, data.cityPortal, cHq,
+                        data.alphaBase, data.alphaInCity));
     }
 
     public static void syncLocationsToAll(MinecraftServer server) {
@@ -311,6 +312,101 @@ public final class CityPortalManager {
         sp.refreshDimensions();
         S2CSpawnEffectPacket.send(targetLevel, EffectKind.WARP_RING, dst.add(0, 1.5, -2.0), 180.0f, 4.0f, 0xFFD93D, 18);
         sp.displayClientMessage(Component.translatable("msg.gman_morph.tp_hq", hqPos.getX(), hqPos.getY(), hqPos.getZ()), false);
+        GManSounds.playTeleport(sp);
+        syncLocations(sp);
+    }
+
+    public static BlockPos ensureAlphaHillsBase(ServerLevel overworld, @Nullable ServerPlayer announceTarget) {
+        CityPortalSavedData data = CityPortalSavedData.get(overworld);
+        if (data.alphaBase == null || data.alphaVersion < AlphaHillsBaseBuilder.ALPHA_VERSION) {
+            BlockPos spawn = overworld.getSharedSpawnPos();
+            BlockPos avoid1 = data.overworldPortal;
+            BlockPos avoid2 = data.overworldHq != null ? data.overworldHq : data.standaloneHqPos;
+            BlockPos chosen = (data.alphaBase != null && !data.alphaInCity)
+                    ? data.alphaBase
+                    : findAlphaBaseSpot(overworld, spawn, avoid1, avoid2);
+            ServerLevel buildLevel = (data.alphaInCity && overworld.getServer().getLevel(LOST_CITY_DIM) != null)
+                    ? overworld.getServer().getLevel(LOST_CITY_DIM)
+                    : overworld;
+            if (buildLevel != overworld && data.alphaBase != null) {
+                chosen = data.alphaBase;
+            }
+            AlphaHillsBaseBuilder.buildBase(buildLevel, chosen);
+            data.alphaBase = chosen;
+            data.alphaInCity = (buildLevel != overworld);
+            data.alphaVersion = AlphaHillsBaseBuilder.ALPHA_VERSION;
+            data.setDirty();
+            GManMorphMod.LOGGER.info("Built Alpha Hills Base (TV & G-Man) near spawn at X={} Y={} Z={}",
+                    chosen.getX(), chosen.getY(), chosen.getZ());
+            syncLocationsToAll(overworld.getServer());
+        }
+        if (announceTarget != null && !data.announcedAlpha && data.alphaBase != null) {
+            BlockPos p = data.alphaBase;
+            MutableComponent msg = Component.translatable(
+                    "msg.gman_morph.alpha_spawn_announce", p.getX(), p.getY(), p.getZ()).copy();
+            MutableComponent tpBtn = Component.translatable("msg.gman_morph.alpha_click_tp").copy()
+                    .withStyle(style -> style
+                            .withColor(ChatFormatting.GREEN)
+                            .withBold(true)
+                            .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/morph alpha tp"))
+                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("/morph alpha tp"))));
+            announceTarget.sendSystemMessage(msg.append(Component.literal(" ")).append(tpBtn));
+            data.announcedAlpha = true;
+            data.setDirty();
+        }
+        return data.alphaBase;
+    }
+
+    private static BlockPos findAlphaBaseSpot(ServerLevel level, BlockPos spawn,
+                                              @Nullable BlockPos avoid1, @Nullable BlockPos avoid2) {
+        int[][] offsets = {
+                {54, -42}, {-54, -42}, {58, 36}, {-58, 36}, {0, -68},
+                {72, 0}, {-72, 0}, {0, 68}, {76, -56}, {-76, -56},
+                {84, 48}, {-84, 48}, {0, -88}, {96, 0}, {-96, 0}
+        };
+        BlockPos dryFallback = null;
+        BlockPos anyFallback = null;
+        for (int[] off : offsets) {
+            int x = spawn.getX() + off[0];
+            int z = spawn.getZ() + off[1];
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            if (y < level.getMinBuildHeight() + 4) y = spawn.getY();
+            BlockPos cand = new BlockPos(x, y, z);
+            if (avoid1 != null && Math.hypot(x - avoid1.getX(), z - avoid1.getZ()) < 42.0) continue;
+            if (avoid2 != null && Math.hypot(x - avoid2.getX(), z - avoid2.getZ()) < 42.0) continue;
+            if (anyFallback == null) anyFallback = cand;
+            BlockState below = level.getBlockState(cand.below());
+            if (below.getFluidState().isEmpty() && y >= 62 && y <= 140) {
+                if (dryFallback == null) dryFallback = cand;
+                if (isNaturalTerrain(below.getBlock())) {
+                    return cand;
+                }
+            }
+        }
+        if (dryFallback != null) return dryFallback;
+        return anyFallback != null ? anyFallback : spawn.offset(56, 0, -44);
+    }
+
+    public static void teleportToAlphaHills(ServerPlayer sp) {
+        ServerLevel overworld = sp.server.overworld();
+        CityPortalSavedData data = CityPortalSavedData.get(overworld);
+        BlockPos alphaPos = ensureAlphaHillsBase(overworld, null);
+        ServerLevel targetLevel = (data.alphaInCity && sp.server.getLevel(LOST_CITY_DIM) != null)
+                ? sp.server.getLevel(LOST_CITY_DIM)
+                : overworld;
+        Vec3 dst = new Vec3(alphaPos.getX() + 0.5, alphaPos.getY() + 1.1, alphaPos.getZ() + 10.5);
+        sp.getPersistentData().putLong("gman_city_portal_cd_ms", System.currentTimeMillis() + COOLDOWN_MS);
+        if (!sp.level().dimension().equals(targetLevel.dimension())) {
+            sp.changeDimension(targetLevel, new CityTeleporter(dst, 180.0f));
+        } else {
+            sp.teleportTo(targetLevel, dst.x, dst.y, dst.z, 180.0f, 0.0f);
+        }
+        sp.fallDistance = 0.0f;
+        MorphManager.loadFromPersistent(sp);
+        sp.refreshDimensions();
+        S2CSpawnEffectPacket.send(targetLevel, EffectKind.WARP_RING, dst.add(0, 1.5, -2.0), 180.0f, 4.5f, 0x55FF66, 20);
+        sp.displayClientMessage(Component.translatable("msg.gman_morph.tp_alpha",
+                alphaPos.getX(), alphaPos.getY(), alphaPos.getZ()), false);
         GManSounds.playTeleport(sp);
         syncLocations(sp);
     }

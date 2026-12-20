@@ -1,5 +1,6 @@
 package com.skibidicraft.gmanmorph.client;
 
+import com.skibidicraft.gmanmorph.block.AlphaTvBlock;
 import com.skibidicraft.gmanmorph.block.CityPortalBlock;
 import com.skibidicraft.gmanmorph.block.CommandTerminalBlock;
 import com.skibidicraft.gmanmorph.client.gui.GManMorphScreen;
@@ -25,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.client.event.*;
 import net.minecraftforge.event.TickEvent;
@@ -110,7 +112,7 @@ public class GManClientEvents {
         if (mc.level.getBlockEntity(bhr.getBlockPos()) != null) return true;
         BlockState bs = mc.level.getBlockState(bhr.getBlockPos());
         Block b = bs.getBlock();
-        return b instanceof CommandTerminalBlock || b instanceof CityPortalBlock
+        return b instanceof CommandTerminalBlock || b instanceof CityPortalBlock || b instanceof AlphaTvBlock
                 || b instanceof DoorBlock || b instanceof TrapDoorBlock || b instanceof FenceGateBlock
                 || b instanceof ButtonBlock || b instanceof LeverBlock || b instanceof CraftingTableBlock
                 || b instanceof BedBlock || b instanceof AnvilBlock || b instanceof EnchantmentTableBlock;
@@ -131,8 +133,12 @@ public class GManClientEvents {
             return;
         }
 
-        // Empty-hand RMB works EVERYWHERE (aiming at sky, blocks, or mobs!) except interactive blocks
+        // Empty-hand RMB works EVERYWHERE (aiming at sky, blocks, or mobs!) except interactive blocks & base NPCs
         if (event.isUseItem() && event.getHand() == InteractionHand.MAIN_HAND && held.isEmpty()) {
+            if (mc.hitResult instanceof EntityHitResult ehr
+                    && ehr.getEntity() instanceof com.skibidicraft.gmanmorph.entity.BaseNpcEntity) {
+                return;
+            }
             if (mc.hitResult instanceof BlockHitResult bhr && bhr.getType() == HitResult.Type.BLOCK
                     && isInteractiveBlock(mc, bhr)) {
                 return;

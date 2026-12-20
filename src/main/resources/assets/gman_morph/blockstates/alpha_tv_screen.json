@@ -1,0 +1,424 @@
+{
+  "variants": {
+    "channel=static,facing=north,tile=plain": {
+      "model": "gman_morph:block/tv_static"
+    },
+    "channel=static,facing=east,tile=plain": {
+      "model": "gman_morph:block/tv_static",
+      "y": 90
+    },
+    "channel=static,facing=south,tile=plain": {
+      "model": "gman_morph:block/tv_static",
+      "y": 180
+    },
+    "channel=static,facing=west,tile=plain": {
+      "model": "gman_morph:block/tv_static",
+      "y": 270
+    },
+    "channel=static,facing=north,tile=c00": {
+      "model": "gman_morph:block/tv_static"
+    },
+    "channel=static,facing=east,tile=c00": {
+      "model": "gman_morph:block/tv_static",
+      "y": 90
+    },
+    "channel=static,facing=south,tile=c00": {
+      "model": "gman_morph:block/tv_static",
+      "y": 180
+    },
+    "channel=static,facing=west,tile=c00": {
+      "model": "gman_morph:block/tv_static",
+      "y": 270
+    },
+    "channel=static,facing=north,tile=c10": {
+      "model": "gman_morph:block/tv_static"
+    },
+    "channel=static,facing=east,tile=c10": {
+      "model": "gman_morph:block/tv_static",
+      "y": 90
+    },
+    "channel=static,facing=south,tile=c10": {
+      "model": "gman_morph:block/tv_static",
+      "y": 180
+    },
+    "channel=static,facing=west,tile=c10": {
+      "model": "gman_morph:block/tv_static",
+      "y": 270
+    },
+    "channel=static,facing=north,tile=c20": {
+      "model": "gman_morph:block/tv_static"
+    },
+    "channel=static,facing=east,tile=c20": {
+      "model": "gman_morph:block/tv_static",
+      "y": 90
+    },
+    "channel=static,facing=south,tile=c20": {
+      "model": "gman_morph:block/tv_static",
+      "y": 180
+    },
+    "channel=static,facing=west,tile=c20": {
+      "model": "gman_morph:block/tv_static",
+      "y": 270
+    },
+    "channel=static,facing=north,tile=c01": {
+      "model": "gman_morph:block/tv_static"
+    },
+    "channel=static,facing=east,tile=c01": {
+      "model": "gman_morph:block/tv_static",
+      "y": 90
+    },
+    "channel=static,facing=south,tile=c01": {
+      "model": "gman_morph:block/tv_static",
+      "y": 180
+    },
+    "channel=static,facing=west,tile=c01": {
+      "model": "gman_morph:block/tv_static",
+      "y": 270
+    },
+    "channel=static,facing=north,tile=c11": {
+      "model": "gman_morph:block/tv_static"
+    },
+    "channel=static,facing=east,tile=c11": {
+      "model": "gman_morph:block/tv_static",
+      "y": 90
+    },
+    "channel=static,facing=south,tile=c11": {
+      "model": "gman_morph:block/tv_static",
+      "y": 180
+    },
+    "channel=static,facing=west,tile=c11": {
+      "model": "gman_morph:block/tv_static",
+      "y": 270
+    },
+    "channel=static,facing=north,tile=c21": {
+      "model": "gman_morph:block/tv_static"
+    },
+    "channel=static,facing=east,tile=c21": {
+      "model": "gman_morph:block/tv_static",
+      "y": 90
+    },
+    "channel=static,facing=south,tile=c21": {
+      "model": "gman_morph:block/tv_static",
+      "y": 180
+    },
+    "channel=static,facing=west,tile=c21": {
+      "model": "gman_morph:block/tv_static",
+      "y": 270
+    },
+    "channel=titan_cam,facing=north,tile=plain": {
+      "model": "gman_morph:block/tv_titan_border"
+    },
+    "channel=titan_cam,facing=east,tile=plain": {
+      "model": "gman_morph:block/tv_titan_border",
+      "y": 90
+    },
+    "channel=titan_cam,facing=south,tile=plain": {
+      "model": "gman_morph:block/tv_titan_border",
+      "y": 180
+    },
+    "channel=titan_cam,facing=west,tile=plain": {
+      "model": "gman_morph:block/tv_titan_border",
+      "y": 270
+    },
+    "channel=titan_cam,facing=north,tile=c00": {
+      "model": "gman_morph:block/tv_titan_c00"
+    },
+    "channel=titan_cam,facing=east,tile=c00": {
+      "model": "gman_morph:block/tv_titan_c00",
+      "y": 90
+    },
+    "channel=titan_cam,facing=south,tile=c00": {
+      "model": "gman_morph:block/tv_titan_c00",
+      "y": 180
+    },
+    "channel=titan_cam,facing=west,tile=c00": {
+      "model": "gman_morph:block/tv_titan_c00",
+      "y": 270
+    },
+    "channel=titan_cam,facing=north,tile=c10": {
+      "model": "gman_morph:block/tv_titan_c10"
+    },
+    "channel=titan_cam,facing=east,tile=c10": {
+      "model": "gman_morph:block/tv_titan_c10",
+      "y": 90
+    },
+    "channel=titan_cam,facing=south,tile=c10": {
+      "model": "gman_morph:block/tv_titan_c10",
+      "y": 180
+    },
+    "channel=titan_cam,facing=west,tile=c10": {
+      "model": "gman_morph:block/tv_titan_c10",
+      "y": 270
+    },
+    "channel=titan_cam,facing=north,tile=c20": {
+      "model": "gman_morph:block/tv_titan_c20"
+    },
+    "channel=titan_cam,facing=east,tile=c20": {
+      "model": "gman_morph:block/tv_titan_c20",
+      "y": 90
+    },
+    "channel=titan_cam,facing=south,tile=c20": {
+      "model": "gman_morph:block/tv_titan_c20",
+      "y": 180
+    },
+    "channel=titan_cam,facing=west,tile=c20": {
+      "model": "gman_morph:block/tv_titan_c20",
+      "y": 270
+    },
+    "channel=titan_cam,facing=north,tile=c01": {
+      "model": "gman_morph:block/tv_titan_c01"
+    },
+    "channel=titan_cam,facing=east,tile=c01": {
+      "model": "gman_morph:block/tv_titan_c01",
+      "y": 90
+    },
+    "channel=titan_cam,facing=south,tile=c01": {
+      "model": "gman_morph:block/tv_titan_c01",
+      "y": 180
+    },
+    "channel=titan_cam,facing=west,tile=c01": {
+      "model": "gman_morph:block/tv_titan_c01",
+      "y": 270
+    },
+    "channel=titan_cam,facing=north,tile=c11": {
+      "model": "gman_morph:block/tv_titan_c11"
+    },
+    "channel=titan_cam,facing=east,tile=c11": {
+      "model": "gman_morph:block/tv_titan_c11",
+      "y": 90
+    },
+    "channel=titan_cam,facing=south,tile=c11": {
+      "model": "gman_morph:block/tv_titan_c11",
+      "y": 180
+    },
+    "channel=titan_cam,facing=west,tile=c11": {
+      "model": "gman_morph:block/tv_titan_c11",
+      "y": 270
+    },
+    "channel=titan_cam,facing=north,tile=c21": {
+      "model": "gman_morph:block/tv_titan_c21"
+    },
+    "channel=titan_cam,facing=east,tile=c21": {
+      "model": "gman_morph:block/tv_titan_c21",
+      "y": 90
+    },
+    "channel=titan_cam,facing=south,tile=c21": {
+      "model": "gman_morph:block/tv_titan_c21",
+      "y": 180
+    },
+    "channel=titan_cam,facing=west,tile=c21": {
+      "model": "gman_morph:block/tv_titan_c21",
+      "y": 270
+    },
+    "channel=gman_signal,facing=north,tile=plain": {
+      "model": "gman_morph:block/tv_gman_border"
+    },
+    "channel=gman_signal,facing=east,tile=plain": {
+      "model": "gman_morph:block/tv_gman_border",
+      "y": 90
+    },
+    "channel=gman_signal,facing=south,tile=plain": {
+      "model": "gman_morph:block/tv_gman_border",
+      "y": 180
+    },
+    "channel=gman_signal,facing=west,tile=plain": {
+      "model": "gman_morph:block/tv_gman_border",
+      "y": 270
+    },
+    "channel=gman_signal,facing=north,tile=c00": {
+      "model": "gman_morph:block/tv_gman_c00"
+    },
+    "channel=gman_signal,facing=east,tile=c00": {
+      "model": "gman_morph:block/tv_gman_c00",
+      "y": 90
+    },
+    "channel=gman_signal,facing=south,tile=c00": {
+      "model": "gman_morph:block/tv_gman_c00",
+      "y": 180
+    },
+    "channel=gman_signal,facing=west,tile=c00": {
+      "model": "gman_morph:block/tv_gman_c00",
+      "y": 270
+    },
+    "channel=gman_signal,facing=north,tile=c10": {
+      "model": "gman_morph:block/tv_gman_c10"
+    },
+    "channel=gman_signal,facing=east,tile=c10": {
+      "model": "gman_morph:block/tv_gman_c10",
+      "y": 90
+    },
+    "channel=gman_signal,facing=south,tile=c10": {
+      "model": "gman_morph:block/tv_gman_c10",
+      "y": 180
+    },
+    "channel=gman_signal,facing=west,tile=c10": {
+      "model": "gman_morph:block/tv_gman_c10",
+      "y": 270
+    },
+    "channel=gman_signal,facing=north,tile=c20": {
+      "model": "gman_morph:block/tv_gman_c20"
+    },
+    "channel=gman_signal,facing=east,tile=c20": {
+      "model": "gman_morph:block/tv_gman_c20",
+      "y": 90
+    },
+    "channel=gman_signal,facing=south,tile=c20": {
+      "model": "gman_morph:block/tv_gman_c20",
+      "y": 180
+    },
+    "channel=gman_signal,facing=west,tile=c20": {
+      "model": "gman_morph:block/tv_gman_c20",
+      "y": 270
+    },
+    "channel=gman_signal,facing=north,tile=c01": {
+      "model": "gman_morph:block/tv_gman_c01"
+    },
+    "channel=gman_signal,facing=east,tile=c01": {
+      "model": "gman_morph:block/tv_gman_c01",
+      "y": 90
+    },
+    "channel=gman_signal,facing=south,tile=c01": {
+      "model": "gman_morph:block/tv_gman_c01",
+      "y": 180
+    },
+    "channel=gman_signal,facing=west,tile=c01": {
+      "model": "gman_morph:block/tv_gman_c01",
+      "y": 270
+    },
+    "channel=gman_signal,facing=north,tile=c11": {
+      "model": "gman_morph:block/tv_gman_c11"
+    },
+    "channel=gman_signal,facing=east,tile=c11": {
+      "model": "gman_morph:block/tv_gman_c11",
+      "y": 90
+    },
+    "channel=gman_signal,facing=south,tile=c11": {
+      "model": "gman_morph:block/tv_gman_c11",
+      "y": 180
+    },
+    "channel=gman_signal,facing=west,tile=c11": {
+      "model": "gman_morph:block/tv_gman_c11",
+      "y": 270
+    },
+    "channel=gman_signal,facing=north,tile=c21": {
+      "model": "gman_morph:block/tv_gman_c21"
+    },
+    "channel=gman_signal,facing=east,tile=c21": {
+      "model": "gman_morph:block/tv_gman_c21",
+      "y": 90
+    },
+    "channel=gman_signal,facing=south,tile=c21": {
+      "model": "gman_morph:block/tv_gman_c21",
+      "y": 180
+    },
+    "channel=gman_signal,facing=west,tile=c21": {
+      "model": "gman_morph:block/tv_gman_c21",
+      "y": 270
+    },
+    "channel=off,facing=north,tile=plain": {
+      "model": "gman_morph:block/tv_off"
+    },
+    "channel=off,facing=east,tile=plain": {
+      "model": "gman_morph:block/tv_off",
+      "y": 90
+    },
+    "channel=off,facing=south,tile=plain": {
+      "model": "gman_morph:block/tv_off",
+      "y": 180
+    },
+    "channel=off,facing=west,tile=plain": {
+      "model": "gman_morph:block/tv_off",
+      "y": 270
+    },
+    "channel=off,facing=north,tile=c00": {
+      "model": "gman_morph:block/tv_off"
+    },
+    "channel=off,facing=east,tile=c00": {
+      "model": "gman_morph:block/tv_off",
+      "y": 90
+    },
+    "channel=off,facing=south,tile=c00": {
+      "model": "gman_morph:block/tv_off",
+      "y": 180
+    },
+    "channel=off,facing=west,tile=c00": {
+      "model": "gman_morph:block/tv_off",
+      "y": 270
+    },
+    "channel=off,facing=north,tile=c10": {
+      "model": "gman_morph:block/tv_off"
+    },
+    "channel=off,facing=east,tile=c10": {
+      "model": "gman_morph:block/tv_off",
+      "y": 90
+    },
+    "channel=off,facing=south,tile=c10": {
+      "model": "gman_morph:block/tv_off",
+      "y": 180
+    },
+    "channel=off,facing=west,tile=c10": {
+      "model": "gman_morph:block/tv_off",
+      "y": 270
+    },
+    "channel=off,facing=north,tile=c20": {
+      "model": "gman_morph:block/tv_off"
+    },
+    "channel=off,facing=east,tile=c20": {
+      "model": "gman_morph:block/tv_off",
+      "y": 90
+    },
+    "channel=off,facing=south,tile=c20": {
+      "model": "gman_morph:block/tv_off",
+      "y": 180
+    },
+    "channel=off,facing=west,tile=c20": {
+      "model": "gman_morph:block/tv_off",
+      "y": 270
+    },
+    "channel=off,facing=north,tile=c01": {
+      "model": "gman_morph:block/tv_off"
+    },
+    "channel=off,facing=east,tile=c01": {
+      "model": "gman_morph:block/tv_off",
+      "y": 90
+    },
+    "channel=off,facing=south,tile=c01": {
+      "model": "gman_morph:block/tv_off",
+      "y": 180
+    },
+    "channel=off,facing=west,tile=c01": {
+      "model": "gman_morph:block/tv_off",
+      "y": 270
+    },
+    "channel=off,facing=north,tile=c11": {
+      "model": "gman_morph:block/tv_off"
+    },
+    "channel=off,facing=east,tile=c11": {
+      "model": "gman_morph:block/tv_off",
+      "y": 90
+    },
+    "channel=off,facing=south,tile=c11": {
+      "model": "gman_morph:block/tv_off",
+      "y": 180
+    },
+    "channel=off,facing=west,tile=c11": {
+      "model": "gman_morph:block/tv_off",
+      "y": 270
+    },
+    "channel=off,facing=north,tile=c21": {
+      "model": "gman_morph:block/tv_off"
+    },
+    "channel=off,facing=east,tile=c21": {
+      "model": "gman_morph:block/tv_off",
+      "y": 90
+    },
+    "channel=off,facing=south,tile=c21": {
+      "model": "gman_morph:block/tv_off",
+      "y": 180
+    },
+    "channel=off,facing=west,tile=c21": {
+      "model": "gman_morph:block/tv_off",
+      "y": 270
+    }
+  }
+}

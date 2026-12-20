@@ -10,6 +10,7 @@ import com.skibidicraft.gmanmorph.morph.*;
 import com.skibidicraft.gmanmorph.network.GManNetwork;
 import com.skibidicraft.gmanmorph.network.S2COpenDirectorPacket;
 import com.skibidicraft.gmanmorph.network.S2COpenMenuPacket;
+import com.skibidicraft.gmanmorph.portal.AlphaHillsBaseBuilder;
 import com.skibidicraft.gmanmorph.portal.CityHQBuilder;
 import com.skibidicraft.gmanmorph.portal.CityPortalManager;
 import net.minecraft.commands.CommandSourceStack;
@@ -92,6 +93,23 @@ public final class GManCommand {
                     CityPortalManager.teleportToAllianceHQ(ctx.getSource().getPlayerOrException());
                     return 1;
                 }))
+                .then(Commands.literal("gmanbase").executes(ctx -> {
+                    CityPortalManager.teleportToAlphaHills(ctx.getSource().getPlayerOrException());
+                    return 1;
+                }))
+                .then(Commands.literal("alpha")
+                        .executes(ctx -> {
+                            CityPortalManager.teleportToAlphaHills(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        })
+                        .then(Commands.literal("tp").executes(ctx -> {
+                            CityPortalManager.teleportToAlphaHills(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        }))
+                        .then(Commands.literal("build").executes(ctx -> {
+                            AlphaHillsBaseBuilder.buildNearPlayer(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        })))
                 .then(Commands.literal("hq")
                         .executes(ctx -> {
                             ServerPlayer sp = ctx.getSource().getPlayerOrException();

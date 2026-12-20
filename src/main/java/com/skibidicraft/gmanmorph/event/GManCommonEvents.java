@@ -2,6 +2,7 @@ package com.skibidicraft.gmanmorph.event;
 
 import com.skibidicraft.gmanmorph.battle.TitanBattleManager;
 import com.skibidicraft.gmanmorph.command.GManCommand;
+import com.skibidicraft.gmanmorph.entity.BaseNpcEntity;
 import com.skibidicraft.gmanmorph.invasion.InvasionManager;
 import com.skibidicraft.gmanmorph.morph.*;
 import com.skibidicraft.gmanmorph.portal.CityPortalManager;
@@ -54,6 +55,7 @@ public class GManCommonEvents {
     @SubscribeEvent
     public void onServerStarted(ServerStartedEvent event) {
         CityPortalManager.ensureOverworldPortal(event.getServer().overworld(), null);
+        CityPortalManager.ensureAlphaHillsBase(event.getServer().overworld(), null);
     }
 
     @SubscribeEvent
@@ -61,6 +63,7 @@ public class GManCommonEvents {
         if (event.getEntity() instanceof ServerPlayer sp) {
             MorphManager.loadFromPersistent(sp);
             CityPortalManager.ensureOverworldPortal(sp.server.overworld(), sp);
+            CityPortalManager.ensureAlphaHillsBase(sp.server.overworld(), sp);
             CityPortalManager.syncLocations(sp);
         }
     }
@@ -298,6 +301,10 @@ public class GManCommonEvents {
 
     @SubscribeEvent
     public void onChangeTarget(LivingChangeTargetEvent event) {
+        if (event.getNewTarget() instanceof BaseNpcEntity) {
+            event.setNewTarget(null);
+            return;
+        }
         if (!(event.getNewTarget() instanceof Player player)) return;
         if (!(event.getEntity() instanceof Mob mob)) return;
 

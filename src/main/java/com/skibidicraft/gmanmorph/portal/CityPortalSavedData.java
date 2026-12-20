@@ -14,6 +14,10 @@ public class CityPortalSavedData extends SavedData {
     @Nullable public BlockPos cityPortal;
     @Nullable public BlockPos cityHq;
     @Nullable public BlockPos standaloneHqPos;
+    @Nullable public BlockPos alphaBase;
+    public boolean alphaInCity;
+    public boolean announcedAlpha;
+    public int alphaVersion;
     public boolean announcedToPlayer;
     public boolean overworldTerminalBuilt;
     public boolean cityHqBuilt;
@@ -45,6 +49,12 @@ public class CityPortalSavedData extends SavedData {
         if (tag.contains("standaloneHqPos")) {
             d.standaloneHqPos = BlockPos.of(tag.getLong("standaloneHqPos"));
         }
+        if (tag.contains("alphaBase")) {
+            d.alphaBase = BlockPos.of(tag.getLong("alphaBase"));
+        }
+        d.alphaInCity = tag.getBoolean("alphaInCity");
+        d.announcedAlpha = tag.getBoolean("announcedAlpha");
+        d.alphaVersion = tag.getInt("alphaVersion");
         d.announcedToPlayer = tag.getBoolean("announcedToPlayer");
         d.overworldTerminalBuilt = tag.getBoolean("overworldTerminalBuilt");
         d.cityHqBuilt = tag.getBoolean("cityHqBuilt");
@@ -70,6 +80,12 @@ public class CityPortalSavedData extends SavedData {
         if (standaloneHqPos != null) {
             tag.putLong("standaloneHqPos", standaloneHqPos.asLong());
         }
+        if (alphaBase != null) {
+            tag.putLong("alphaBase", alphaBase.asLong());
+        }
+        tag.putBoolean("alphaInCity", alphaInCity);
+        tag.putBoolean("announcedAlpha", announcedAlpha);
+        tag.putInt("alphaVersion", alphaVersion);
         tag.putBoolean("announcedToPlayer", announcedToPlayer);
         tag.putBoolean("overworldTerminalBuilt", overworldTerminalBuilt);
         tag.putBoolean("cityHqBuilt", cityHqBuilt);

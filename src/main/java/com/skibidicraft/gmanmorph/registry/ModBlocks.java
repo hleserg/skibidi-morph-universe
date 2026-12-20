@@ -1,6 +1,7 @@
 package com.skibidicraft.gmanmorph.registry;
 
 import com.skibidicraft.gmanmorph.GManMorphMod;
+import com.skibidicraft.gmanmorph.block.AlphaTvBlock;
 import com.skibidicraft.gmanmorph.block.CityPortalBlock;
 import com.skibidicraft.gmanmorph.block.CommandTerminalBlock;
 import net.minecraft.world.level.block.Block;
@@ -15,6 +16,7 @@ public final class ModBlocks {
 
     public static final RegistryObject<Block> CITY_PORTAL = BLOCKS.register("city_portal", CityPortalBlock::new);
     public static final RegistryObject<Block> COMMAND_TERMINAL = BLOCKS.register("command_terminal", CommandTerminalBlock::new);
+    public static final RegistryObject<Block> ALPHA_TV_SCREEN = BLOCKS.register("alpha_tv_screen", AlphaTvBlock::new);
 
     private ModBlocks() {}
 

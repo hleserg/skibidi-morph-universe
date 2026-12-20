@@ -3,6 +3,7 @@ package com.skibidicraft.gmanmorph.client;
 import com.skibidicraft.gmanmorph.GManMorphMod;
 import com.skibidicraft.gmanmorph.client.gui.GManHudOverlay;
 import com.skibidicraft.gmanmorph.client.render.AstroEntityRenderer;
+import com.skibidicraft.gmanmorph.client.render.BaseNpcRenderer;
 import com.skibidicraft.gmanmorph.client.render.GManEnergyOrbRenderer;
 import com.skibidicraft.gmanmorph.entity.AstroKind;
 import com.skibidicraft.gmanmorph.morph.CharacterDef;
@@ -37,6 +38,7 @@ public final class GManClientSetup {
         event.registerEntityRenderer(ModEntities.ASTRO_CARRIER.get(), ctx -> new AstroEntityRenderer(ctx, AstroKind.CARRIER));
         event.registerEntityRenderer(ModEntities.TITAN_ASTRO_DUCHESS.get(), ctx -> new AstroEntityRenderer(ctx, AstroKind.TITAN_DUCHESS));
         event.registerEntityRenderer(ModEntities.ASTRO_MOTHERSHIP.get(), ctx -> new AstroEntityRenderer(ctx, AstroKind.MOTHERSHIP));
+        event.registerEntityRenderer(ModEntities.BASE_NPC.get(), BaseNpcRenderer::new);
     }
 
     private static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {

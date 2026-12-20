@@ -36,6 +36,8 @@ public final class ModItems {
     public static final RegistryObject<Item> BATTLE_DIRECTOR = ITEMS.register("battle_director", BattleDirectorItem::new);
     public static final RegistryObject<Item> COMMAND_TERMINAL_ITEM = ITEMS.register("command_terminal",
             () -> new BlockItem(ModBlocks.COMMAND_TERMINAL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ALPHA_TV_SCREEN_ITEM = ITEMS.register("alpha_tv_screen",
+            () -> new BlockItem(ModBlocks.ALPHA_TV_SCREEN.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> ASTRO_INTERCEPTOR_SPAWN_EGG = ITEMS.register("astro_interceptor_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.ASTRO_INTERCEPTOR, AstroKind.INTERCEPTOR.eggPrimary, AstroKind.INTERCEPTOR.eggSecondary, new Item.Properties()));

@@ -16,17 +16,23 @@ public class S2CSyncLocationsPacket {
     @Nullable public final BlockPos overworldHq;
     @Nullable public final BlockPos cityPortal;
     @Nullable public final BlockPos cityHq;
+    @Nullable public final BlockPos alphaBase;
+    public final boolean alphaInCity;
 
     public S2CSyncLocationsPacket(boolean hasLostCityDim,
                                   @Nullable BlockPos overworldPortal,
                                   @Nullable BlockPos overworldHq,
                                   @Nullable BlockPos cityPortal,
-                                  @Nullable BlockPos cityHq) {
+                                  @Nullable BlockPos cityHq,
+                                  @Nullable BlockPos alphaBase,
+                                  boolean alphaInCity) {
         this.hasLostCityDim = hasLostCityDim;
         this.overworldPortal = overworldPortal;
         this.overworldHq = overworldHq;
         this.cityPortal = cityPortal;
         this.cityHq = cityHq;
+        this.alphaBase = alphaBase;
+        this.alphaInCity = alphaInCity;
     }
 
     private static void writeOptPos(FriendlyByteBuf buf, @Nullable BlockPos pos) {
@@ -44,6 +50,8 @@ public class S2CSyncLocationsPacket {
         writeOptPos(buf, msg.overworldHq);
         writeOptPos(buf, msg.cityPortal);
         writeOptPos(buf, msg.cityHq);
+        writeOptPos(buf, msg.alphaBase);
+        buf.writeBoolean(msg.alphaInCity);
     }
 
     public static S2CSyncLocationsPacket decode(FriendlyByteBuf buf) {
@@ -52,7 +60,9 @@ public class S2CSyncLocationsPacket {
                 readOptPos(buf),
                 readOptPos(buf),
                 readOptPos(buf),
-                readOptPos(buf)
+                readOptPos(buf),
+                readOptPos(buf),
+                buf.readBoolean()
         );
     }
 

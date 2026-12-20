@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "gman_morph:block/tv_side",
+    "side": "gman_morph:block/tv_side",
+    "front": "gman_morph:block/tv_gman_c20"
+  }
+}

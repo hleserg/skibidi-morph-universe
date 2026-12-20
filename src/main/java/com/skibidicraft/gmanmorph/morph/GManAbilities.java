@@ -428,6 +428,7 @@ public final class GManAbilities {
                     if (dec instanceof LivingEntity decLiving) {
                         for (Mob m : sl.getEntitiesOfClass(Mob.class, dec.getBoundingBox().inflate(24.0),
                                 mob -> !mob.getTags().contains(ALLY_TAG)
+                                        && !(mob instanceof com.skibidicraft.gmanmorph.entity.BaseNpcEntity)
                                         && !mob.getTags().contains("gman_dps_dummy")
                                         && !mob.getTags().contains("gman_holo_decoy"))) {
                             m.setTarget(decLiving);

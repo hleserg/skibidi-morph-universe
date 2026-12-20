@@ -3,6 +3,7 @@ package com.skibidicraft.gmanmorph.registry;
 import com.skibidicraft.gmanmorph.GManMorphMod;
 import com.skibidicraft.gmanmorph.entity.AstroEntity;
 import com.skibidicraft.gmanmorph.entity.AstroKind;
+import com.skibidicraft.gmanmorph.entity.BaseNpcEntity;
 import com.skibidicraft.gmanmorph.entity.GManEnergyOrbEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -35,6 +36,16 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<AstroEntity>> TITAN_ASTRO_DUCHESS = registerAstro(AstroKind.TITAN_DUCHESS);
     public static final RegistryObject<EntityType<AstroEntity>> ASTRO_MOTHERSHIP = registerAstro(AstroKind.MOTHERSHIP);
 
+    public static final RegistryObject<EntityType<BaseNpcEntity>> BASE_NPC = ENTITIES.register(
+            "base_npc",
+            () -> EntityType.Builder.<BaseNpcEntity>of(BaseNpcEntity::new, MobCategory.MISC)
+                    .sized(1.8f, 3.2f)
+                    .clientTrackingRange(96)
+                    .updateInterval(3)
+                    .fireImmune()
+                    .build("base_npc")
+    );
+
     private static RegistryObject<EntityType<AstroEntity>> registerAstro(AstroKind kind) {
         return ENTITIES.register(kind.id, () -> {
             EntityType.Builder<AstroEntity> b = EntityType.Builder.<AstroEntity>of(
@@ -57,6 +68,7 @@ public final class ModEntities {
         event.put(ASTRO_CARRIER.get(), AstroEntity.createAttributes(AstroKind.CARRIER).build());
         event.put(TITAN_ASTRO_DUCHESS.get(), AstroEntity.createAttributes(AstroKind.TITAN_DUCHESS).build());
         event.put(ASTRO_MOTHERSHIP.get(), AstroEntity.createAttributes(AstroKind.MOTHERSHIP).build());
+        event.put(BASE_NPC.get(), BaseNpcEntity.createAttributes().build());
     }
 
     public static void onSpawnPlacements(SpawnPlacementRegisterEvent event) {

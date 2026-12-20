@@ -298,6 +298,7 @@ public class AstroEntity extends Monster implements GeoEntity {
 
     public static boolean isAstroFriendly(Entity target) {
         if (target instanceof AstroEntity) return true;
+        if (target instanceof BaseNpcEntity) return true;
         if (target instanceof Player p) {
             MorphState st = MorphManager.get(p);
             return st.isMorphed() && st.def().allianceSide == Faction.AllianceSide.ASTRO;
@@ -325,7 +326,7 @@ public class AstroEntity extends Monster implements GeoEntity {
 
     private boolean isValidMobTarget(LivingEntity ent) {
         if (!(ent instanceof Mob mob) || !mob.isAlive() || mob == this) return false;
-        if (ent.getTags().contains("gman_dps_dummy")) return false;
+        if (ent instanceof BaseNpcEntity || ent.getTags().contains("gman_dps_dummy")) return false;
         if (isFriendlyTo(mob)) return false;
         ResourceLocation key = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
         if (key == null) return false;

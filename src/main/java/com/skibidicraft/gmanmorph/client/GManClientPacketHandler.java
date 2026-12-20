@@ -60,6 +60,7 @@ public final class GManClientPacketHandler {
 
     public static void handleSyncLocations(S2CSyncLocationsPacket pkt) {
         GManClientState.setLocations(pkt.hasLostCityDim,
-                pkt.overworldPortal, pkt.overworldHq, pkt.cityPortal, pkt.cityHq);
+                pkt.overworldPortal, pkt.overworldHq, pkt.cityPortal, pkt.cityHq,
+                pkt.alphaBase, pkt.alphaInCity);
     }
 }

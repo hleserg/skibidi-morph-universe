@@ -217,58 +217,55 @@ public final class GManHudOverlay {
         return x + w + 3;
     }
 
+    private record NavEntry(BlockPos pos, String label, int color) {}
+
     private static void renderNavigator(GuiGraphics gg, Font font, Player player, int screenW) {
         boolean inCity = player.level().dimension().equals(CityPortalManager.LOST_CITY_DIM);
         boolean inOverworld = player.level().dimension().equals(Level.OVERWORLD);
         if (!inCity && !inOverworld) return;
 
-        BlockPos row1Pos = null;
-        String row1Label = null;
-        int row1Col = 0xFF22DDFF;
-
-        BlockPos row2Pos = null;
-        String row2Label = null;
-        int row2Col = 0xFFFFD93D;
+        java.util.List<NavEntry> entries = new java.util.ArrayList<>(3);
         String hintRow = null;
+        BlockPos alphaPos = GManClientState.getAlphaBase();
+        boolean alphaHere = alphaPos != null && (GManClientState.isAlphaInCity() == inCity);
 
         if (inCity) {
             BlockPos cPortal = GManClientState.getCityPortal();
             BlockPos cHq = GManClientState.getCityHq();
             if (cHq == null && cPortal != null) cHq = cPortal.offset(18, 0, 0);
+            if (alphaHere) {
+                entries.add(new NavEntry(alphaPos, Component.translatable("nav.gman_morph.alpha").getString(), 0xFF55FF66));
+            }
             if (cHq != null) {
-                row1Pos = cHq;
-                row1Label = Component.translatable("nav.gman_morph.hq").getString();
-                row1Col = 0xFFFFD93D;
+                entries.add(new NavEntry(cHq, Component.translatable("nav.gman_morph.hq").getString(), 0xFFFFD93D));
             }
             if (cPortal != null) {
-                row2Pos = cPortal;
-                row2Label = Component.translatable("nav.gman_morph.return_portal").getString();
-                row2Col = 0xFF44FF88;
+                entries.add(new NavEntry(cPortal, Component.translatable("nav.gman_morph.return_portal").getString(), 0xFF44FF88));
             }
         } else {
             BlockPos owPortal = GManClientState.getOverworldPortal();
             BlockPos owHq = GManClientState.getOverworldHq();
             if (owPortal != null) {
-                row1Pos = owPortal;
-                row1Label = Component.translatable("nav.gman_morph.portal").getString();
-                row1Col = 0xFF22DDFF;
+                entries.add(new NavEntry(owPortal, Component.translatable("nav.gman_morph.portal").getString(), 0xFF22DDFF));
+            }
+            if (alphaHere) {
+                entries.add(new NavEntry(alphaPos, Component.translatable("nav.gman_morph.alpha").getString(), 0xFF55FF66));
             }
             if (owHq != null) {
-                row2Pos = owHq;
-                row2Label = Component.translatable("nav.gman_morph.hq").getString();
-                row2Col = 0xFFFFD93D;
-            } else if (GManClientState.hasLostCityDim()) {
+                entries.add(new NavEntry(owHq, Component.translatable("nav.gman_morph.hq").getString(), 0xFFFFD93D));
+            } else if (GManClientState.hasLostCityDim() && entries.size() < 3) {
                 hintRow = Component.translatable("nav.gman_morph.hq_in_city").getString();
             }
         }
 
-        int rows = (row1Pos != null ? 1 : 0) + (row2Pos != null ? 1 : 0) + (hintRow != null ? 1 : 0);
+        int rows = entries.size() + (hintRow != null ? 1 : 0);
         if (rows == 0) return;
 
         int maxW = Math.min(148, screenW / 3);
         int cardW = 104;
-        if (row1Pos != null) cardW = Math.max(cardW, font.width(row1Label) + 54);
-        if (row2Pos != null) cardW = Math.max(cardW, font.width(row2Label) + 54);
+        for (NavEntry e : entries) {
+            cardW = Math.max(cardW, font.width(e.label) + 54);
+        }
         if (hintRow != null) cardW = Math.max(cardW, font.width(hintRow) + 12);
         cardW = Math.min(maxW, cardW);
 
@@ -282,12 +279,8 @@ public final class GManHudOverlay {
         gg.renderOutline(x, y, cardW, cardH, 0xFF42526B);
 
         int ry = y + 3;
-        if (row1Pos != null) {
-            drawNavRow(gg, font, player, x + 3, ry, cardW - 6, row1Pos, row1Label, row1Col);
-            ry += rowH;
-        }
-        if (row2Pos != null) {
-            drawNavRow(gg, font, player, x + 3, ry, cardW - 6, row2Pos, row2Label, row2Col);
+        for (NavEntry e : entries) {
+            drawNavRow(gg, font, player, x + 3, ry, cardW - 6, e.pos, e.label, e.color);
             ry += rowH;
         }
         if (hintRow != null) {

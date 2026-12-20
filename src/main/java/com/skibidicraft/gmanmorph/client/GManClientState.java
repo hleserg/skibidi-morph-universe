@@ -33,6 +33,8 @@ public final class GManClientState {
     @Nullable private static BlockPos overworldHq = null;
     @Nullable private static BlockPos cityPortal = null;
     @Nullable private static BlockPos cityHq = null;
+    @Nullable private static BlockPos alphaBase = null;
+    private static boolean alphaInCity = false;
     private static boolean navigatorEnabled = true;
     private static boolean navPrefLoaded = false;
 
@@ -117,12 +119,16 @@ public final class GManClientState {
                                     @Nullable BlockPos owPortal,
                                     @Nullable BlockPos owHq,
                                     @Nullable BlockPos cPortal,
-                                    @Nullable BlockPos cHq) {
+                                    @Nullable BlockPos cHq,
+                                    @Nullable BlockPos aBase,
+                                    boolean aInCity) {
         hasLostCityDim = hasCity;
         overworldPortal = owPortal;
         overworldHq = owHq;
         cityPortal = cPortal;
         cityHq = cHq;
+        alphaBase = aBase;
+        alphaInCity = aInCity;
     }
 
     public static boolean hasLostCityDim() { return hasLostCityDim; }
@@ -130,6 +136,8 @@ public final class GManClientState {
     public static @Nullable BlockPos getOverworldHq() { return overworldHq; }
     public static @Nullable BlockPos getCityPortal() { return cityPortal; }
     public static @Nullable BlockPos getCityHq() { return cityHq; }
+    public static @Nullable BlockPos getAlphaBase() { return alphaBase; }
+    public static boolean isAlphaInCity() { return alphaInCity; }
 
     private static Path navFile() {
         return FMLPaths.CONFIGDIR.get().resolve("gman_morph_nav.txt");
@@ -173,6 +181,8 @@ public final class GManClientState {
         overworldHq = null;
         cityPortal = null;
         cityHq = null;
+        alphaBase = null;
+        alphaInCity = false;
         renderingInventory = false;
         wasHoldDown = false;
         heldSlotClient = -1;
