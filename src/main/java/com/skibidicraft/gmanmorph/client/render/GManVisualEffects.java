@@ -328,91 +328,105 @@ public final class GManVisualEffects {
                     ps.popPose();
                 }
                 case NUKE_MUSHROOM -> {
-                    float fade = t < 0.78f ? 1.0f : Mth.clamp((1.0f - t) / 0.22f, 0.0f, 1.0f);
-                    float maxR = Math.max(18.0f, ef.maxRadius);
-                    float maxH = maxR * 1.55f;
+                    float fade = t < 0.80f ? 1.0f : Mth.clamp((1.0f - t) / 0.20f, 0.0f, 1.0f);
+                    float maxR = Math.max(28.0f, ef.maxRadius);
+                    float maxH = maxR * 1.72f;
 
-                    // 1) Early blinding fireball dome (t = 0..0.18)
-                    if (t < 0.22f) {
-                        float fbT = Mth.clamp(t / 0.18f, 0.0f, 1.0f);
-                        float fbR = maxR * Mth.lerp((float) Math.sqrt(fbT), 0.10f, 0.62f);
-                        float fbA = (1.0f - Mth.clamp((t - 0.10f) / 0.12f, 0.0f, 1.0f)) * 0.95f;
-                        for (int k = 0; k < 4; k++) {
-                            float frac = (k + 0.5f) / 4.0f;
-                            float bandY = fbR * frac * 1.05f;
-                            float bandR = fbR * (float) Math.sqrt(Math.max(0.12f, 1.0f - frac * frac * 0.75f));
-                            drawHorizontalRing(vcCore, mat, norm, bandR * 0.88f, 24, fbR * 0.36f, 1.0f, 0.96f, 0.76f, fbA);
-                            drawHorizontalRing(vcHalo, mat, norm, bandR, 24, fbR * 0.42f, ef.r, ef.g, ef.b, fbA * 0.72f);
+                    // 1) Giant incandescent fireball dome (t = 0..0.24)
+                    if (t < 0.26f) {
+                        float fbT = Mth.clamp(t / 0.20f, 0.0f, 1.0f);
+                        float fbR = maxR * Mth.lerp((float) Math.sqrt(fbT), 0.12f, 0.72f);
+                        float fbA = (1.0f - Mth.clamp((t - 0.12f) / 0.14f, 0.0f, 1.0f)) * 0.96f;
+                        for (int k = 0; k < 7; k++) {
+                            float frac = (k + 0.5f) / 7.0f;
+                            float bandY = fbR * frac * 1.08f;
+                            float bandR = fbR * (float) Math.sqrt(Math.max(0.10f, 1.0f - frac * frac * 0.82f));
+                            drawHorizontalRing(vcCore, mat, norm, bandR * 0.86f, 24, fbR * 0.28f, 1.0f, 0.97f, 0.80f, fbA);
+                            drawHorizontalRing(vcHalo, mat, norm, bandR, 24, fbR * 0.34f, ef.r, ef.g, ef.b, fbA * 0.76f);
                             ps.pushPose();
                             ps.translate(0.0, bandY, 0.0);
-                            drawFlatRing(vcHalo, ps.last().pose(), ps.last().normal(), Math.max(0.2f, bandR * 0.2f), bandR * 1.02f, 20, 0.0f, ef.r, ef.g, ef.b, fbA * 0.45f);
+                            drawFlatRing(vcHalo, ps.last().pose(), ps.last().normal(), Math.max(0.2f, bandR * 0.15f), bandR * 1.04f, 22, 0.0f, ef.r, ef.g, ef.b, fbA * 0.45f);
                             ps.popPose();
                         }
                     }
 
-                    // 2) Rising glowing stem (t >= 0.05)
-                    float stemProg = Mth.clamp((t - 0.05f) / 0.42f, 0.0f, 1.0f);
+                    // 2) Towering roiling stem & ground debris suction skirt (t >= 0.04)
+                    float stemProg = Mth.clamp((t - 0.04f) / 0.40f, 0.0f, 1.0f);
                     float stemEase = 1.0f - (1.0f - stemProg) * (1.0f - stemProg);
                     float stemH = maxH * stemEase;
-                    if (stemH > 1.0f) {
-                        float stemR = maxR * Mth.lerp(stemEase, 0.14f, 0.21f);
-                        drawPillar(vcHalo, mat, norm, stemR * 1.25f, stemH, 18, ef.r * 0.9f, ef.g * 0.7f, ef.b * 0.5f, fade * 0.62f);
-                        drawPillar(vcCore, mat, norm, stemR * 0.62f, stemH * 0.95f, 14, 1.0f, 0.88f, 0.55f, fade * 0.82f);
-                        // Flared dusty base pedestal
-                        drawPillar(vcHalo, mat, norm, stemR * 2.1f, Math.min(stemH, maxR * 0.24f), 20, 0.72f, 0.48f, 0.30f, fade * 0.52f);
+                    if (stemH > 1.2f) {
+                        float stemR = maxR * Mth.lerp(stemEase, 0.16f, 0.24f);
+                        drawPillar(vcHalo, mat, norm, stemR * 1.45f, stemH, 20, ef.r * 0.88f, ef.g * 0.65f, ef.b * 0.42f, fade * 0.68f);
+                        drawPillar(vcCore, mat, norm, stemR * 0.75f, stemH * 0.96f, 16, 1.0f, 0.90f, 0.56f, fade * 0.88f);
+                        // Wide ground debris suction skirt
+                        drawPillar(vcHalo, mat, norm, stemR * 2.85f, Math.min(stemH, maxR * 0.28f), 22, 0.66f, 0.42f, 0.26f, fade * 0.56f);
                     }
 
-                    // 3) Billowing 3D mushroom cap dome (5 stacked glowing cloud tiers!)
-                    if (t >= 0.12f) {
-                        float capProg = Mth.clamp((t - 0.12f) / 0.38f, 0.0f, 1.0f);
+                    // 3) Massive 7-tier toroidal mushroom cap dome (up to ~170 blocks wide on Tsar Bomba!)
+                    if (t >= 0.10f) {
+                        float capProg = Mth.clamp((t - 0.10f) / 0.36f, 0.0f, 1.0f);
                         float capEase = 1.0f - (1.0f - capProg) * (1.0f - capProg);
-                        float capR = maxR * Mth.lerp(capEase, 0.22f, 0.78f);
-                        float capBaseY = Math.max(maxR * 0.35f, stemH * 0.84f);
-                        float capThick = maxR * Mth.lerp(capEase, 0.18f, 0.46f);
+                        float capR = maxR * Mth.lerp(capEase, 0.24f, 0.92f);
+                        float capBaseY = Math.max(maxR * 0.34f, stemH * 0.80f);
+                        float capThick = maxR * Mth.lerp(capEase, 0.20f, 0.54f);
 
-                        float[] yFrac = {0.0f, 0.22f, 0.48f, 0.74f, 0.95f};
-                        float[] rMult = {0.72f, 1.00f, 0.96f, 0.74f, 0.44f};
-                        float[] hMult = {0.26f, 0.32f, 0.30f, 0.26f, 0.18f};
-                        for (int i = 0; i < 5; i++) {
+                        float[] yFrac = {0.0f, 0.15f, 0.32f, 0.50f, 0.68f, 0.84f, 0.96f};
+                        float[] rMult = {0.66f, 0.90f, 1.02f, 0.98f, 0.84f, 0.62f, 0.36f};
+                        float[] hMult = {0.22f, 0.26f, 0.28f, 0.26f, 0.24f, 0.20f, 0.14f};
+                        for (int i = 0; i < 7; i++) {
                             float ty = capBaseY + capThick * yFrac[i];
                             float rad = capR * rMult[i];
-                            float bh = Math.max(1.2f, capThick * hMult[i]);
-                            float dark = 1.0f - i * 0.12f;
+                            float bh = Math.max(1.8f, capThick * hMult[i]);
+                            float dark = 1.0f - i * 0.09f;
                             ps.pushPose();
                             ps.translate(0.0, ty, 0.0);
                             Matrix4f cm = ps.last().pose();
                             Matrix3f cn = ps.last().normal();
-                            drawHorizontalRing(vcHalo, cm, cn, rad, 24, bh,
-                                    ef.r * dark, ef.g * dark, ef.b * dark, fade * (i == 0 ? 0.72f : 0.84f));
-                            if (i <= 2) {
-                                drawHorizontalRing(vcCore, cm, cn, rad * 0.78f, 20, bh * 0.55f,
-                                        1.0f, 0.90f, 0.58f, fade * 0.65f);
+                            drawHorizontalRing(vcHalo, cm, cn, rad, 26, bh,
+                                    ef.r * dark, ef.g * dark, ef.b * dark, fade * (i == 0 ? 0.78f : 0.88f));
+                            if (i <= 3) {
+                                drawHorizontalRing(vcCore, cm, cn, rad * 0.80f, 22, bh * 0.58f,
+                                        1.0f, 0.92f, 0.60f, fade * (0.72f - i * 0.08f));
                             }
-                            drawFlatRing(vcHalo, cm, cn, rad * 0.25f, rad * 1.02f, 24, bh,
-                                    ef.r * dark * 0.95f, ef.g * dark * 0.85f, ef.b * dark * 0.78f, fade * 0.66f);
+                            drawFlatRing(vcHalo, cm, cn, rad * 0.20f, rad * 1.03f, 26, bh,
+                                    ef.r * dark * 0.94f, ef.g * dark * 0.84f, ef.b * dark * 0.74f, fade * 0.70f);
                             ps.popPose();
                         }
                     }
 
-                    // 4) Wilson condensation vapor halo ring floating around mid-stem!
-                    if (t >= 0.18f && t <= 0.86f) {
-                        float wT = (t - 0.18f) / 0.68f;
-                        float wR = maxR * Mth.lerp(wT, 0.35f, 0.92f);
-                        float wA = (1.0f - wT * wT) * 0.68f * fade;
+                    // 4) Double Wilson condensation vapor halos (lower & upper collar rings!)
+                    if (t >= 0.16f && t <= 0.88f) {
+                        float wT = (t - 0.16f) / 0.72f;
+                        float wA = (1.0f - wT * wT) * 0.72f * fade;
+                        float wR1 = maxR * Mth.lerp(wT, 0.36f, 1.12f);
+                        float wR2 = maxR * Mth.lerp(wT, 0.44f, 1.24f);
                         ps.pushPose();
-                        ps.translate(0.0, stemH * 0.56f, 0.0);
-                        drawFlatRing(vcHalo, ps.last().pose(), ps.last().normal(), wR * 0.76f, wR, 24, 0.0f, 0.95f, 0.95f, 1.0f, wA);
-                        drawHorizontalRing(vcHalo, ps.last().pose(), ps.last().normal(), wR, 24, 1.4f, 0.92f, 0.95f, 1.0f, wA * 0.7f);
+                        ps.translate(0.0, stemH * 0.48f, 0.0);
+                        drawFlatRing(vcHalo, ps.last().pose(), ps.last().normal(), wR1 * 0.78f, wR1, 26, 0.0f, 0.95f, 0.96f, 1.0f, wA);
+                        drawHorizontalRing(vcHalo, ps.last().pose(), ps.last().normal(), wR1, 26, 1.9f, 0.92f, 0.96f, 1.0f, wA * 0.75f);
+                        ps.popPose();
+
+                        ps.pushPose();
+                        ps.translate(0.0, stemH * 0.78f, 0.0);
+                        drawFlatRing(vcHalo, ps.last().pose(), ps.last().normal(), wR2 * 0.82f, wR2, 26, 0.0f, 1.0f, 0.96f, 0.90f, wA * 0.85f);
+                        drawHorizontalRing(vcHalo, ps.last().pose(), ps.last().normal(), wR2, 26, 1.6f, 1.0f, 0.95f, 0.88f, wA * 0.65f);
                         ps.popPose();
                     }
 
-                    // 5) Ground base-surge shockwave ring racing outward
-                    if (t < 0.55f) {
-                        float sT = t / 0.55f;
-                        float sR = Mth.lerp((float) Math.sqrt(sT), 1.5f, maxR * 1.35f);
-                        float sA = (1.0f - sT) * 0.82f;
-                        drawHorizontalRing(vcHalo, mat, norm, sR, 28, 3.2f * (1.0f - sT * 0.5f), 1.0f, 0.92f, 0.78f, sA);
-                        drawFlatRing(vcHalo, mat, norm, Math.max(0.5f, sR - 3.0f), sR + 0.8f, 28, 0.18f, ef.r, ef.g, ef.b, sA * 0.65f);
+                    // 5) Double supersonic ground shockwave Mach stem walls racing outward!
+                    if (t < 0.60f) {
+                        float sT = t / 0.60f;
+                        float sR = Mth.lerp((float) Math.sqrt(sT), 2.0f, maxR * 1.90f);
+                        float sA = (1.0f - sT) * 0.88f;
+                        drawHorizontalRing(vcHalo, mat, norm, sR, 30, 5.4f * (1.0f - sT * 0.45f), 1.0f, 0.94f, 0.82f, sA);
+                        drawFlatRing(vcHalo, mat, norm, Math.max(0.5f, sR - 4.8f), sR + 1.2f, 30, 0.25f, ef.r, ef.g, ef.b, sA * 0.72f);
+
+                        if (sT > 0.10f) {
+                            float sT2 = (sT - 0.10f) / 0.90f;
+                            float sR2 = Mth.lerp((float) Math.sqrt(sT2), 1.5f, maxR * 1.48f);
+                            float sA2 = (1.0f - sT2) * 0.76f;
+                            drawHorizontalRing(vcHalo, mat, norm, sR2, 28, 3.8f * (1.0f - sT2 * 0.4f), ef.r, ef.g * 0.75f, ef.b * 0.45f, sA2);
+                        }
                     }
                 }
             }

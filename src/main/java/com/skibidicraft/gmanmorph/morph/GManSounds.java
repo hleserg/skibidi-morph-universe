@@ -251,9 +251,16 @@ public final class GManSounds {
 
     public static void playNukeDetonation(ServerLevel sl, Vec3 origin) {
         SoundEvent boom = resolve(VIT_EXPLODE, SoundEvents.GENERIC_EXPLODE);
-        playToNearbyPlayers(sl, origin, 300.0, boom, 1.6f, 0.52f);
-        playToNearbyPlayers(sl, origin, 300.0, SoundEvents.GENERIC_EXPLODE, 1.45f, 0.45f);
-        playToNearbyPlayers(sl, origin, 300.0, SoundEvents.WITHER_SPAWN, 1.15f, 0.55f);
-        playToNearbyPlayers(sl, origin, 300.0, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.25f, 0.6f);
+        playToNearbyPlayers(sl, origin, 420.0, boom, 1.85f, 0.48f);
+        playToNearbyPlayers(sl, origin, 420.0, SoundEvents.GENERIC_EXPLODE, 1.75f, 0.42f);
+        playToNearbyPlayers(sl, origin, 420.0, SoundEvents.WITHER_SPAWN, 1.35f, 0.50f);
+        playToNearbyPlayers(sl, origin, 420.0, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.55f, 0.55f);
+        playToNearbyPlayers(sl, origin, 420.0, SoundEvents.WARDEN_SONIC_BOOM, 1.25f, 0.52f);
+    }
+
+    public static void playNukeAftershock(ServerLevel sl, Vec3 origin) {
+        playToNearbyPlayers(sl, origin, 420.0, SoundEvents.GENERIC_EXPLODE, 1.45f, 0.42f);
+        playToNearbyPlayers(sl, origin, 420.0, SoundEvents.WARDEN_SONIC_BOOM, 1.35f, 0.50f);
+        playToNearbyPlayers(sl, origin, 420.0, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.30f, 0.55f);
     }
 }

@@ -1,6 +1,7 @@
 package com.skibidicraft.gmanmorph.client.gui;
 
 import com.skibidicraft.gmanmorph.client.GManClientState;
+import com.skibidicraft.gmanmorph.client.ScreenShakeManager;
 import com.skibidicraft.gmanmorph.item.SkillSlotItem;
 import com.skibidicraft.gmanmorph.morph.*;
 import com.skibidicraft.gmanmorph.portal.CityPortalManager;
@@ -22,7 +23,14 @@ public final class GManHudOverlay {
 
     public static final IGuiOverlay HUD = (gui, gg, partialTick, screenW, screenH) -> {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui || mc.screen != null) return;
+        if (mc.player == null || mc.options.hideGui) return;
+
+        int flashArgb = ScreenShakeManager.getFlashArgb(partialTick);
+        if (flashArgb != 0) {
+            gg.fill(0, 0, screenW, screenH, flashArgb);
+        }
+
+        if (mc.screen != null) return;
 
         // Top-right toggleable live compass navigator works BOTH as Human AND when Morphed!
         if (GManClientState.isNavigatorEnabled()) {

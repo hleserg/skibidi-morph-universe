@@ -266,7 +266,7 @@ public class GManCommonEvents {
             if (sov != null && (sov.inCity ? inCity : inOw) && pos.distSqr(sov.pos) <= 16.0 * 16.0) {
                 sp.getPersistentData().putLong("gman_gizmo_cd_ms", now + 1500L);
                 if (block == Blocks.STONE_BUTTON) {
-                    NukeMissileManager.launchFromSilo(sp, pos, NukeMissileManager.Warhead.TSAR_BOMBA, 95, 0, true);
+                    NukeMissileManager.launchFromSilo(sp, pos, NukeMissileManager.Warhead.TSAR_BOMBA, 115, 0, true);
                 } else {
                     boolean open = SovietMissileBaseBuilder.toggleSiloHatch(sl, sov.pos);
                     sp.displayClientMessage(Component.translatable(

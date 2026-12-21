@@ -58,6 +58,18 @@ public final class GManClientPacketHandler {
 
     public static void handleEffect(S2CSpawnEffectPacket pkt) {
         GManVisualEffects.add(pkt);
+        if (pkt.kind == S2CSpawnEffectPacket.EffectKind.NUKE_MUSHROOM) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null) {
+                double dist = mc.player.position().distanceTo(new net.minecraft.world.phys.Vec3(pkt.x, pkt.y, pkt.z));
+                if (dist < 360.0) {
+                    float falloff = Math.max(0.25f, (float) (1.0 - dist / 420.0));
+                    float peak = (pkt.maxRadius >= 80.0f ? 0.68f : 0.48f) * falloff;
+                    int dur = pkt.maxRadius >= 80.0f ? 48 : 34;
+                    ScreenShakeManager.triggerFlash(pkt.rgb, peak, dur);
+                }
+            }
+        }
     }
 
     public static void handleSyncLocations(S2CSyncLocationsPacket pkt) {

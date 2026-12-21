@@ -18,9 +18,9 @@ public class NukeLaunchScreen extends Screen {
     private static final int GOLD = 0xFFF5B727;
     private static final int CRT_GREEN = 0xFF55FF88;
 
-    private static final int[] DISTANCES = {65, 95, 135};
+    private static final int[] DISTANCES = {85, 115, 155};
     private static int selectedWarhead = 1; // Default: Tsar Bomba!
-    private static int selectedDistIdx = 1; // Default: 95m safe panoramic view
+    private static int selectedDistIdx = 1; // Default: 115m safe panoramic view outside scorch ring
     private static int selectedDirIdx = 0;  // Default: North (out the observation window)
     private static boolean craterMode = true;
 

@@ -55,8 +55,11 @@ public class S2CSpawnEffectPacket {
                                 float yaw, float maxRadius, int rgb, int durationTicks) {
         S2CSpawnEffectPacket pkt = new S2CSpawnEffectPacket(kind, start.x, start.y, start.z,
                 end.x, end.y, end.z, yaw, maxRadius, rgb, durationTicks);
-        double range = (kind == EffectKind.NUKE_MISSILE || kind == EffectKind.NUKE_MUSHROOM || kind == EffectKind.ORBITAL_BEAM)
-                ? 320.0 : 180.0;
+        double range = (kind == EffectKind.NUKE_MISSILE
+                || kind == EffectKind.NUKE_MUSHROOM
+                || kind == EffectKind.ORBITAL_BEAM
+                || (kind == EffectKind.SHOCKWAVE_RING && maxRadius >= 30.0f))
+                ? 420.0 : 180.0;
         GManNetwork.CHANNEL.send(
                 PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(start.x, start.y, start.z, range, level.dimension())),
                 pkt
