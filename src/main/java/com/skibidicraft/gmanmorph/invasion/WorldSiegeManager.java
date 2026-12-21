@@ -262,10 +262,22 @@ public final class WorldSiegeManager {
         if (mf.side == pSide) return true;
         if (player.level() instanceof ServerLevel sl && isPlayerTruceActive(sl, mf, pSide)) return true;
 
-        // Anti-stalking leash: raiders never chase or tail the player across the map!
-        double dSq = mob.distanceToSqr(player);
-        if (dSq > 26.0 * 26.0) return true;
-        if (dSq > 18.0 * 18.0 && mob.getLastHurtByMob() != player) return true;
+        // Anti-stalking combat-zone leash (horizontal so high-flying Astro ships can engage ground players!)
+        if (player.level() instanceof ServerLevel sl) {
+            DimSiege ds = SIEGES.get(sl.dimension());
+            if (ds != null) {
+                double adx = player.getX() - (ds.anchor.getX() + 0.5);
+                double adz = player.getZ() - (ds.anchor.getZ() + 0.5);
+                if (adx * adx + adz * adz > 96.0 * 96.0) return true;
+            }
+        }
+        if (Math.abs(mob.getY() - player.getY()) > 48.0) return true;
+        double dx = mob.getX() - player.getX();
+        double dz = mob.getZ() - player.getZ();
+        double hDistSq = dx * dx + dz * dz;
+        boolean engaged = (mob.getTarget() == player || mob.getLastHurtByMob() == player);
+        double maxHoriz = engaged ? 52.0 : 42.0;
+        if (hDistSq > maxHoriz * maxHoriz) return true;
         return false;
     }
 
@@ -313,6 +325,9 @@ public final class WorldSiegeManager {
         }
         sp.displayClientMessage(Component.translatable(
                 ignorePlayerMode ? "msg.gman_morph.siege_player_safe" : "msg.gman_morph.siege_player_faction"), true);
+        if (!ignorePlayerMode && sp.isCreative()) {
+            sp.sendSystemMessage(Component.translatable("msg.gman_morph.siege_creative_hint"));
+        }
     }
 
     public static void setIgnorePlayer(ServerPlayer sp, boolean safe) {
@@ -385,6 +400,9 @@ public final class WorldSiegeManager {
         ds.active.add(faction);
         spawnFactionSquad(sl, ds, faction, 8);
         announceArrival(sl, ds, faction);
+        if (!ignorePlayerMode && sp.isCreative()) {
+            sp.sendSystemMessage(Component.translatable("msg.gman_morph.siege_creative_hint"));
+        }
         syncLevel(sl);
     }
 
@@ -408,6 +426,9 @@ public final class WorldSiegeManager {
                 p.sendSystemMessage(Component.translatable("msg.gman_morph.siege_total_started",
                         ds.anchor.getX(), ds.anchor.getZ()));
             }
+        }
+        if (!ignorePlayerMode && sp.isCreative()) {
+            sp.sendSystemMessage(Component.translatable("msg.gman_morph.siege_creative_hint"));
         }
         syncLevel(sl);
     }
@@ -721,21 +742,30 @@ public final class WorldSiegeManager {
         }
     }
 
-    private static @Nullable LivingEntity pickSiegeTarget(ServerLevel sl, Mob mob, SiegeFaction mf) {
-        // Priority 1 (68m): Opposing-faction mobs (other siege raiders OR wild enemy addon mobs!)
+    private static @Nullable LivingEntity pickSiegeTarget(ServerLevel sl, Mob mob, SiegeFaction mf, boolean priorityOneOnly) {
+        // Priority 1 (68m mobs / 40m horiz enemy-morphed players inside warzone)
         AABB factionBox = mob.getBoundingBox().inflate(68.0, 42.0, 68.0);
-        Mob best = null;
-        double bestD = Double.MAX_VALUE;
+        LivingEntity best = null;
+        double bestScore = Double.MAX_VALUE;
         for (Mob other : sl.getEntitiesOfClass(Mob.class, factionBox)) {
             if (other == mob || !other.isAlive()) continue;
             if (shouldBlockTarget(mob, other)) continue;
             SiegeFaction of = SiegeFaction.fromMob(other);
             if (of != null && of != mf) {
                 double d = other.distanceToSqr(mob);
-                if (d < bestD) { bestD = d; best = other; }
+                if (d < bestScore) { bestScore = d; best = other; }
             }
         }
-        if (best != null) return best;
+        for (ServerPlayer p : sl.players()) {
+            if (!p.isAlive() || shouldIgnorePlayer(mob, p)) continue;
+            double dx = mob.getX() - p.getX();
+            double dz = mob.getZ() - p.getZ();
+            double hDistSq = dx * dx + dz * dz;
+            if (hDistSq > 40.0 * 40.0) continue;
+            double score = hDistSq * 0.65;
+            if (score < bestScore) { bestScore = score; best = p; }
+        }
+        if (best != null || priorityOneOnly) return best;
 
         // Priority 2 (56m): World inhabitants (villagers, golems, animals, monsters — NEVER player/NPC/pets!)
         AABB worldBox = mob.getBoundingBox().inflate(56.0, 32.0, 56.0);
@@ -751,7 +781,7 @@ public final class WorldSiegeManager {
             }
             if (!validWorldMob) continue;
             double d = other.distanceToSqr(mob);
-            if (d < bestD) { bestD = d; best = other; }
+            if (d < bestScore) { bestScore = d; best = other; }
         }
         return best;
     }
@@ -794,18 +824,22 @@ public final class WorldSiegeManager {
                     S2CSpawnEffectPacket.send(sl, EffectKind.WARP_RING, m.position(), m.getYRot(), 3.6f, f.colorRgb, 14);
                 }
 
-                // Clear disallowed targets immediately (e.g. player switched morph or walked > 26m away!)
+                // Clear disallowed targets immediately (e.g. player switched morph or left warzone!)
                 LivingEntity cur = m.getTarget();
                 if (cur != null && shouldBlockTarget(m, cur)) {
                     m.setTarget(null);
                     cur = null;
                 }
 
-                if (gt % 10 == 0 && (cur == null || !cur.isAlive())) {
-                    LivingEntity next = pickSiegeTarget(sl, m, f);
+                boolean needsTarget = (cur == null || !cur.isAlive());
+                boolean isLowPriorityTarget = !needsTarget
+                        && !(cur instanceof Player)
+                        && !(cur instanceof Mob cm && SiegeFaction.fromMob(cm) != null);
+                if (gt % 10 == 0 && (needsTarget || isLowPriorityTarget)) {
+                    LivingEntity next = pickSiegeTarget(sl, m, f, !needsTarget);
                     if (next != null) {
                         m.setTarget(next);
-                    } else if (RND.nextInt(3) == 0) {
+                    } else if (needsTarget && RND.nextInt(3) == 0) {
                         // Patrol toward siege zone anchor
                         double ang = RND.nextDouble() * Math.PI * 2.0;
                         double dist = 8.0 + RND.nextDouble() * 34.0;

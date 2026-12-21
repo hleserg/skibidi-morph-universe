@@ -841,7 +841,7 @@
   "gui.gman_morph.siege_tip_total": "All 3 factions collide simultaneously! Astro vs Alliance vs Skibidi!",
   "gui.gman_morph.siege_player_safe": "§aPlayer: Safe",
   "gui.gman_morph.siege_player_faction": "§ePlayer: Faction",
-  "gui.gman_morph.siege_player_tip": "Faction: same faction & Ep.74+ Astro truce allies ignore you;\nenemies never chase past 18m.\nSafe: full observer immunity from every siege unit!",
+  "gui.gman_morph.siege_player_tip": "Faction: same faction & Ep.74+ truce allies ignore you;\nenemies attack in Survival inside the warzone (~42m) without stalking.\nSafe: full observer immunity from every siege unit!",
   "gui.gman_morph.siege_blocks_on": "§cBreak: ON",
   "gui.gman_morph.siege_blocks_off": "§aBreak: OFF",
   "gui.gman_morph.siege_blocks_tip": "Let raiders bombard & break blocks.\nEvery broken block is snapshotted for rollback (bases safe within 26m)!",
@@ -877,5 +877,6 @@
   "msg.gman_morph.siege_blocks_on": "§c✦ Siege world destruction ON (bases safe, rollback active!)",
   "msg.gman_morph.siege_blocks_off": "§a✦ Siege world destruction OFF (combat only).",
   "msg.gman_morph.siege_reinforce_on": "§a✦ Sky reinforcements ON!",
-  "msg.gman_morph.siege_reinforce_off": "§7✦ Sky reinforcements OFF."
+  "msg.gman_morph.siege_reinforce_off": "§7✦ Sky reinforcements OFF.",
+  "msg.gman_morph.siege_creative_hint": "§7Tip: Minecraft mobs ignore Creative players — switch to Survival (/gamemode survival) for faction combat!"
 }

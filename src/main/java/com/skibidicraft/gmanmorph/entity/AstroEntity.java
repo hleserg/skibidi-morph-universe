@@ -547,7 +547,7 @@ public class AstroEntity extends Monster implements GeoEntity {
                     float dmg = (float) mob.kind.attackDamage * (mob.isPhase2() ? 0.88f : 0.72f);
                     List<LivingEntity> hits = sl.getEntitiesOfClass(LivingEntity.class,
                             AABB.ofSize(end, isTitan ? 7.5 : 5.0, isTitan ? 7.5 : 5.0, isTitan ? 7.5 : 5.0),
-                            e -> e != mob && !mob.isFriendlyTo(e));
+                            e -> e != mob && !mob.isFriendlyTo(e) && !WorldSiegeManager.shouldBlockTarget(mob, e));
                     for (LivingEntity e : hits) {
                         e.hurt(sl.damageSources().indirectMagic(mob, mob), dmg);
                         e.setSecondsOnFire(4);
@@ -605,7 +605,7 @@ public class AstroEntity extends Monster implements GeoEntity {
                     S2CSpawnEffectPacket.send(sl, EffectKind.SHOCKWAVE_RING, p.add(0, 0.5, 0), mob.getYRot(), 12.0f, 0xFF6611, 18);
                     List<LivingEntity> victims = sl.getEntitiesOfClass(LivingEntity.class,
                             mob.getBoundingBox().inflate(12.0),
-                            e -> e != mob && !mob.isFriendlyTo(e));
+                            e -> e != mob && !mob.isFriendlyTo(e) && !WorldSiegeManager.shouldBlockTarget(mob, e));
                     for (LivingEntity e : victims) {
                         e.hurt(sl.damageSources().explosion(mob, mob), 18.0f);
                         Vec3 push = e.position().subtract(p).normalize().scale(1.5);
@@ -631,7 +631,7 @@ public class AstroEntity extends Monster implements GeoEntity {
             S2CSpawnEffectPacket.send(sl, EffectKind.SHOCKWAVE_RING, hit.add(0, 0.3, 0), mob.getYRot(), 20.0f, 0xFF8822, 24);
             List<LivingEntity> victims = sl.getEntitiesOfClass(LivingEntity.class,
                     AABB.ofSize(hit, 22.0, 18.0, 22.0),
-                    e -> e != mob && !mob.isFriendlyTo(e));
+                    e -> e != mob && !mob.isFriendlyTo(e) && !WorldSiegeManager.shouldBlockTarget(mob, e));
             for (LivingEntity e : victims) {
                 e.hurt(sl.damageSources().indirectMagic(mob, mob), (float) mob.kind.attackDamage);
                 e.setSecondsOnFire(6);
