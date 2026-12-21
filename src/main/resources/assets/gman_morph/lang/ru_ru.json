@@ -877,5 +877,21 @@
   "msg.gman_morph.siege_blocks_on": "§c✦ Разрушение мира захватчиками ВКЛ (базы защищены, откат работает!)",
   "msg.gman_morph.siege_blocks_off": "§a✦ Разрушение мира захватчиками ВЫКЛ (только битвы).",
   "msg.gman_morph.siege_reinforce_on": "§a✦ Подкрепления с неба ВКЛ!",
-  "msg.gman_morph.siege_reinforce_off": "§7✦ Подкрепления с неба ВЫКЛ."
+  "msg.gman_morph.siege_reinforce_off": "§7✦ Подкрепления с неба ВЫКЛ.",
+  "gui.gman_morph.loc_mybase_title": "Моя база (Личная)",
+  "gui.gman_morph.loc_mybase_sub_empty": "Встань на своей базе и жми «Сохранить»!",
+  "gui.gman_morph.loc_mybase_sub_auto": "%s [Автосохр.]",
+  "gui.gman_morph.loc_mybase_save": "Сохранить",
+  "gui.gman_morph.loc_mybase_save_tip": "Сохраняет твою базу вокруг тебя (65×57×65 блоков + все сундуки)!\nДальнейшие достройки вручную сохраняются АВТОМАТИЧЕСКИ.\nДля гигантской базы: /morph mybase save 48",
+  "gui.gman_morph.loc_mybase_restore": "⟲ Восст.",
+  "gui.gman_morph.loc_mybase_restore_tip": "Полностью восстанавливает твою базу со всеми достройками и сундуками!",
+  "nav.gman_morph.mybase": "Моя база",
+  "msg.gman_morph.mybase_saved": "§a★ Моя база сохранена! §eX=%s Y=%s Z=%s §7(%s×%s×%s, сундуков/блоков: %s) — достройка вручную сохраняется автоматически!",
+  "msg.gman_morph.mybase_none": "§eСначала встань в центре своей базы и нажми «★ Сохранить» в меню Локаций!",
+  "msg.gman_morph.mybase_tp": "§6★ Телепорт на Мою базу: §eX=%s Y=%s Z=%s",
+  "msg.gman_morph.mybase_restoring": "§a⟲ Восстанавливаю Мою базу (%s изменённых блоков, сундуков: %s)...",
+  "msg.gman_morph.mybase_restored": "§a★ Моя база полностью восстановлена!",
+  "msg.gman_morph.mybase_autosaved": "§a★ Моя база: достройка автосохранена!",
+  "msg.gman_morph.mybase_autosave_on": "§a★ Автосохранение достроек Моей базы ВКЛ!",
+  "msg.gman_morph.mybase_autosave_off": "§7Автосохранение достроек Моей базы ВЫКЛ (сохранять вручную кнопкой «Сохранить»)."
 }

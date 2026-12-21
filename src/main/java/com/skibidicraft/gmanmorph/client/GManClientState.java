@@ -39,6 +39,10 @@ public final class GManClientState {
     private static final Map<String, BlockPos> LANDMARK_POS = new ConcurrentHashMap<>();
     private static final Map<String, Boolean> LANDMARK_IN_CITY = new ConcurrentHashMap<>();
     private static boolean wildSpawnsDisabled = false;
+    @Nullable private static BlockPos playerBasePos = null;
+    private static String playerBaseDim = "";
+    private static boolean playerBaseAutoSave = true;
+    private static int playerBaseRadius = 32;
     private static int siegeActiveMask = 0;
     private static int siegeAstroCount = 0;
     private static int siegeAllianceCount = 0;
@@ -135,7 +139,11 @@ public final class GManClientState {
                                     @Nullable BlockPos aBase,
                                     boolean aInCity,
                                     Map<String, LandmarkSync> landmarks,
-                                    boolean disableWildSpawns) {
+                                    boolean disableWildSpawns,
+                                    @Nullable BlockPos pBasePos,
+                                    String pBaseDim,
+                                    boolean pBaseAutoSave,
+                                    int pBaseRadius) {
         hasLostCityDim = hasCity;
         overworldPortal = owPortal;
         overworldHq = owHq;
@@ -144,6 +152,10 @@ public final class GManClientState {
         alphaBase = aBase;
         alphaInCity = aInCity;
         wildSpawnsDisabled = disableWildSpawns;
+        playerBasePos = pBasePos;
+        playerBaseDim = pBaseDim == null ? "" : pBaseDim;
+        playerBaseAutoSave = pBaseAutoSave;
+        playerBaseRadius = pBaseRadius;
         LANDMARK_POS.clear();
         LANDMARK_IN_CITY.clear();
         if (landmarks != null) {
@@ -164,6 +176,10 @@ public final class GManClientState {
     public static @Nullable BlockPos getLandmarkPos(String id) { return LANDMARK_POS.get(id); }
     public static boolean isLandmarkInCity(String id) { return Boolean.TRUE.equals(LANDMARK_IN_CITY.get(id)); }
     public static boolean isWildSpawnsDisabled() { return wildSpawnsDisabled; }
+    public static @Nullable BlockPos getPlayerBasePos() { return playerBasePos; }
+    public static String getPlayerBaseDim() { return playerBaseDim; }
+    public static boolean isPlayerBaseAutoSave() { return playerBaseAutoSave; }
+    public static int getPlayerBaseRadius() { return playerBaseRadius; }
 
     public static void setSiegeState(int activeMask, int astro, int alliance, int skibidi,
                                      int savedBlocks, boolean ignorePlayer, boolean breakWorld, boolean reinforce) {
@@ -231,6 +247,10 @@ public final class GManClientState {
         alphaBase = null;
         alphaInCity = false;
         wildSpawnsDisabled = false;
+        playerBasePos = null;
+        playerBaseDim = "";
+        playerBaseAutoSave = true;
+        playerBaseRadius = 32;
         siegeActiveMask = 0;
         siegeAstroCount = 0;
         siegeAllianceCount = 0;

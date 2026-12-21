@@ -383,6 +383,7 @@ public final class NukeMissileManager {
                 if (Math.hypot(ix - radius, iz - radius) > radius) continue;
                 if (!sl.hasChunk(wx >> 4, wz >> 4)) continue;
                 if (isNearProtectedBase(data, inCity, wx, wz)) continue;
+                if (com.skibidicraft.gmanmorph.portal.PlayerBaseManager.isInsideSavedBase(sl, wx, wz)) continue;
                 loaded[ix][iz] = true;
                 int topY = sl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, wx, wz) - 1;
                 if (topY < sl.getMinBuildHeight() + 2) topY = sl.getMinBuildHeight() + 2;
@@ -811,6 +812,7 @@ public final class NukeMissileManager {
                 int wx = center.getX() + dx;
                 int wz = center.getZ() + dz;
                 if (isNearProtectedBase(data, inCity, wx, wz)) continue;
+                if (com.skibidicraft.gmanmorph.portal.PlayerBaseManager.isInsideSavedBase(sl, wx, wz)) continue;
 
                 double norm = hd / r;
                 int bowlD = (int) Math.round(depth * (1.0 - norm * norm));
@@ -877,6 +879,7 @@ public final class NukeMissileManager {
                 int wx = center.getX() + dx;
                 int wz = center.getZ() + dz;
                 if (isNearProtectedBase(data, inCity, wx, wz)) continue;
+                if (com.skibidicraft.gmanmorph.portal.PlayerBaseManager.isInsideSavedBase(sl, wx, wz)) continue;
 
                 double t = (hd - innerR) / Math.max(1.0, span); // 0 near crater rim, 1 at outer edge
                 int topH = sl.getHeight(Heightmap.Types.WORLD_SURFACE, wx, wz);

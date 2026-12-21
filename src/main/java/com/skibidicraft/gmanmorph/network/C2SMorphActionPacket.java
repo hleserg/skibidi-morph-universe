@@ -5,6 +5,7 @@ import com.skibidicraft.gmanmorph.portal.AlphaHillsBaseBuilder;
 import com.skibidicraft.gmanmorph.portal.CityHQBuilder;
 import com.skibidicraft.gmanmorph.portal.CityPortalManager;
 import com.skibidicraft.gmanmorph.portal.LandmarkKind;
+import com.skibidicraft.gmanmorph.portal.PlayerBaseManager;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
@@ -40,7 +41,10 @@ public class C2SMorphActionPacket {
         TOGGLE_EVOLUTION,
         CLEAR_WILD_MOBS,
         TOGGLE_WILD_SPAWNS,
-        GIVE_FUN_KIT
+        GIVE_FUN_KIT,
+        TELEPORT_MY_BASE,
+        SAVE_MY_BASE,
+        RESTORE_MY_BASE
     }
 
     private final Action action;
@@ -114,6 +118,9 @@ public class C2SMorphActionPacket {
                 case CLEAR_WILD_MOBS -> CityPortalManager.clearWildSkibidiMobs(player);
                 case TOGGLE_WILD_SPAWNS -> CityPortalManager.toggleWildSpawns(player);
                 case GIVE_FUN_KIT -> GManAbilities.giveFunKit(player);
+                case TELEPORT_MY_BASE -> PlayerBaseManager.teleportToBase(player);
+                case SAVE_MY_BASE -> PlayerBaseManager.saveBase(player, 32);
+                case RESTORE_MY_BASE -> PlayerBaseManager.restoreBase(player);
             }
         });
         ctx.get().setPacketHandled(true);

@@ -340,6 +340,30 @@ public final class GManCommand {
                                     com.skibidicraft.gmanmorph.invasion.WorldSiegeManager.setBreakWorld(ctx.getSource().getPlayerOrException(), false);
                                     return 1;
                                 }))))
+                .then(Commands.literal("mybase")
+                        .then(Commands.literal("save")
+                                .executes(ctx -> {
+                                    com.skibidicraft.gmanmorph.portal.PlayerBaseManager.saveBase(ctx.getSource().getPlayerOrException(), 32);
+                                    return 1;
+                                })
+                                .then(Commands.argument("radius", com.mojang.brigadier.arguments.IntegerArgumentType.integer(12, 48))
+                                        .executes(ctx -> {
+                                            int r = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "radius");
+                                            com.skibidicraft.gmanmorph.portal.PlayerBaseManager.saveBase(ctx.getSource().getPlayerOrException(), r);
+                                            return 1;
+                                        })))
+                        .then(Commands.literal("restore").executes(ctx -> {
+                            com.skibidicraft.gmanmorph.portal.PlayerBaseManager.restoreBase(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        }))
+                        .then(Commands.literal("tp").executes(ctx -> {
+                            com.skibidicraft.gmanmorph.portal.PlayerBaseManager.teleportToBase(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        }))
+                        .then(Commands.literal("autosave").executes(ctx -> {
+                            com.skibidicraft.gmanmorph.portal.PlayerBaseManager.toggleAutoSave(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        })))
                 .then(Commands.literal("clearmobs").executes(ctx -> {
                     CityPortalManager.clearWildSkibidiMobs(ctx.getSource().getPlayerOrException());
                     return 1;

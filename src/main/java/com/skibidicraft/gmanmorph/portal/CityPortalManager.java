@@ -78,9 +78,13 @@ public final class CityPortalManager {
         for (Map.Entry<String, CityPortalSavedData.LandmarkRecord> e : data.landmarks.entrySet()) {
             lms.put(e.getKey(), new LandmarkSync(e.getValue().pos, e.getValue().inCity));
         }
+        PlayerBaseSavedData pbase = PlayerBaseSavedData.get(overworld);
         GManNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp),
                 new S2CSyncLocationsPacket(hasCity, data.overworldPortal, owHq, data.cityPortal, cHq,
-                        data.alphaBase, data.alphaInCity, lms, data.disableWildSpawns));
+                        data.alphaBase, data.alphaInCity, lms, data.disableWildSpawns,
+                        pbase.exists ? pbase.anchor : null,
+                        pbase.exists ? pbase.dimId.toString() : "",
+                        pbase.autoSave, pbase.radius));
     }
 
     public static int clearWildSkibidiMobs(ServerPlayer sp) {

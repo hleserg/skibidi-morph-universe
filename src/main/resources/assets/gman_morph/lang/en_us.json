@@ -877,5 +877,21 @@
   "msg.gman_morph.siege_blocks_on": "§c✦ Siege world destruction ON (bases safe, rollback active!)",
   "msg.gman_morph.siege_blocks_off": "§a✦ Siege world destruction OFF (combat only).",
   "msg.gman_morph.siege_reinforce_on": "§a✦ Sky reinforcements ON!",
-  "msg.gman_morph.siege_reinforce_off": "§7✦ Sky reinforcements OFF."
+  "msg.gman_morph.siege_reinforce_off": "§7✦ Sky reinforcements OFF.",
+  "gui.gman_morph.loc_mybase_title": "My Base (Custom)",
+  "gui.gman_morph.loc_mybase_sub_empty": "Stand in your base and click Save!",
+  "gui.gman_morph.loc_mybase_sub_auto": "%s [AutoSave]",
+  "gui.gman_morph.loc_mybase_save": "Save",
+  "gui.gman_morph.loc_mybase_save_tip": "Saves your base around you (65x57x65 blocks + all chests)!\nFuture hand-built additions are AUTO-SAVED automatically.\nFor huge bases: /morph mybase save 48",
+  "gui.gman_morph.loc_mybase_restore": "⟲ Restore",
+  "gui.gman_morph.loc_mybase_restore_tip": "Fully restores your base with all auto-saved additions and chests!",
+  "nav.gman_morph.mybase": "My Base",
+  "msg.gman_morph.mybase_saved": "§a★ My Base saved! §eX=%s Y=%s Z=%s §7(%sx%sx%s, containers/tiles: %s) — manual edits auto-save!",
+  "msg.gman_morph.mybase_none": "§eStand inside your base and click \"★ Save\" in the Locations menu first!",
+  "msg.gman_morph.mybase_tp": "§6★ Teleported to My Base: §eX=%s Y=%s Z=%s",
+  "msg.gman_morph.mybase_restoring": "§a⟲ Restoring My Base (%s changed blocks, %s tile entities)...",
+  "msg.gman_morph.mybase_restored": "§a★ My Base fully restored!",
+  "msg.gman_morph.mybase_autosaved": "§a★ My Base: edit auto-saved!",
+  "msg.gman_morph.mybase_autosave_on": "§a★ My Base auto-save on build ON!",
+  "msg.gman_morph.mybase_autosave_off": "§7My Base auto-save OFF (use manual Save button)."
 }

@@ -76,7 +76,8 @@ public final class GManClientPacketHandler {
     public static void handleSyncLocations(S2CSyncLocationsPacket pkt) {
         GManClientState.setLocations(pkt.hasLostCityDim,
                 pkt.overworldPortal, pkt.overworldHq, pkt.cityPortal, pkt.cityHq,
-                pkt.alphaBase, pkt.alphaInCity, pkt.landmarks, pkt.disableWildSpawns);
+                pkt.alphaBase, pkt.alphaInCity, pkt.landmarks, pkt.disableWildSpawns,
+                pkt.playerBasePos, pkt.playerBaseDim, pkt.playerBaseAutoSave, pkt.playerBaseRadius);
     }
 
     public static void handleOpenNukeConsole(BlockPos pos) {

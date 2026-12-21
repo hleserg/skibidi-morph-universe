@@ -252,6 +252,10 @@ public final class GManHudOverlay {
             if (owHq != null) addNav(all, player, owHq, Component.translatable("nav.gman_morph.hq").getString(), 0xFFFFD93D);
             else if (GManClientState.hasLostCityDim()) hintRow = Component.translatable("nav.gman_morph.hq_in_city").getString();
         }
+        BlockPos myBasePos = GManClientState.getPlayerBasePos();
+        if (myBasePos != null && player.level().dimension().location().toString().equals(GManClientState.getPlayerBaseDim())) {
+            addNav(all, player, myBasePos, Component.translatable("nav.gman_morph.mybase").getString(), 0xFFFFCC33);
+        }
         // Include any built faction bases or meme landmarks in current dimension
         for (com.skibidicraft.gmanmorph.portal.LandmarkKind k : com.skibidicraft.gmanmorph.portal.LandmarkKind.values()) {
             BlockPos lp = GManClientState.getLandmarkPos(k.id);

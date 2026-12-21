@@ -11,6 +11,7 @@ import com.skibidicraft.gmanmorph.nuke.NukeMissileManager;
 import com.skibidicraft.gmanmorph.portal.CityPortalManager;
 import com.skibidicraft.gmanmorph.portal.CityPortalSavedData;
 import com.skibidicraft.gmanmorph.portal.LandmarkKind;
+import com.skibidicraft.gmanmorph.portal.PlayerBaseManager;
 import com.skibidicraft.gmanmorph.portal.SovietMissileBaseBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -35,6 +36,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityEvent;
@@ -43,7 +45,9 @@ import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.MobSpawnEvent;
+import net.minecraftforge.event.entity.player.PlayerContainerEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
@@ -131,6 +135,7 @@ public class GManCommonEvents {
         TitanBattleManager.clearAll();
         NukeMissileManager.clearAll();
         WorldSiegeManager.clearAll();
+        PlayerBaseManager.clearAll();
         DUMMY_DPS.clear();
         MorphManager.clearServer();
     }
@@ -142,6 +147,7 @@ public class GManCommonEvents {
             TitanBattleManager.tickServerLevel(sl);
             NukeMissileManager.tickServerLevel(sl);
             WorldSiegeManager.tickServerLevel(sl);
+            PlayerBaseManager.tickServerLevel(sl);
             if (sl.getGameTime() % 20 == 0 && !DUMMY_DPS.isEmpty()) {
                 long now = System.currentTimeMillis();
                 Iterator<Map.Entry<UUID, DummyStats>> it = DUMMY_DPS.entrySet().iterator();
@@ -624,6 +630,36 @@ public class GManCommonEvents {
                     || (side == Faction.AllianceSide.SKIBIDI && isSkibidi)) {
                 event.setNewTarget(null);
             }
+        }
+    }
+
+    @SubscribeEvent
+    public void onBlockPlace(BlockEvent.EntityPlaceEvent event) {
+        if (event.getLevel().isClientSide()) return;
+        if (!(event.getLevel() instanceof ServerLevel sl)) return;
+        if (!(event.getEntity() instanceof ServerPlayer sp)) return;
+        if (event instanceof BlockEvent.EntityMultiPlaceEvent multi) {
+            for (BlockSnapshot snap : multi.getReplacedBlockSnapshots()) {
+                BlockPos bp = snap.getPos();
+                PlayerBaseManager.onPlayerPlaceBlock(sl, sp, bp, sl.getBlockState(bp));
+            }
+        } else {
+            PlayerBaseManager.onPlayerPlaceBlock(sl, sp, event.getPos(), event.getPlacedBlock());
+        }
+    }
+
+    @SubscribeEvent
+    public void onBlockBreak(BlockEvent.BreakEvent event) {
+        if (event.getLevel().isClientSide()) return;
+        if (!(event.getLevel() instanceof ServerLevel sl)) return;
+        if (!(event.getPlayer() instanceof ServerPlayer sp)) return;
+        PlayerBaseManager.onPlayerBreakBlock(sl, sp, event.getPos());
+    }
+
+    @SubscribeEvent
+    public void onContainerClose(PlayerContainerEvent.Close event) {
+        if (event.getEntity() instanceof ServerPlayer sp && sp.level() instanceof ServerLevel sl) {
+            PlayerBaseManager.refreshNearbyBlockEntities(sl, sp.blockPosition(), 8);
         }
     }
 }
