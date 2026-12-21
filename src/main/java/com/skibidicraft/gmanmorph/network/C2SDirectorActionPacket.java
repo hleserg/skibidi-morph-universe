@@ -2,6 +2,7 @@ package com.skibidicraft.gmanmorph.network;
 
 import com.skibidicraft.gmanmorph.battle.TitanBattleManager;
 import com.skibidicraft.gmanmorph.invasion.InvasionManager;
+import com.skibidicraft.gmanmorph.invasion.WorldSiegeManager;
 import com.skibidicraft.gmanmorph.portal.CityHQBuilder;
 import com.skibidicraft.gmanmorph.portal.CityPortalManager;
 import net.minecraft.network.FriendlyByteBuf;
@@ -20,7 +21,16 @@ public class C2SDirectorActionPacket {
         CLEAR_BATTLES,
         BUILD_HQ,
         CLEAR_WILD_MOBS,
-        TOGGLE_WILD_SPAWNS
+        TOGGLE_WILD_SPAWNS,
+        SIEGE_START,
+        SIEGE_TOTAL_WAR,
+        SIEGE_CLEAR,
+        SIEGE_RESTORE,
+        SIEGE_TOGGLE_PLAYER,
+        SIEGE_TOGGLE_BLOCKS,
+        SIEGE_TOGGLE_REINFORCE,
+        SIEGE_BOMBARD,
+        SIEGE_MOVE_ANCHOR
     }
 
     private final Action action;
@@ -62,6 +72,18 @@ public class C2SDirectorActionPacket {
                 case BUILD_HQ -> CityHQBuilder.buildNearPlayer(sp);
                 case CLEAR_WILD_MOBS -> CityPortalManager.clearWildSkibidiMobs(sp);
                 case TOGGLE_WILD_SPAWNS -> CityPortalManager.toggleWildSpawns(sp);
+                case SIEGE_START -> {
+                    WorldSiegeManager.SiegeFaction f = WorldSiegeManager.SiegeFaction.byId(msg.arg);
+                    if (f != null) WorldSiegeManager.startFactionSiege(sp, f);
+                }
+                case SIEGE_TOTAL_WAR -> WorldSiegeManager.startTotalWar(sp);
+                case SIEGE_CLEAR -> WorldSiegeManager.clearAllSieges(sp);
+                case SIEGE_RESTORE -> WorldSiegeManager.restoreWorld(sp);
+                case SIEGE_TOGGLE_PLAYER -> WorldSiegeManager.toggleIgnorePlayer(sp);
+                case SIEGE_TOGGLE_BLOCKS -> WorldSiegeManager.toggleBreakWorld(sp);
+                case SIEGE_TOGGLE_REINFORCE -> WorldSiegeManager.toggleReinforcements(sp);
+                case SIEGE_BOMBARD -> WorldSiegeManager.triggerBombardment(sp);
+                case SIEGE_MOVE_ANCHOR -> WorldSiegeManager.moveAnchorNearPlayer(sp);
             }
         });
         ctx.get().setPacketHandled(true);

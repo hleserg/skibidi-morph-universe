@@ -3,6 +3,7 @@ package com.skibidicraft.gmanmorph.portal;
 import com.skibidicraft.gmanmorph.GManMorphMod;
 import com.skibidicraft.gmanmorph.battle.TitanBattleManager;
 import com.skibidicraft.gmanmorph.entity.BaseNpcEntity;
+import com.skibidicraft.gmanmorph.invasion.WorldSiegeManager;
 import com.skibidicraft.gmanmorph.morph.GManAbilities;
 import com.skibidicraft.gmanmorph.morph.GManSounds;
 import com.skibidicraft.gmanmorph.morph.MorphManager;
@@ -93,6 +94,7 @@ public final class CityPortalManager {
                 if (m.getTags().contains(TitanBattleManager.DUMMY_TAG)) continue;
                 if (m.getTags().contains(GManAbilities.ALLY_TAG)) continue;
                 if (m.getTags().contains(TitanBattleManager.BATTLE_TAG)) continue;
+                if (m.getTags().contains(WorldSiegeManager.SIEGE_TAG)) continue;
                 if (m instanceof TamableAnimal ta && ta.isTame()) continue;
                 ResourceLocation key = ForgeRegistries.ENTITY_TYPES.getKey(m.getType());
                 if (key != null && SKIBIDI_NAMESPACES.contains(key.getNamespace())) {

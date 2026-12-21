@@ -65,5 +65,9 @@ public final class GManNetwork {
         CHANNEL.registerMessage(nextId++, C2SNukeActionPacket.class,
                 C2SNukeActionPacket::encode, C2SNukeActionPacket::decode,
                 C2SNukeActionPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+
+        CHANNEL.registerMessage(nextId++, S2CSyncSiegePacket.class,
+                S2CSyncSiegePacket::encode, S2CSyncSiegePacket::decode,
+                S2CSyncSiegePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 }

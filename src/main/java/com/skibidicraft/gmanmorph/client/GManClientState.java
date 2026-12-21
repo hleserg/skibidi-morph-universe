@@ -39,6 +39,14 @@ public final class GManClientState {
     private static final Map<String, BlockPos> LANDMARK_POS = new ConcurrentHashMap<>();
     private static final Map<String, Boolean> LANDMARK_IN_CITY = new ConcurrentHashMap<>();
     private static boolean wildSpawnsDisabled = false;
+    private static int siegeActiveMask = 0;
+    private static int siegeAstroCount = 0;
+    private static int siegeAllianceCount = 0;
+    private static int siegeSkibidiCount = 0;
+    private static int siegeSavedBlocks = 0;
+    private static boolean siegeIgnorePlayer = false;
+    private static boolean siegeBreakWorld = true;
+    private static boolean siegeReinforcements = true;
     private static boolean navigatorEnabled = true;
     private static boolean navPrefLoaded = false;
 
@@ -157,6 +165,27 @@ public final class GManClientState {
     public static boolean isLandmarkInCity(String id) { return Boolean.TRUE.equals(LANDMARK_IN_CITY.get(id)); }
     public static boolean isWildSpawnsDisabled() { return wildSpawnsDisabled; }
 
+    public static void setSiegeState(int activeMask, int astro, int alliance, int skibidi,
+                                     int savedBlocks, boolean ignorePlayer, boolean breakWorld, boolean reinforce) {
+        siegeActiveMask = activeMask;
+        siegeAstroCount = astro;
+        siegeAllianceCount = alliance;
+        siegeSkibidiCount = skibidi;
+        siegeSavedBlocks = savedBlocks;
+        siegeIgnorePlayer = ignorePlayer;
+        siegeBreakWorld = breakWorld;
+        siegeReinforcements = reinforce;
+    }
+
+    public static int getSiegeActiveMask() { return siegeActiveMask; }
+    public static int getSiegeAstroCount() { return siegeAstroCount; }
+    public static int getSiegeAllianceCount() { return siegeAllianceCount; }
+    public static int getSiegeSkibidiCount() { return siegeSkibidiCount; }
+    public static int getSiegeSavedBlocks() { return siegeSavedBlocks; }
+    public static boolean isSiegeIgnorePlayer() { return siegeIgnorePlayer; }
+    public static boolean isSiegeBreakWorld() { return siegeBreakWorld; }
+    public static boolean isSiegeReinforcements() { return siegeReinforcements; }
+
     private static Path navFile() {
         return FMLPaths.CONFIGDIR.get().resolve("gman_morph_nav.txt");
     }
@@ -202,6 +231,14 @@ public final class GManClientState {
         alphaBase = null;
         alphaInCity = false;
         wildSpawnsDisabled = false;
+        siegeActiveMask = 0;
+        siegeAstroCount = 0;
+        siegeAllianceCount = 0;
+        siegeSkibidiCount = 0;
+        siegeSavedBlocks = 0;
+        siegeIgnorePlayer = false;
+        siegeBreakWorld = true;
+        siegeReinforcements = true;
         LANDMARK_POS.clear();
         LANDMARK_IN_CITY.clear();
         renderingInventory = false;

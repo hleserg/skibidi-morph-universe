@@ -286,6 +286,60 @@ public final class GManCommand {
                             com.skibidicraft.gmanmorph.nuke.NukeMissileManager.healCraters(sp, sp.blockPosition());
                             return 1;
                         })))
+                .then(Commands.literal("siege")
+                        .then(Commands.literal("astro").executes(ctx -> {
+                            com.skibidicraft.gmanmorph.invasion.WorldSiegeManager.startFactionSiege(
+                                    ctx.getSource().getPlayerOrException(), com.skibidicraft.gmanmorph.invasion.WorldSiegeManager.SiegeFaction.ASTRO);
+                            return 1;
+                        }))
+                        .then(Commands.literal("alliance").executes(ctx -> {
+                            com.skibidicraft.gmanmorph.invasion.WorldSiegeManager.startFactionSiege(
+                                    ctx.getSource().getPlayerOrException(), com.skibidicraft.gmanmorph.invasion.WorldSiegeManager.SiegeFaction.ALLIANCE);
+                            return 1;
+                        }))
+                        .then(Commands.literal("skibidi").executes(ctx -> {
+                            com.skibidicraft.gmanmorph.invasion.WorldSiegeManager.startFactionSiege(
+                                    ctx.getSource().getPlayerOrException(), com.skibidicraft.gmanmorph.invasion.WorldSiegeManager.SiegeFaction.SKIBIDI);
+                            return 1;
+                        }))
+                        .then(Commands.literal("total").executes(ctx -> {
+                            com.skibidicraft.gmanmorph.invasion.WorldSiegeManager.startTotalWar(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        }))
+                        .then(Commands.literal("clear").executes(ctx -> {
+                            com.skibidicraft.gmanmorph.invasion.WorldSiegeManager.clearAllSieges(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        }))
+                        .then(Commands.literal("restore").executes(ctx -> {
+                            com.skibidicraft.gmanmorph.invasion.WorldSiegeManager.restoreWorld(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        }))
+                        .then(Commands.literal("bombard").executes(ctx -> {
+                            com.skibidicraft.gmanmorph.invasion.WorldSiegeManager.triggerBombardment(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        }))
+                        .then(Commands.literal("here").executes(ctx -> {
+                            com.skibidicraft.gmanmorph.invasion.WorldSiegeManager.moveAnchorNearPlayer(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        }))
+                        .then(Commands.literal("player")
+                                .then(Commands.literal("safe").executes(ctx -> {
+                                    com.skibidicraft.gmanmorph.invasion.WorldSiegeManager.setIgnorePlayer(ctx.getSource().getPlayerOrException(), true);
+                                    return 1;
+                                }))
+                                .then(Commands.literal("faction").executes(ctx -> {
+                                    com.skibidicraft.gmanmorph.invasion.WorldSiegeManager.setIgnorePlayer(ctx.getSource().getPlayerOrException(), false);
+                                    return 1;
+                                })))
+                        .then(Commands.literal("blocks")
+                                .then(Commands.literal("on").executes(ctx -> {
+                                    com.skibidicraft.gmanmorph.invasion.WorldSiegeManager.setBreakWorld(ctx.getSource().getPlayerOrException(), true);
+                                    return 1;
+                                }))
+                                .then(Commands.literal("off").executes(ctx -> {
+                                    com.skibidicraft.gmanmorph.invasion.WorldSiegeManager.setBreakWorld(ctx.getSource().getPlayerOrException(), false);
+                                    return 1;
+                                }))))
                 .then(Commands.literal("clearmobs").executes(ctx -> {
                     CityPortalManager.clearWildSkibidiMobs(ctx.getSource().getPlayerOrException());
                     return 1;

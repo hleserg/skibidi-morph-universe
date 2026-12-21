@@ -9,6 +9,7 @@ import com.skibidicraft.gmanmorph.morph.MorphState;
 import com.skibidicraft.gmanmorph.network.S2CScreenShakePacket;
 import com.skibidicraft.gmanmorph.network.S2CSpawnEffectPacket;
 import com.skibidicraft.gmanmorph.network.S2CSyncLocationsPacket;
+import com.skibidicraft.gmanmorph.network.S2CSyncSiegePacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
@@ -83,5 +84,10 @@ public final class GManClientPacketHandler {
         if (mc.player != null) {
             mc.setScreen(new NukeLaunchScreen(pos));
         }
+    }
+
+    public static void handleSyncSiege(S2CSyncSiegePacket pkt) {
+        GManClientState.setSiegeState(pkt.activeMask, pkt.astroCount, pkt.allianceCount,
+                pkt.skibidiCount, pkt.savedBlocks, pkt.ignorePlayer, pkt.breakWorld, pkt.reinforcements);
     }
 }

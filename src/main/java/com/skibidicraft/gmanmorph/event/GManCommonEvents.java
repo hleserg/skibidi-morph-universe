@@ -4,6 +4,7 @@ import com.skibidicraft.gmanmorph.battle.TitanBattleManager;
 import com.skibidicraft.gmanmorph.command.GManCommand;
 import com.skibidicraft.gmanmorph.entity.BaseNpcEntity;
 import com.skibidicraft.gmanmorph.invasion.InvasionManager;
+import com.skibidicraft.gmanmorph.invasion.WorldSiegeManager;
 import com.skibidicraft.gmanmorph.morph.*;
 import com.skibidicraft.gmanmorph.nuke.NukeMissileManager;
 import com.skibidicraft.gmanmorph.portal.CityPortalManager;
@@ -42,6 +43,7 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.Event;
@@ -81,6 +83,7 @@ public class GManCommonEvents {
             CityPortalManager.ensureOverworldPortal(sp.server.overworld(), sp);
             CityPortalManager.ensureAlphaHillsBase(sp.server.overworld(), sp);
             CityPortalManager.syncLocations(sp);
+            WorldSiegeManager.syncTo(sp);
         }
     }
 
@@ -105,6 +108,7 @@ public class GManCommonEvents {
         if (event.getEntity() instanceof ServerPlayer sp) {
             MorphManager.loadFromPersistent(sp);
             CityPortalManager.syncLocations(sp);
+            WorldSiegeManager.syncTo(sp);
         }
     }
 
@@ -125,6 +129,7 @@ public class GManCommonEvents {
         InvasionManager.clearAll();
         TitanBattleManager.clearAll();
         NukeMissileManager.clearAll();
+        WorldSiegeManager.clearAll();
         DUMMY_DPS.clear();
         MorphManager.clearServer();
     }
@@ -135,6 +140,7 @@ public class GManCommonEvents {
             InvasionManager.tickServerLevel(sl);
             TitanBattleManager.tickServerLevel(sl);
             NukeMissileManager.tickServerLevel(sl);
+            WorldSiegeManager.tickServerLevel(sl);
             if (sl.getGameTime() % 20 == 0 && !DUMMY_DPS.isEmpty()) {
                 long now = System.currentTimeMillis();
                 Iterator<Map.Entry<UUID, DummyStats>> it = DUMMY_DPS.entrySet().iterator();
@@ -457,6 +463,12 @@ public class GManCommonEvents {
     @SubscribeEvent
     public void onLivingAttack(LivingAttackEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
+        if (event.getSource().getEntity() instanceof Mob attacker
+                && attacker.getTags().contains(WorldSiegeManager.SIEGE_TAG)
+                && WorldSiegeManager.shouldIgnorePlayer(attacker, player)) {
+            event.setCanceled(true);
+            return;
+        }
         MorphState state = MorphManager.get(player);
         CharacterDef def = state.def();
         if (!def.isMorphed() && state.shieldTicks <= 0) return;
@@ -540,8 +552,32 @@ public class GManCommonEvents {
     }
 
     @SubscribeEvent
+    public void onExplosionDetonate(ExplosionEvent.Detonate event) {
+        if (!(event.getLevel() instanceof ServerLevel sl)) return;
+        if (!WorldSiegeManager.hasActiveSiege(sl)) return;
+        if (!WorldSiegeManager.isBreakWorldEnabled()) {
+            event.getAffectedBlocks().clear();
+            return;
+        }
+        Iterator<BlockPos> it = event.getAffectedBlocks().iterator();
+        while (it.hasNext()) {
+            BlockPos bp = it.next();
+            if (WorldSiegeManager.isProtectedBaseBlock(sl, bp)) {
+                it.remove();
+            } else {
+                WorldSiegeManager.recordSnapshotBlock(sl, bp);
+            }
+        }
+    }
+
+    @SubscribeEvent
     public void onChangeTarget(LivingChangeTargetEvent event) {
         if (event.getNewTarget() instanceof BaseNpcEntity) {
+            event.setNewTarget(null);
+            return;
+        }
+        if (event.getEntity() instanceof Mob attacker
+                && WorldSiegeManager.shouldBlockTarget(attacker, event.getNewTarget())) {
             event.setNewTarget(null);
             return;
         }

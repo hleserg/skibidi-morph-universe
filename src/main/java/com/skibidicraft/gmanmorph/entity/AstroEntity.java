@@ -1,5 +1,6 @@
 package com.skibidicraft.gmanmorph.entity;
 
+import com.skibidicraft.gmanmorph.invasion.WorldSiegeManager;
 import com.skibidicraft.gmanmorph.morph.*;
 import com.skibidicraft.gmanmorph.network.S2CScreenShakePacket;
 import com.skibidicraft.gmanmorph.network.S2CSpawnEffectPacket;
@@ -321,12 +322,18 @@ public class AstroEntity extends Monster implements GeoEntity {
     private boolean isValidPlayerTarget(LivingEntity ent) {
         if (!(ent instanceof Player p)) return false;
         if (p.isCreative() || p.isSpectator() || !p.isAlive()) return false;
+        if (this.getTags().contains(WorldSiegeManager.SIEGE_TAG) && WorldSiegeManager.shouldIgnorePlayer(this, p)) {
+            return false;
+        }
         return !isFriendlyTo(p);
     }
 
     private boolean isValidMobTarget(LivingEntity ent) {
         if (!(ent instanceof Mob mob) || !mob.isAlive() || mob == this) return false;
         if (ent instanceof BaseNpcEntity || ent.getTags().contains("gman_dps_dummy")) return false;
+        if (this.getTags().contains(WorldSiegeManager.SIEGE_TAG)) {
+            return !WorldSiegeManager.shouldBlockTarget(this, mob);
+        }
         if (isFriendlyTo(mob)) return false;
         ResourceLocation key = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
         if (key == null) return false;
@@ -404,6 +411,7 @@ public class AstroEntity extends Monster implements GeoEntity {
         int teamNum = hasTeam ? this.getPersistentData().getInt("gman_battle_team") : -1;
         boolean inBattle = this.getTags().contains("gman_battle_unit");
         boolean inInvasion = this.getTags().contains("gman_invasion_unit");
+        boolean inSiege = this.getTags().contains(WorldSiegeManager.SIEGE_TAG);
 
         for (int i = 0; i < canSpawn; i++) {
             AstroEntity minion = ModEntities.ASTRO_INTERCEPTOR.get().create(sl);
@@ -416,6 +424,10 @@ public class AstroEntity extends Monster implements GeoEntity {
                 if (hasTeam) minion.getPersistentData().putInt("gman_battle_team", teamNum);
                 if (inBattle) minion.addTag("gman_battle_unit");
                 if (inInvasion) minion.addTag("gman_invasion_unit");
+                if (inSiege) {
+                    minion.addTag(WorldSiegeManager.SIEGE_TAG);
+                    minion.addTag(WorldSiegeManager.SiegeFaction.ASTRO.entityTag);
+                }
                 minion.setTarget(this.getTarget());
                 sl.addFreshEntity(minion);
                 S2CSpawnEffectPacket.send(sl, EffectKind.SUMMON_PILLAR,
