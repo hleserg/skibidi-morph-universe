@@ -39,6 +39,7 @@ public class CityPortalSavedData extends SavedData {
     public boolean cityHqBuilt;
     public boolean standaloneHqBuilt;
     public int hqVersion;
+    public boolean disableWildSpawns;
     public final Map<String, LandmarkRecord> landmarks = new LinkedHashMap<>();
 
     public static CityPortalSavedData get(ServerLevel overworld) {
@@ -78,6 +79,7 @@ public class CityPortalSavedData extends SavedData {
         d.cityHqBuilt = tag.getBoolean("cityHqBuilt");
         d.standaloneHqBuilt = tag.getBoolean("standaloneHqBuilt");
         d.hqVersion = tag.getInt("hqVersion");
+        d.disableWildSpawns = tag.getBoolean("disableWildSpawns");
         if (tag.contains("landmarks")) {
             CompoundTag ltag = tag.getCompound("landmarks");
             for (String key : ltag.getAllKeys()) {
@@ -123,6 +125,7 @@ public class CityPortalSavedData extends SavedData {
         tag.putBoolean("cityHqBuilt", cityHqBuilt);
         tag.putBoolean("standaloneHqBuilt", standaloneHqBuilt);
         tag.putInt("hqVersion", hqVersion);
+        tag.putBoolean("disableWildSpawns", disableWildSpawns);
         if (!landmarks.isEmpty()) {
             CompoundTag ltag = new CompoundTag();
             for (Map.Entry<String, LandmarkRecord> e : landmarks.entrySet()) {

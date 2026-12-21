@@ -3,6 +3,7 @@ package com.skibidicraft.gmanmorph.entity;
 import com.skibidicraft.gmanmorph.block.AlphaTvBlock;
 import com.skibidicraft.gmanmorph.morph.CharacterDef;
 import com.skibidicraft.gmanmorph.morph.CharacterRegistry;
+import com.skibidicraft.gmanmorph.morph.GManAbilities;
 import com.skibidicraft.gmanmorph.morph.GManSounds;
 import com.skibidicraft.gmanmorph.morph.MorphManager;
 import com.skibidicraft.gmanmorph.network.GManNetwork;
@@ -11,6 +12,7 @@ import com.skibidicraft.gmanmorph.network.S2CSpawnEffectPacket;
 import com.skibidicraft.gmanmorph.network.S2CSpawnEffectPacket.EffectKind;
 import com.skibidicraft.gmanmorph.portal.CityPortalSavedData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -34,6 +36,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
@@ -47,6 +50,14 @@ public class BaseNpcEntity extends Mob {
     private static final EntityDataAccessor<Float> DATA_VISUAL_HEIGHT =
             SynchedEntityData.defineId(BaseNpcEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<String> DATA_ROLE =
+            SynchedEntityData.defineId(BaseNpcEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Float> DATA_STATION_YAW =
+            SynchedEntityData.defineId(BaseNpcEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> DATA_DANCE_TICKS =
+            SynchedEntityData.defineId(BaseNpcEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_POSE_TICKS =
+            SynchedEntityData.defineId(BaseNpcEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<String> DATA_LANDMARK_KEY =
             SynchedEntityData.defineId(BaseNpcEntity.class, EntityDataSerializers.STRING);
 
     private static final String[] GMAN_CYCLE = {
@@ -70,10 +81,9 @@ public class BaseNpcEntity extends Mob {
             "astro_carrier", "astro_duchess", "astro_obliterator"
     };
 
-    private float stationYaw = 0.0f;
     private int buildGen = 0;
     @Nullable private BlockPos baseOrigin = null;
-    private String landmarkKey = "alpha";
+    private int ambientCooldown = 60;
 
     public BaseNpcEntity(EntityType<? extends Mob> type, Level level) {
         super(type, level);
@@ -95,6 +105,10 @@ public class BaseNpcEntity extends Mob {
         this.entityData.define(DATA_FORM_ID, "gman_4_0");
         this.entityData.define(DATA_VISUAL_HEIGHT, 7.2f);
         this.entityData.define(DATA_ROLE, "gman");
+        this.entityData.define(DATA_STATION_YAW, 0.0f);
+        this.entityData.define(DATA_DANCE_TICKS, 0);
+        this.entityData.define(DATA_POSE_TICKS, 0);
+        this.entityData.define(DATA_LANDMARK_KEY, "alpha");
     }
 
     @Override
@@ -106,7 +120,7 @@ public class BaseNpcEntity extends Mob {
         this.entityData.set(DATA_FORM_ID, formId == null ? "titan_astro_duchess" : formId);
         this.entityData.set(DATA_VISUAL_HEIGHT, Math.max(1.0f, visualHeight));
         this.entityData.set(DATA_ROLE, role == null ? "assistant" : role);
-        this.stationYaw = yaw;
+        this.entityData.set(DATA_STATION_YAW, yaw);
         this.setYRot(yaw);
         this.yRotO = yaw;
         this.yBodyRot = yaw;
@@ -116,20 +130,31 @@ public class BaseNpcEntity extends Mob {
         this.refreshDimensions();
     }
 
-    public String getFormId() {
-        return this.entityData.get(DATA_FORM_ID);
+    public String getFormId() { return this.entityData.get(DATA_FORM_ID); }
+    public float getVisualHeight() { return this.entityData.get(DATA_VISUAL_HEIGHT); }
+    public String getRole() { return this.entityData.get(DATA_ROLE); }
+    public float getStationYaw() { return this.entityData.get(DATA_STATION_YAW); }
+    public int getDanceTicks() { return this.entityData.get(DATA_DANCE_TICKS); }
+    public int getPoseTicks() { return this.entityData.get(DATA_POSE_TICKS); }
+    public String getLandmarkKey() { return this.entityData.get(DATA_LANDMARK_KEY); }
+
+    public void triggerDance(int ticks) {
+        if (!this.level().isClientSide) {
+            this.entityData.set(DATA_DANCE_TICKS, Math.max(getDanceTicks(), ticks));
+        }
     }
 
-    public float getVisualHeight() {
-        return this.entityData.get(DATA_VISUAL_HEIGHT);
+    public void triggerPose(int ticks) {
+        if (!this.level().isClientSide) {
+            this.entityData.set(DATA_POSE_TICKS, Math.max(getPoseTicks(), ticks));
+        }
     }
 
-    public String getRole() {
-        return this.entityData.get(DATA_ROLE);
-    }
-
-    public float getStationYaw() {
-        return this.stationYaw;
+    public static void triggerNearbyDance(ServerLevel sl, Vec3 center, double radius, int ticks) {
+        AABB box = AABB.ofSize(center, radius * 2.0, radius * 1.5, radius * 2.0);
+        for (BaseNpcEntity npc : sl.getEntitiesOfClass(BaseNpcEntity.class, box)) {
+            npc.triggerDance(ticks);
+        }
     }
 
     public void setBuildMeta(@Nullable BlockPos origin, int gen) {
@@ -139,7 +164,7 @@ public class BaseNpcEntity extends Mob {
     public void setBuildMeta(@Nullable BlockPos origin, int gen, String landmarkKey) {
         this.baseOrigin = origin == null ? null : origin.immutable();
         this.buildGen = gen;
-        this.landmarkKey = (landmarkKey == null || landmarkKey.isEmpty()) ? "alpha" : landmarkKey;
+        this.entityData.set(DATA_LANDMARK_KEY, (landmarkKey == null || landmarkKey.isEmpty()) ? "alpha" : landmarkKey);
     }
 
     @Override
@@ -164,75 +189,69 @@ public class BaseNpcEntity extends Mob {
     }
 
     @Override
-    public boolean isPushable() {
-        return false;
-    }
+    public boolean isPushable() { return false; }
 
     @Override
-    protected void doPush(Entity entity) {
-        // Stationary
-    }
+    protected void doPush(Entity entity) {}
 
     @Override
-    public void push(Entity entity) {
-        // Stationary
-    }
+    public void push(Entity entity) {}
 
     @Override
-    public void push(double x, double y, double z) {
-        // Stationary
-    }
+    public void push(double x, double y, double z) {}
 
     @Override
-    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
-        return false;
-    }
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) { return false; }
 
     @Override
-    public boolean isSilent() {
-        return true;
-    }
+    public boolean isSilent() { return true; }
 
     @Override
-    public boolean canBeLeashed(Player player) {
-        return false;
-    }
+    public boolean canBeLeashed(Player player) { return false; }
 
     @Override
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
+    public boolean canBreatheUnderwater() { return true; }
 
     @Override
     public void tick() {
         super.tick();
-        if (!this.level().isClientSide && this.tickCount % 40 == 10
-                && this.buildGen > 0 && this.baseOrigin != null
-                && this.level() instanceof ServerLevel sl) {
-            CityPortalSavedData data = CityPortalSavedData.get(sl.getServer().overworld());
-            if ("alpha".equals(this.landmarkKey)) {
-                if (this.baseOrigin.equals(data.alphaBase) && this.buildGen < data.alphaResetGen) {
-                    this.discard();
-                    return;
-                }
-            } else {
-                CityPortalSavedData.LandmarkRecord rec = data.landmarks.get(this.landmarkKey);
-                if (rec != null && this.baseOrigin.equals(rec.pos) && this.buildGen < rec.resetGen) {
-                    this.discard();
-                    return;
+        if (!this.level().isClientSide && this.level() instanceof ServerLevel sl) {
+            if (this.tickCount % 40 == 10 && this.buildGen > 0 && this.baseOrigin != null) {
+                CityPortalSavedData data = CityPortalSavedData.get(sl.getServer().overworld());
+                String lk = getLandmarkKey();
+                if ("alpha".equals(lk)) {
+                    if (this.baseOrigin.equals(data.alphaBase) && this.buildGen < data.alphaResetGen) {
+                        this.discard();
+                        return;
+                    }
+                } else {
+                    CityPortalSavedData.LandmarkRecord rec = data.landmarks.get(lk);
+                    if (rec != null && this.baseOrigin.equals(rec.pos) && this.buildGen < rec.resetGen) {
+                        this.discard();
+                        return;
+                    }
                 }
             }
+
+            int dt = getDanceTicks();
+            if (dt > 0) this.entityData.set(DATA_DANCE_TICKS, dt - 1);
+            int pt = getPoseTicks();
+            if (pt > 0) this.entityData.set(DATA_POSE_TICKS, pt - 1);
+
+            tickLivingBaseVibes(sl);
         }
+
         Vec3 dm = this.getDeltaMovement();
         if (dm.x != 0 || dm.z != 0) {
             this.setDeltaMovement(0.0, Math.min(0.0, dm.y), 0.0);
         }
-        this.yBodyRot = this.stationYaw;
-        this.yBodyRotO = this.stationYaw;
-        this.setYRot(this.stationYaw);
+        float yaw = getStationYaw();
+        this.yBodyRot = yaw;
+        this.yBodyRotO = yaw;
+        this.setYRot(yaw);
 
-        Player nearest = this.level().getNearestPlayer(this, 16.0);
-        float desiredHeadYaw = this.stationYaw;
+        Player nearest = this.level().getNearestPlayer(this, 18.0);
+        float desiredHeadYaw = yaw;
         float desiredPitch = 0.0f;
         if (nearest != null) {
             double dx = nearest.getX() - this.getX();
@@ -240,12 +259,109 @@ public class BaseNpcEntity extends Mob {
             double dy = nearest.getEyeY() - (this.getY() + getVisualHeight() * 0.72);
             double horiz = Math.hypot(dx, dz);
             float rawYaw = (float) (Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0f;
-            float diff = Mth.clamp(Mth.wrapDegrees(rawYaw - this.stationYaw), -55.0f, 55.0f);
-            desiredHeadYaw = this.stationYaw + diff;
+            float diff = Mth.clamp(Mth.wrapDegrees(rawYaw - yaw), -55.0f, 55.0f);
+            desiredHeadYaw = yaw + diff;
             desiredPitch = Mth.clamp((float) -(Mth.atan2(dy, Math.max(0.1, horiz)) * (180.0 / Math.PI)), -28.0f, 28.0f);
         }
         this.yHeadRot = this.yHeadRot + Mth.wrapDegrees(desiredHeadYaw - this.yHeadRot) * 0.14f;
         this.setXRot(this.getXRot() + (desiredPitch - this.getXRot()) * 0.14f);
+    }
+
+    private void tickLivingBaseVibes(ServerLevel sl) {
+        Player near = sl.getNearestPlayer(this, 22.0);
+        if (near == null) return;
+
+        String role = getRole();
+        String lk = getLandmarkKey();
+        double vh = getVisualHeight();
+        int phase = (this.tickCount + this.getId() * 13);
+
+        // Ambient visual particles (gentle, low-count, high personality)
+        if (getDanceTicks() > 0 && phase % 7 == 0) {
+            sl.sendParticles(ParticleTypes.NOTE, this.getX(), this.getY() + vh + 0.35, this.getZ(),
+                    1, 0.5, 0.25, 0.5, 1.0);
+        } else if ("holy_meme".equals(role) && phase % 12 == 0) {
+            sl.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY() + vh * 0.65, this.getZ(),
+                    2, 0.9, 0.8, 0.9, 0.02);
+        } else if ("ep1_skibidi".equals(role) && phase % 16 == 0) {
+            sl.sendParticles(ParticleTypes.NOTE, this.getX(), this.getY() + vh + 0.25, this.getZ(),
+                    1, 0.3, 0.15, 0.3, 0.5);
+        } else if ("pov_camera".equals(role) && phase % 35 == 0) {
+            sl.sendParticles(ParticleTypes.CRIT, this.getX(), this.getY() + vh + 0.2, this.getZ(),
+                    2, 0.25, 0.1, 0.25, 0.05);
+        } else if ("secret_agent".equals(role) && phase % 14 == 0) {
+            sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, this.getX(), this.getY() + 1.0, this.getZ(),
+                    2, 0.55, 0.7, 0.55, 0.04);
+        } else if ("titan_speaker".equals(role) && phase % 14 == 0) {
+            sl.sendParticles(ParticleTypes.NOTE, this.getX(), this.getY() + vh * 0.7, this.getZ(),
+                    2, 1.5, 0.8, 1.5, 0.8);
+        } else if ("titan_camera".equals(role) && phase % 18 == 0) {
+            sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, this.getX(), this.getY() + vh * 0.75, this.getZ(),
+                    3, 1.3, 0.7, 1.3, 0.06);
+        } else if ("titan_tv".equals(role) && phase % 14 == 0) {
+            sl.sendParticles(ParticleTypes.REVERSE_PORTAL, this.getX(), this.getY() + vh * 0.5, this.getZ(),
+                    4, 1.4, 1.0, 1.4, 0.05);
+        } else if ("astro_boss".equals(role) && phase % 16 == 0) {
+            sl.sendParticles(ParticleTypes.FLAME, this.getX(), this.getY() + vh * 0.45, this.getZ(),
+                    2, 1.2, 0.6, 1.2, 0.02);
+        } else if ("gman".equals(role) && phase % 22 == 0) {
+            sl.sendParticles(ParticleTypes.WAX_ON, this.getX(), this.getY() + vh * 0.65, this.getZ(),
+                    2, 1.1, 0.7, 1.1, 0.03);
+        } else if ("cathedral".equals(lk) && "assistant".equals(role) && phase % 28 == 0) {
+            sl.sendParticles(ParticleTypes.NOTE, this.getX(), this.getY() + vh + 0.2, this.getZ(),
+                    1, 0.25, 0.1, 0.25, 0.2);
+        }
+
+        // Periodic authentic Skibidi sounds & animated poses (anti-spam per-entity cooldown)
+        ambientCooldown--;
+        if (ambientCooldown > 0) return;
+
+        int rnd = this.random.nextInt(90);
+        if ("holy_meme".equals(role)) {
+            GManSounds.playHolyChoir(sl, this.getX(), this.getY() + 2.0, this.getZ(), 0.8f);
+            sl.playSound(null, this.getX(), this.getY() + 2.0, this.getZ(),
+                    SoundEvents.BELL_BLOCK, SoundSource.AMBIENT, 0.65f, 0.85f);
+            triggerNearbyDance(sl, this.position(), 15.0, 55);
+            ambientCooldown = 145 + rnd;
+        } else if ("ep1_skibidi".equals(role)) {
+            GManSounds.playSkibidiSong(sl, this.getX(), this.getY() + 1.0, this.getZ(), 0.75f, 1.05f);
+            triggerDance(50);
+            sl.sendParticles(ParticleTypes.SPLASH, this.getX(), this.getY() + 0.9, this.getZ(),
+                    8, 0.4, 0.3, 0.4, 0.1);
+            ambientCooldown = 105 + rnd;
+        } else if ("secret_agent".equals(role)) {
+            GManSounds.playGlitch(sl, this.getX(), this.getY() + 1.0, this.getZ(), this.random.nextInt(3), 0.6f);
+            ambientCooldown = 140 + rnd;
+        } else if ("titan_speaker".equals(role)) {
+            GManSounds.playSpeakerBass(sl, this.getX(), this.getY() + 2.0, this.getZ(), this.random.nextInt(4), 0.8f);
+            triggerPose(30);
+            triggerNearbyDance(sl, this.position(), 18.0, 70);
+            S2CSpawnEffectPacket.send(sl, EffectKind.SHOCKWAVE_RING,
+                    this.position().add(0, 0.4, 0), 0.0f, 11.0f, 0xFF3344, 18);
+            ambientCooldown = 120 + rnd;
+        } else if ("titan_camera".equals(role)) {
+            GManSounds.playCameraHorn(sl, this.getX(), this.getY() + 2.0, this.getZ(), 0.65f);
+            triggerPose(35);
+            ambientCooldown = 175 + rnd;
+        } else if ("titan_tv".equals(role)) {
+            GManSounds.playTvHum(sl, this.getX(), this.getY() + 2.0, this.getZ(), 0.7f);
+            triggerPose(35);
+            ambientCooldown = 145 + rnd;
+        } else if ("gman".equals(role)) {
+            GManSounds.playSkibidiSong(sl, this.getX(), this.getY() + 2.0, this.getZ(), 0.7f, 0.78f);
+            triggerPose(35);
+            ambientCooldown = 165 + rnd;
+        } else if ("scientist".equals(role)) {
+            GManSounds.playScientist(sl, this.getX(), this.getY() + 1.5, this.getZ(), 0.65f);
+            triggerPose(30);
+            ambientCooldown = 185 + rnd;
+        } else if ("astro_boss".equals(role)) {
+            GManSounds.playAstroHum(sl, this.getX(), this.getY() + 2.0, this.getZ(), this.random.nextInt(3), 0.65f);
+            triggerPose(30);
+            ambientCooldown = 155 + rnd;
+        } else {
+            ambientCooldown = 240 + rnd;
+        }
     }
 
     @Override
@@ -276,6 +392,10 @@ public class BaseNpcEntity extends Mob {
     }
 
     private void handleCycleOrMorph(ServerPlayer sp, String[] pool, int ringColor, String prefix) {
+        triggerPose(40);
+        if (this.level() instanceof ServerLevel sl) {
+            triggerNearbyDance(sl, this.position(), 14.0, 80);
+        }
         if (sp.isShiftKeyDown()) {
             List<CharacterDef> cycle = availableCycle(pool);
             int idx = 0;
@@ -291,7 +411,7 @@ public class BaseNpcEntity extends Mob {
             this.setCustomNameVisible(true);
             if (this.level() instanceof ServerLevel sl) {
                 S2CSpawnEffectPacket.send(sl, EffectKind.SHOCKWAVE_RING,
-                        this.position().add(0, 0.35, 0), this.stationYaw, 8.0f, ringColor, 20);
+                        this.position().add(0, 0.35, 0), getStationYaw(), 8.0f, ringColor, 20);
             }
             GManSounds.playMorph(sp, next);
             sp.displayClientMessage(Component.translatable("msg.gman_morph.alpha_gman_cycle", next.displayName()), true);
@@ -312,55 +432,60 @@ public class BaseNpcEntity extends Mob {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        if (!this.level().isClientSide && player instanceof ServerPlayer sp) {
+        if (!this.level().isClientSide && player instanceof ServerPlayer sp && this.level() instanceof ServerLevel sl) {
             String role = getRole();
             if ("gman".equals(role)) {
                 handleCycleOrMorph(sp, GMAN_CYCLE, 0xFFD93D, "★ ");
             } else if ("titan_camera".equals(role)) {
+                GManSounds.playCameraHorn(sl, this.getX(), this.getY() + 2.0, this.getZ(), 0.95f);
                 handleCycleOrMorph(sp, TITAN_CAMERA_CYCLE, 0x33BBFF, "§b★ ");
             } else if ("titan_tv".equals(role)) {
+                GManSounds.playTvWarp(sl, this.getX(), this.getY() + 2.0, this.getZ(), 0.95f);
                 handleCycleOrMorph(sp, TITAN_TV_CYCLE, 0xBB55FF, "§d★ ");
             } else if ("titan_speaker".equals(role)) {
+                GManSounds.playSpeakerBass(sl, this.getX(), this.getY() + 2.0, this.getZ(), this.random.nextInt(4), 1.0f);
                 handleCycleOrMorph(sp, TITAN_SPEAKER_CYCLE, 0xFF3344, "§c★ ");
             } else if ("astro_boss".equals(role)) {
+                GManSounds.playAstroHum(sl, this.getX(), this.getY() + 2.0, this.getZ(), this.random.nextInt(3), 0.95f);
                 handleCycleOrMorph(sp, ASTRO_BOSS_CYCLE, 0xFF6622, "§6★ ");
             } else if ("holy_meme".equals(role)) {
                 CharacterDef def = firstAvailable(getFormId(), "holy_toilet", "angel_toilet", "gman_1_0", "titan_astro_duchess");
                 MorphManager.setForm(sp, def, true);
-                this.level().playSound(null, this.getX(), this.getY() + 1.5, this.getZ(),
-                        SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 1.6f, 0.9f);
-                if (this.level() instanceof ServerLevel sl) {
-                    S2CSpawnEffectPacket.send(sl, EffectKind.SHOCKWAVE_RING,
-                            this.position().add(0, 0.35, 0), 0.0f, 10.0f, 0xFFDD44, 24);
-                }
+                GManSounds.playHolyChoir(sl, this.getX(), this.getY() + 1.5, this.getZ(), 1.1f);
+                sl.playSound(null, this.getX(), this.getY() + 1.5, this.getZ(),
+                        SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 1.5f, 0.9f);
+                triggerNearbyDance(sl, this.position(), 18.0, 120);
+                S2CSpawnEffectPacket.send(sl, EffectKind.SHOCKWAVE_RING,
+                        this.position().add(0, 0.35, 0), 0.0f, 10.0f, 0xFFDD44, 24);
                 sp.displayClientMessage(Component.translatable("msg.gman_morph.meme_holy"), true);
             } else if ("ep1_skibidi".equals(role)) {
                 CharacterDef def = firstAvailable(getFormId(), "skibidi_toilet", "big_toilet", "astro_interceptor");
                 MorphManager.setForm(sp, def, true);
-                this.level().playSound(null, this.getX(), this.getY() + 1.0, this.getZ(),
-                        SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.NEUTRAL, 1.2f, 1.25f);
+                GManSounds.playSkibidiSong(sl, this.getX(), this.getY() + 1.0, this.getZ(), 1.05f, 1.08f);
+                triggerDance(120);
+                sl.sendParticles(ParticleTypes.SPLASH, this.getX(), this.getY() + 0.8, this.getZ(), 14, 0.5, 0.4, 0.5, 0.15);
                 sp.displayClientMessage(Component.translatable("msg.gman_morph.meme_ep1"), true);
             } else if ("pov_camera".equals(role)) {
                 CharacterDef def = firstAvailable(getFormId(), "cameraman", "plungerman", "astro_interceptor");
                 MorphManager.setForm(sp, def, true);
-                this.level().playSound(null, this.getX(), this.getY() + 1.0, this.getZ(),
-                        SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.NEUTRAL, 1.0f, 1.0f);
+                GManSounds.playPlunger(sl, this.getX(), this.getY() + 1.0, this.getZ(), 0.95f);
                 sp.displayClientMessage(Component.translatable("msg.gman_morph.meme_pov"), true);
             } else if ("secret_agent".equals(role)) {
+                GManSounds.playGlitch(sl, this.getX(), this.getY() + 1.0, this.getZ(), this.random.nextInt(3), 1.0f);
                 if (sp.isShiftKeyDown()) {
                     CharacterDef def = firstAvailable("glitch_toilet", "tv_woman", "astro_duchess");
                     MorphManager.setForm(sp, def, true);
-                    sp.displayClientMessage(Component.translatable("msg.gman_morph.alpha_gman_morph", def.displayName()), true);
+                    GManAbilities.giveFunKit(sp);
+                    sp.displayClientMessage(Component.translatable("msg.gman_morph.secret_agent_gift", def.displayName()), true);
                 } else {
-                    this.level().playSound(null, this.getX(), this.getY() + 1.0, this.getZ(),
-                            SoundEvents.ENDERMAN_TELEPORT, SoundSource.NEUTRAL, 1.1f, 0.75f);
-                    if (this.level() instanceof ServerLevel sl) {
-                        S2CSpawnEffectPacket.send(sl, EffectKind.WARP_RING,
-                                this.position().add(0, 1.2, 0), sp.getYRot(), 3.6f, 0x33FF66, 20);
-                    }
+                    triggerDance(60);
+                    S2CSpawnEffectPacket.send(sl, EffectKind.WARP_RING,
+                            this.position().add(0, 1.2, 0), sp.getYRot(), 3.6f, 0x33FF66, 20);
                     sp.displayClientMessage(Component.translatable("msg.gman_morph.meme_secret_agent"), true);
                 }
             } else if ("scientist".equals(role)) {
+                GManSounds.playScientist(sl, this.getX(), this.getY() + 1.5, this.getZ(), 0.9f);
+                triggerPose(35);
                 if (sp.isShiftKeyDown()) {
                     CharacterDef def = firstAvailable(SCIENTIST_MORPHS);
                     MorphManager.setForm(sp, def, true);
@@ -370,7 +495,7 @@ public class BaseNpcEntity extends Mob {
                     BlockPos foundTv = null;
                     double bestDist = Double.MAX_VALUE;
                     for (BlockPos p : BlockPos.betweenClosed(base.offset(-6, -8, -4), base.offset(6, 2, 4))) {
-                        if (this.level().getBlockState(p).getBlock() instanceof AlphaTvBlock) {
+                        if (sl.getBlockState(p).getBlock() instanceof AlphaTvBlock) {
                             double ds = p.distSqr(base);
                             if (ds < bestDist) {
                                 bestDist = ds;
@@ -379,13 +504,13 @@ public class BaseNpcEntity extends Mob {
                         }
                     }
                     if (foundTv != null) {
-                        AlphaTvBlock.TvChannel next = AlphaTvBlock.cycleConnectedTv(this.level(), foundTv, null);
+                        AlphaTvBlock.TvChannel next = AlphaTvBlock.cycleConnectedTv(sl, foundTv, null);
                         if (next != null) {
                             Component chName = Component.translatable("msg.gman_morph.tv_channel_" + next.getSerializedName());
                             sp.displayClientMessage(Component.translatable("msg.gman_morph.scientist_tv_line", chName), true);
                         }
                     } else {
-                        this.level().playSound(null, this.getX(), this.getY() + 1.0, this.getZ(),
+                        sl.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(),
                                 SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.NEUTRAL, 0.9f, 1.1f);
                         sp.displayClientMessage(Component.translatable("msg.gman_morph.scientist_no_tv"), true);
                     }
@@ -394,6 +519,7 @@ public class BaseNpcEntity extends Mob {
                 CharacterDef def = CharacterRegistry.byIdOrNull(getFormId());
                 if (def != null && def.isAvailable()) {
                     MorphManager.setForm(sp, def, true);
+                    triggerDance(80);
                     sp.displayClientMessage(Component.translatable("msg.gman_morph.alpha_gman_morph", def.displayName()), true);
                 } else {
                     GManNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new S2COpenMenuPacket());
@@ -409,9 +535,9 @@ public class BaseNpcEntity extends Mob {
         tag.putString("FormId", getFormId());
         tag.putFloat("VisualHeight", getVisualHeight());
         tag.putString("Role", getRole());
-        tag.putFloat("StationYaw", this.stationYaw);
+        tag.putFloat("StationYaw", getStationYaw());
         tag.putInt("BuildGen", this.buildGen);
-        tag.putString("LandmarkKey", this.landmarkKey);
+        tag.putString("LandmarkKey", getLandmarkKey());
         if (this.baseOrigin != null) {
             tag.putLong("BaseOrigin", this.baseOrigin.asLong());
         }
@@ -423,9 +549,9 @@ public class BaseNpcEntity extends Mob {
         if (tag.contains("FormId")) this.entityData.set(DATA_FORM_ID, tag.getString("FormId"));
         if (tag.contains("VisualHeight")) this.entityData.set(DATA_VISUAL_HEIGHT, Math.max(1.0f, tag.getFloat("VisualHeight")));
         if (tag.contains("Role")) this.entityData.set(DATA_ROLE, tag.getString("Role"));
-        if (tag.contains("StationYaw")) this.stationYaw = tag.getFloat("StationYaw");
+        if (tag.contains("StationYaw")) this.entityData.set(DATA_STATION_YAW, tag.getFloat("StationYaw"));
         if (tag.contains("BuildGen")) this.buildGen = tag.getInt("BuildGen");
-        if (tag.contains("LandmarkKey")) this.landmarkKey = tag.getString("LandmarkKey");
+        if (tag.contains("LandmarkKey")) this.entityData.set(DATA_LANDMARK_KEY, tag.getString("LandmarkKey"));
         if (tag.contains("BaseOrigin")) this.baseOrigin = BlockPos.of(tag.getLong("BaseOrigin"));
         this.refreshDimensions();
     }

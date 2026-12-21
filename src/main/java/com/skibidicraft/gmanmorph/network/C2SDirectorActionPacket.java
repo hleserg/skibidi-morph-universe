@@ -3,6 +3,7 @@ package com.skibidicraft.gmanmorph.network;
 import com.skibidicraft.gmanmorph.battle.TitanBattleManager;
 import com.skibidicraft.gmanmorph.invasion.InvasionManager;
 import com.skibidicraft.gmanmorph.portal.CityHQBuilder;
+import com.skibidicraft.gmanmorph.portal.CityPortalManager;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,7 +18,9 @@ public class C2SDirectorActionPacket {
         START_BATTLE,
         RANDOM_BATTLE,
         CLEAR_BATTLES,
-        BUILD_HQ
+        BUILD_HQ,
+        CLEAR_WILD_MOBS,
+        TOGGLE_WILD_SPAWNS
     }
 
     private final Action action;
@@ -57,6 +60,8 @@ public class C2SDirectorActionPacket {
                 case RANDOM_BATTLE -> TitanBattleManager.startRandomBattle(sp);
                 case CLEAR_BATTLES -> TitanBattleManager.clearBattleUnits(sl, sp.position(), 160.0, sp);
                 case BUILD_HQ -> CityHQBuilder.buildNearPlayer(sp);
+                case CLEAR_WILD_MOBS -> CityPortalManager.clearWildSkibidiMobs(sp);
+                case TOGGLE_WILD_SPAWNS -> CityPortalManager.toggleWildSpawns(sp);
             }
         });
         ctx.get().setPacketHandled(true);

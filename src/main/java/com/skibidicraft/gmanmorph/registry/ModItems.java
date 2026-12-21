@@ -39,6 +39,10 @@ public final class ModItems {
     public static final RegistryObject<Item> ALPHA_TV_SCREEN_ITEM = ITEMS.register("alpha_tv_screen",
             () -> new BlockItem(ModBlocks.ALPHA_TV_SCREEN.get(), new Item.Properties()));
 
+    // v3.9: Fun Meme Toys (Golden Plunger + Skibidi Boombox)
+    public static final RegistryObject<Item> GOLDEN_PLUNGER = ITEMS.register("golden_plunger", GoldenPlungerItem::new);
+    public static final RegistryObject<Item> SKIBIDI_BOOMBOX = ITEMS.register("skibidi_boombox", SkibidiBoomboxItem::new);
+
     public static final RegistryObject<Item> ASTRO_INTERCEPTOR_SPAWN_EGG = ITEMS.register("astro_interceptor_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.ASTRO_INTERCEPTOR, AstroKind.INTERCEPTOR.eggPrimary, AstroKind.INTERCEPTOR.eggSecondary, new Item.Properties()));
     public static final RegistryObject<Item> ASTRO_OBLITERATOR_SPAWN_EGG = ITEMS.register("astro_obliterator_spawn_egg",

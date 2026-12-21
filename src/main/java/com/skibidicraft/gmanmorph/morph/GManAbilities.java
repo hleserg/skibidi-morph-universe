@@ -1191,4 +1191,37 @@ public final class GManAbilities {
         player.sendSystemMessage(msg);
         player.displayClientMessage(msg, true);
     }
+
+    /** Gives the Golden Plunger and Skibidi Boombox meme toys without duplicating them. */
+    public static void giveFunKit(ServerPlayer player) {
+        Item[] kit = new Item[]{
+                ModItems.GOLDEN_PLUNGER.get(),
+                ModItems.SKIBIDI_BOOMBOX.get()
+        };
+        Inventory inv = player.getInventory();
+        for (Item item : kit) {
+            boolean alreadyHas = false;
+            for (int i = 0; i < inv.getContainerSize(); i++) {
+                if (inv.getItem(i).is(item)) {
+                    alreadyHas = true;
+                    break;
+                }
+            }
+            if (alreadyHas) continue;
+            ItemStack stack = new ItemStack(item);
+            int emptyHotbar = -1;
+            for (int i = 0; i < 9; i++) {
+                if (inv.getItem(i).isEmpty()) { emptyHotbar = i; break; }
+            }
+            if (emptyHotbar != -1) inv.setItem(emptyHotbar, stack);
+            else if (!inv.add(stack)) player.drop(stack, false);
+        }
+        player.inventoryMenu.broadcastChanges();
+        player.containerMenu.broadcastChanges();
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.9f, 1.35f);
+        Component msg = Component.translatable("msg.gman_morph.fun_kit_given");
+        player.sendSystemMessage(msg);
+        player.displayClientMessage(msg, true);
+    }
 }

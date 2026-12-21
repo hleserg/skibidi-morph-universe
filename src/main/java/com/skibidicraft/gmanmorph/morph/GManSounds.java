@@ -19,6 +19,32 @@ public final class GManSounds {
     private static final ResourceLocation DNZ_TSM_LASER = new ResourceLocation("dnz_skibiditoiletmod", "titan_speakerman_lazer");
     private static final ResourceLocation DNZ_GLITCH = new ResourceLocation("dnz_skibiditoiletmod", "glitch_toilet_rush");
     private static final ResourceLocation DNZ_VACUUM = new ResourceLocation("dnz_skibiditoiletmod", "vacuum_toilet");
+
+    // Authentic meme, faction & base ambient sound IDs from installed Skibidi addon jars
+    private static final ResourceLocation DNZ_SKIBIDI_IDLE = new ResourceLocation("dnz_skibiditoiletmod", "normalskibidiidle");
+    private static final ResourceLocation DNZ_FLUSH = new ResourceLocation("dnz_skibiditoiletmod", "toilet_flush");
+    private static final ResourceLocation DNZ_PLUNGER = new ResourceLocation("dnz_skibiditoiletmod", "plunger");
+    private static final ResourceLocation DNZ_SPEAKER_1 = new ResourceLocation("dnz_skibiditoiletmod", "speakermanbass1");
+    private static final ResourceLocation DNZ_SPEAKER_2 = new ResourceLocation("dnz_skibiditoiletmod", "speakermanbass2");
+    private static final ResourceLocation DNZ_SPEAKER_STRIDER = new ResourceLocation("dnz_skibiditoiletmod", "striderspeakerbass");
+    private static final ResourceLocation DNZ_SPEAKER_MAIN = new ResourceLocation("dnz_skibiditoiletmod", "speakerman");
+    private static final ResourceLocation DNZ_TV_HYPNO = new ResourceLocation("dnz_skibiditoiletmod", "tvman_hypno");
+    private static final ResourceLocation DNZ_TV_SCREEN = new ResourceLocation("dnz_skibiditoiletmod", "largetvmanscreen");
+    private static final ResourceLocation DNZ_TV_WARP = new ResourceLocation("dnz_skibiditoiletmod", "tvman_teleport");
+    private static final ResourceLocation DNZ_TCM_CALL = new ResourceLocation("dnz_skibiditoiletmod", "titancameraman_call");
+    private static final ResourceLocation DNZ_TCM_SPAWN = new ResourceLocation("dnz_skibiditoiletmod", "titancameramanspawn");
+    private static final ResourceLocation DNZ_SCIENTIST = new ResourceLocation("dnz_skibiditoiletmod", "scientist2spawn");
+    private static final ResourceLocation DNZ_TRIPLE = new ResourceLocation("dnz_skibiditoiletmod", "tripleskibidispawn");
+    private static final ResourceLocation DNZ_GLITCH_IDLE_1 = new ResourceLocation("dnz_skibiditoiletmod", "glitch_toilet_idle");
+    private static final ResourceLocation DNZ_GLITCH_IDLE_2 = new ResourceLocation("dnz_skibiditoiletmod", "glitch_toilet_idle2");
+
+    private static final ResourceLocation CRAFT_SKIBIDI = new ResourceLocation("skibidi_craft", "skibidi");
+    private static final ResourceLocation CRAFT_JUGGY = new ResourceLocation("skibidi_craft", "juggyidle");
+    private static final ResourceLocation CRAFT_DETAINER = new ResourceLocation("skibidi_craft", "detaineridle");
+    private static final ResourceLocation CRAFT_UFO = new ResourceLocation("skibidi_craft", "ufoidle");
+
+    private static final ResourceLocation VIT_SKIBIDI = new ResourceLocation("skibidi_toilet_vit", "skibidi");
+    private static final ResourceLocation VIT_FLUSH = new ResourceLocation("skibidi_toilet_vit", "cmitie");
     private static final ResourceLocation VIT_LASER = new ResourceLocation("skibidi_toilet_vit", "lasir");
     private static final ResourceLocation VIT_SPEAKER = new ResourceLocation("skibidi_toilet_vit", "speaker");
     private static final ResourceLocation VIT_BIG_SKIBIDI = new ResourceLocation("skibidi_toilet_vit", "bigskibidi");
@@ -35,6 +61,10 @@ public final class GManSounds {
 
     public static void playAt(Level level, double x, double y, double z, SoundEvent sound, float vol, float pitch) {
         level.playSound(null, x, y, z, sound, SoundSource.PLAYERS, vol, pitch);
+    }
+
+    public static void playAmbient(Level level, double x, double y, double z, SoundEvent sound, float vol, float pitch) {
+        level.playSound(null, x, y, z, sound, SoundSource.AMBIENT, vol, pitch);
     }
 
     public static void playMorph(Entity e, CharacterDef def) {
@@ -114,5 +144,80 @@ public final class GManSounds {
 
     public static void playShieldBlock(Entity e) {
         playAt(e.level(), e.getX(), e.getY(), e.getZ(), SoundEvents.SHIELD_BLOCK, 1.0f, 0.85f);
+    }
+
+    // --- Living Base & Meme Sound Helpers ---
+
+    public static void playSkibidiSong(Level level, double x, double y, double z, float vol, float pitch) {
+        SoundEvent ev = resolve(DNZ_SKIBIDI_IDLE,
+                resolve(VIT_SKIBIDI, resolve(CRAFT_SKIBIDI, SoundEvents.NOTE_BLOCK_CHIME.value())));
+        playAmbient(level, x, y, z, ev, vol, pitch);
+    }
+
+    public static void playHolyChoir(Level level, double x, double y, double z, float vol) {
+        SoundEvent ev = resolve(VIT_BIG_SKIBIDI,
+                resolve(DNZ_TRIPLE, resolve(DNZ_SKIBIDI_IDLE, SoundEvents.BELL_BLOCK)));
+        playAmbient(level, x, y, z, ev, vol, 0.78f);
+    }
+
+    public static void playFlush(Level level, double x, double y, double z, float vol) {
+        SoundEvent ev = resolve(DNZ_FLUSH, resolve(VIT_FLUSH, SoundEvents.BUCKET_EMPTY));
+        playAt(level, x, y, z, ev, vol, 1.0f);
+    }
+
+    public static void playPlunger(Level level, double x, double y, double z, float vol) {
+        SoundEvent ev = resolve(DNZ_PLUNGER, resolve(DNZ_FLUSH, SoundEvents.SLIME_SQUISH));
+        playAt(level, x, y, z, ev, vol, 1.05f);
+    }
+
+    public static void playSpeakerBass(Level level, double x, double y, double z, int variant, float vol) {
+        ResourceLocation pick = switch (Math.floorMod(variant, 4)) {
+            case 0 -> DNZ_SPEAKER_1;
+            case 1 -> DNZ_SPEAKER_2;
+            case 2 -> DNZ_SPEAKER_STRIDER;
+            default -> DNZ_SPEAKER_MAIN;
+        };
+        SoundEvent ev = resolve(pick, resolve(VIT_SPEAKER, SoundEvents.NOTE_BLOCK_BASS.value()));
+        playAmbient(level, x, y, z, ev, vol, 0.96f);
+    }
+
+    public static void playTvHum(Level level, double x, double y, double z, float vol) {
+        SoundEvent ev = resolve(DNZ_TV_HYPNO, resolve(DNZ_TV_SCREEN, SoundEvents.BEACON_AMBIENT));
+        playAmbient(level, x, y, z, ev, vol, 0.95f);
+    }
+
+    public static void playTvWarp(Level level, double x, double y, double z, float vol) {
+        SoundEvent ev = resolve(DNZ_TV_WARP, SoundEvents.ENDERMAN_TELEPORT);
+        playAt(level, x, y, z, ev, vol, 0.95f);
+    }
+
+    public static void playCameraHorn(Level level, double x, double y, double z, float vol) {
+        SoundEvent ev = resolve(DNZ_TCM_CALL, resolve(DNZ_TCM_SPAWN, SoundEvents.RAID_HORN.value()));
+        playAmbient(level, x, y, z, ev, vol, 0.95f);
+    }
+
+    public static void playScientist(Level level, double x, double y, double z, float vol) {
+        SoundEvent ev = resolve(DNZ_SCIENTIST, resolve(DNZ_SPAWN, SoundEvents.VILLAGER_CELEBRATE));
+        playAmbient(level, x, y, z, ev, vol, 0.95f);
+    }
+
+    public static void playAstroHum(Level level, double x, double y, double z, int variant, float vol) {
+        ResourceLocation pick = switch (Math.floorMod(variant, 3)) {
+            case 0 -> CRAFT_JUGGY;
+            case 1 -> CRAFT_DETAINER;
+            default -> CRAFT_UFO;
+        };
+        SoundEvent ev = resolve(pick, resolve(DNZ_G3_SPAWN, SoundEvents.BEACON_AMBIENT));
+        playAmbient(level, x, y, z, ev, vol, 0.9f);
+    }
+
+    public static void playGlitch(Level level, double x, double y, double z, int variant, float vol) {
+        ResourceLocation pick = switch (Math.floorMod(variant, 3)) {
+            case 0 -> DNZ_GLITCH_IDLE_1;
+            case 1 -> DNZ_GLITCH_IDLE_2;
+            default -> DNZ_GLITCH;
+        };
+        SoundEvent ev = resolve(pick, SoundEvents.ENDERMAN_TELEPORT);
+        playAmbient(level, x, y, z, ev, vol, 0.9f);
     }
 }

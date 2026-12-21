@@ -25,6 +25,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.CITY_PORTAL_BUILDER.get());
                         output.accept(ModItems.COMMAND_TERMINAL_ITEM.get());
                         output.accept(ModItems.ALPHA_TV_SCREEN_ITEM.get());
+                        output.accept(ModItems.GOLDEN_PLUNGER.get());
+                        output.accept(ModItems.SKIBIDI_BOOMBOX.get());
                         output.accept(ModItems.SKILL_SLOT_1.get());
                         output.accept(ModItems.SKILL_SLOT_2.get());
                         output.accept(ModItems.SKILL_SLOT_3.get());

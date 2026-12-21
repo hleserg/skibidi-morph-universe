@@ -37,7 +37,10 @@ public class C2SMorphActionPacket {
         TELEPORT_LANDMARK,
         RESET_LANDMARK,
         BUILD_LANDMARK,
-        TOGGLE_EVOLUTION
+        TOGGLE_EVOLUTION,
+        CLEAR_WILD_MOBS,
+        TOGGLE_WILD_SPAWNS,
+        GIVE_FUN_KIT
     }
 
     private final Action action;
@@ -108,6 +111,9 @@ public class C2SMorphActionPacket {
                     if (k != null) CityPortalManager.buildLandmarkNearPlayer(player, k);
                 }
                 case TOGGLE_EVOLUTION -> EvolutionManager.setEvolutionMode(player, !state.evolutionMode);
+                case CLEAR_WILD_MOBS -> CityPortalManager.clearWildSkibidiMobs(player);
+                case TOGGLE_WILD_SPAWNS -> CityPortalManager.toggleWildSpawns(player);
+                case GIVE_FUN_KIT -> GManAbilities.giveFunKit(player);
             }
         });
         ctx.get().setPacketHandled(true);

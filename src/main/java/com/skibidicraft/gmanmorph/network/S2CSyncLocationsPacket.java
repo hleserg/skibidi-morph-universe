@@ -23,6 +23,7 @@ public class S2CSyncLocationsPacket {
     @Nullable public final BlockPos alphaBase;
     public final boolean alphaInCity;
     public final Map<String, LandmarkSync> landmarks;
+    public final boolean disableWildSpawns;
 
     public S2CSyncLocationsPacket(boolean hasLostCityDim,
                                   @Nullable BlockPos overworldPortal,
@@ -31,7 +32,8 @@ public class S2CSyncLocationsPacket {
                                   @Nullable BlockPos cityHq,
                                   @Nullable BlockPos alphaBase,
                                   boolean alphaInCity,
-                                  Map<String, LandmarkSync> landmarks) {
+                                  Map<String, LandmarkSync> landmarks,
+                                  boolean disableWildSpawns) {
         this.hasLostCityDim = hasLostCityDim;
         this.overworldPortal = overworldPortal;
         this.overworldHq = overworldHq;
@@ -40,6 +42,7 @@ public class S2CSyncLocationsPacket {
         this.alphaBase = alphaBase;
         this.alphaInCity = alphaInCity;
         this.landmarks = landmarks == null ? Map.of() : landmarks;
+        this.disableWildSpawns = disableWildSpawns;
     }
 
     private static void writeOptPos(FriendlyByteBuf buf, @Nullable BlockPos pos) {
@@ -65,6 +68,7 @@ public class S2CSyncLocationsPacket {
             buf.writeBlockPos(e.getValue().pos());
             buf.writeBoolean(e.getValue().inCity());
         }
+        buf.writeBoolean(msg.disableWildSpawns);
     }
 
     public static S2CSyncLocationsPacket decode(FriendlyByteBuf buf) {
@@ -83,7 +87,8 @@ public class S2CSyncLocationsPacket {
             boolean inCity = buf.readBoolean();
             map.put(key, new LandmarkSync(pos, inCity));
         }
-        return new S2CSyncLocationsPacket(hasCity, owPortal, owHq, cPortal, cHq, aBase, aInCity, map);
+        boolean disableWild = buf.readBoolean();
+        return new S2CSyncLocationsPacket(hasCity, owPortal, owHq, cPortal, cHq, aBase, aInCity, map, disableWild);
     }
 
     public static void handle(S2CSyncLocationsPacket msg, Supplier<NetworkEvent.Context> ctx) {

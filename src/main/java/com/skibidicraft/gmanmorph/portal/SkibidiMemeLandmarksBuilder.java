@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.EndRodBlock;
@@ -143,11 +144,24 @@ public final class SkibidiMemeLandmarksBuilder {
             }
         }
         level.setBlock(new BlockPos(bx, by + 8, bz - 10), seaLantern, 2);
-        // Real clickable Altar Bell & "Flush the Altar!" Lever
+        // Real clickable Altar Bell & "Flush the Altar!" Lever + glowing golden altar candles!
         level.setBlock(new BlockPos(bx - 3, by + 3, bz - 7),
                 Blocks.BELL.defaultBlockState().setValue(BellBlock.FACING, Direction.SOUTH).setValue(BellBlock.ATTACHMENT, BellAttachType.FLOOR), 3);
         level.setBlock(new BlockPos(bx + 3, by + 3, bz - 7),
                 Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, AttachFace.FLOOR).setValue(LeverBlock.FACING, Direction.SOUTH), 3);
+        BlockState holyCandles = Blocks.YELLOW_CANDLE.defaultBlockState()
+                .setValue(CandleBlock.LIT, true)
+                .setValue(CandleBlock.CANDLES, 4);
+        for (int cx : new int[]{-5, 5}) {
+            level.setBlock(new BlockPos(bx + cx, by + 2, bz - 6), holyCandles, 2);
+        }
+        for (int cx : new int[]{-4, 4}) {
+            level.setBlock(new BlockPos(bx + cx, by + 3, bz - 9), holyCandles, 2);
+        }
+        for (int cz : new int[]{-3, 1, 5, 9}) {
+            level.setBlock(new BlockPos(bx - 2, by + 1, bz + cz), holyCandles, 2);
+            level.setBlock(new BlockPos(bx + 2, by + 1, bz + cz), holyCandles, 2);
+        }
 
         // BATTLE & HEAL terminals neatly tucked in side alcoves
         placeTerminal(level, new BlockPos(bx - 9, by + 2, bz - 8), Direction.EAST, TerminalRole.BATTLE, darkBrick, gold);
@@ -276,7 +290,11 @@ public final class SkibidiMemeLandmarksBuilder {
             level.setBlock(new BlockPos(bx + lx, by + 9, bz + 6), seaLantern, 2);
         }
 
-        // 3 Classic Bathroom Stalls along West wall + wide Center Meme Toilet!
+        // 3 Classic Bathroom Stalls along West wall (with mini toilets + toilet paper rolls!) + wide Center Meme Toilet!
+        BlockState miniToilet = Blocks.QUARTZ_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.WEST);
+        BlockState tpRoll = Blocks.WHITE_CANDLE.defaultBlockState()
+                .setValue(CandleBlock.CANDLES, 1)
+                .setValue(CandleBlock.LIT, false);
         for (int sz : new int[]{0, 3, 6}) {
             for (int dx = -8; dx <= -6; dx++) {
                 for (int dy = 1; dy <= 3; dy++) {
@@ -287,6 +305,10 @@ public final class SkibidiMemeLandmarksBuilder {
                     Blocks.BIRCH_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.EAST).setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), 3);
             level.setBlock(new BlockPos(bx - 5, by + 2, bz + sz + 1),
                     Blocks.BIRCH_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.EAST).setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 3);
+            // Mini toilet + toilet paper roll shelf inside each stall
+            level.setBlock(new BlockPos(bx - 8, by + 1, bz + sz + 1), miniToilet, 3);
+            level.setBlock(new BlockPos(bx - 7, by + 1, bz + sz + 2), Blocks.QUARTZ_SLAB.defaultBlockState(), 2);
+            level.setBlock(new BlockPos(bx - 7, by + 2, bz + sz + 2), tpRoll, 2);
         }
         // Iconic oversized white quartz Episode 1 Toilet base on East side
         level.setBlock(new BlockPos(bx + 5, by + 1, bz + 1), quartz, 2);

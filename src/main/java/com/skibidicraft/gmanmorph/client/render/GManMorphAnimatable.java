@@ -56,6 +56,18 @@ public class GManMorphAnimatable implements GeoAnimatable {
         this.inPreview = inPreview;
     }
 
+    public void updateForNpc(boolean attacking, float netHeadYaw, float headPitch) {
+        this.moving = false;
+        this.flying = false;
+        this.grounded = true;
+        this.attacking = attacking;
+        this.shielding = false;
+        this.dashing = false;
+        this.netHeadYaw = netHeadYaw;
+        this.headPitch = headPitch;
+        this.inPreview = false;
+    }
+
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "main", 4, this::predicate));

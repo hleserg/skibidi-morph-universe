@@ -38,6 +38,7 @@ public final class GManClientState {
     private static boolean alphaInCity = false;
     private static final Map<String, BlockPos> LANDMARK_POS = new ConcurrentHashMap<>();
     private static final Map<String, Boolean> LANDMARK_IN_CITY = new ConcurrentHashMap<>();
+    private static boolean wildSpawnsDisabled = false;
     private static boolean navigatorEnabled = true;
     private static boolean navPrefLoaded = false;
 
@@ -125,7 +126,8 @@ public final class GManClientState {
                                     @Nullable BlockPos cHq,
                                     @Nullable BlockPos aBase,
                                     boolean aInCity,
-                                    Map<String, LandmarkSync> landmarks) {
+                                    Map<String, LandmarkSync> landmarks,
+                                    boolean disableWildSpawns) {
         hasLostCityDim = hasCity;
         overworldPortal = owPortal;
         overworldHq = owHq;
@@ -133,6 +135,7 @@ public final class GManClientState {
         cityHq = cHq;
         alphaBase = aBase;
         alphaInCity = aInCity;
+        wildSpawnsDisabled = disableWildSpawns;
         LANDMARK_POS.clear();
         LANDMARK_IN_CITY.clear();
         if (landmarks != null) {
@@ -152,6 +155,7 @@ public final class GManClientState {
     public static boolean isAlphaInCity() { return alphaInCity; }
     public static @Nullable BlockPos getLandmarkPos(String id) { return LANDMARK_POS.get(id); }
     public static boolean isLandmarkInCity(String id) { return Boolean.TRUE.equals(LANDMARK_IN_CITY.get(id)); }
+    public static boolean isWildSpawnsDisabled() { return wildSpawnsDisabled; }
 
     private static Path navFile() {
         return FMLPaths.CONFIGDIR.get().resolve("gman_morph_nav.txt");
@@ -197,6 +201,7 @@ public final class GManClientState {
         cityHq = null;
         alphaBase = null;
         alphaInCity = false;
+        wildSpawnsDisabled = false;
         LANDMARK_POS.clear();
         LANDMARK_IN_CITY.clear();
         renderingInventory = false;

@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.EndRodBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -189,13 +190,15 @@ public final class AlphaHillsBaseBuilder {
                 }
             }
         }
-        // Hazard gate jamb pillars & South landing bollards
+        // Hazard gate jamb pillars & South landing bollards with red warning beacons
+        BlockState redGlass = Blocks.RED_STAINED_GLASS.defaultBlockState();
         for (int side : new int[]{-5, 5}) {
             level.setBlock(new BlockPos(bx + side, by + 1, bz + 15), yellowConcrete, 2);
             level.setBlock(new BlockPos(bx + side, by + 2, bz + 15), blackConcrete, 2);
             level.setBlock(new BlockPos(bx + side, by + 3, bz + 15), yellowConcrete, 2);
             level.setBlock(new BlockPos(bx + side, by + 4, bz + 15), polishedDeepslate, 2);
             level.setBlock(new BlockPos(bx + side, by + 5, bz + 15), seaLantern, 2);
+            level.setBlock(new BlockPos(bx + side, by + 6, bz + 15), redGlass, 2);
         }
 
         // Glowing lime-green & gold 'G' bunker crest above the South gate (dy: 11..15, dz = +15)
@@ -410,11 +413,14 @@ public final class AlphaHillsBaseBuilder {
                 }
             }
         }
-        // Center quartz lab bench with brewing stand, lectern & redstone lamp
+        // Center quartz lab bench with brewing stand, glowing boiling green acid cauldron & lectern
         for (int dx = -1; dx <= 1; dx++) {
-            level.setBlock(new BlockPos(bx + dx, by + 8, bz - 19), quartz, 2);
-            level.setBlock(new BlockPos(bx + dx, by + 9, bz - 19), consolePanel, 2);
+            level.setBlock(new BlockPos(bx + dx, by + 8, bz - 19), dx == 0 ? limeGlass : quartz, 2);
+            if (dx != 0) level.setBlock(new BlockPos(bx + dx, by + 9, bz - 19), consolePanel, 2);
         }
+        level.setBlock(new BlockPos(bx, by + 7, bz - 19), seaLantern, 2);
+        level.setBlock(new BlockPos(bx, by + 9, bz - 19),
+                Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3), 2);
         level.setBlock(new BlockPos(bx - 1, by + 9, bz - 19), Blocks.BREWING_STAND.defaultBlockState(), 2);
         level.setBlock(new BlockPos(bx + 1, by + 9, bz - 19), Blocks.LECTERN.defaultBlockState(), 2);
         level.setBlock(new BlockPos(bx, by + 10, bz - 20), Blocks.REDSTONE_LAMP.defaultBlockState(), 2);

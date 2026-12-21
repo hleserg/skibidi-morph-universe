@@ -8,6 +8,7 @@ import com.skibidicraft.gmanmorph.portal.CityPortalManager;
 import com.skibidicraft.gmanmorph.portal.LandmarkKind;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
@@ -28,6 +29,7 @@ public class LocationsScreen extends Screen {
 
     private int px, py, pw, ph;
     private Button navBtn;
+    private Button wildSpawnBtn;
 
     private static final LandmarkKind[] FACTION_KINDS = {
             LandmarkKind.CAMERA_BASE, LandmarkKind.TV_BASE,
@@ -153,29 +155,56 @@ public class LocationsScreen extends Screen {
                         }).bounds(rx, y, RESET_W, CARD_H).build());
                 y += CARD_H + CARD_GAP;
             }
-            int bgap = 5;
-            int bw = (innerW - bgap) / 2;
+            int bgap = 4;
+            int bw = (innerW - bgap * 2) / 3;
             for (int i = 0; i < MEME_KINDS.length; i++) {
                 final LandmarkKind k = MEME_KINDS[i];
                 int bx = lx + i * (bw + bgap);
-                int curW = (i == 0) ? bw : (innerW - bw - bgap);
                 this.addRenderableWidget(Button.builder(
                         Component.literal(k.chatColor + Component.translatable(k.langBase() + ".build").getString()), b -> {
                             GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.BUILD_LANDMARK, k.id));
                             this.onClose();
-                        }).bounds(bx, py + 157, curW, 18).build());
+                        }).bounds(bx, py + 157, bw, 18).build());
             }
+            this.addRenderableWidget(Button.builder(
+                    Component.literal("§6" + Component.translatable("gui.gman_morph.give_fun_kit").getString()), b -> {
+                        GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.GIVE_FUN_KIT));
+                        if (minecraft != null) {
+                            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.25f));
+                        }
+                    }).bounds(lx + (bw + bgap) * 2, py + 157, innerW - (bw + bgap) * 2, 18)
+                    .tooltip(Tooltip.create(Component.translatable("gui.gman_morph.give_fun_kit_tip"))).build());
         }
 
-        // HUD Compass Arrow Toggle
+        // Utility & Anti-Lag Control Bar: HUD Arrow | Kill Wild Mobs | Wild Spawns ON/OFF
+        int ugap = 4;
+        int uw = (innerW - ugap * 2) / 3;
         navBtn = this.addRenderableWidget(Button.builder(Component.empty(), b -> {
             boolean on = GManClientState.toggleNavigator();
             updateNavLabel();
             if (minecraft != null) {
                 minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, on ? 1.25f : 0.9f));
             }
-        }).bounds(lx, py + 179, innerW, 18).build());
+        }).bounds(lx, py + 179, uw, 18).build());
         updateNavLabel();
+
+        this.addRenderableWidget(Button.builder(
+                Component.literal("§c" + Component.translatable("gui.gman_morph.clear_wild_short").getString()), b -> {
+                    GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.CLEAR_WILD_MOBS));
+                    if (minecraft != null) {
+                        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+                    }
+                }).bounds(lx + uw + ugap, py + 179, uw, 18)
+                .tooltip(Tooltip.create(Component.translatable("gui.gman_morph.clear_wild_tip"))).build());
+
+        wildSpawnBtn = this.addRenderableWidget(Button.builder(Component.empty(), b -> {
+            GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.TOGGLE_WILD_SPAWNS));
+            if (minecraft != null) {
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.15f));
+            }
+        }).bounds(lx + (uw + ugap) * 2, py + 179, innerW - (uw + ugap) * 2, 18)
+                .tooltip(Tooltip.create(Component.translatable("gui.gman_morph.wild_spawns_tip"))).build());
+        updateWildSpawnLabel();
 
         // Bottom Back button
         this.addRenderableWidget(Button.builder(
@@ -187,7 +216,14 @@ public class LocationsScreen extends Screen {
     private void updateNavLabel() {
         if (navBtn != null) {
             boolean on = GManClientState.isNavigatorEnabled();
-            navBtn.setMessage(Component.translatable(on ? "gui.gman_morph.nav_on" : "gui.gman_morph.nav_off"));
+            navBtn.setMessage(Component.translatable(on ? "gui.gman_morph.nav_short_on" : "gui.gman_morph.nav_short_off"));
+        }
+    }
+
+    private void updateWildSpawnLabel() {
+        if (wildSpawnBtn != null) {
+            boolean off = GManClientState.isWildSpawnsDisabled();
+            wildSpawnBtn.setMessage(Component.translatable(off ? "gui.gman_morph.wild_spawns_short_off" : "gui.gman_morph.wild_spawns_short_on"));
         }
     }
 
@@ -213,6 +249,7 @@ public class LocationsScreen extends Screen {
 
     @Override
     public void render(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {
+        updateWildSpawnLabel();
         this.renderBackground(gg);
         gg.fill(px, py, px + pw, py + ph, PANEL_BG);
         gg.renderOutline(px, py, pw, ph, GOLD);

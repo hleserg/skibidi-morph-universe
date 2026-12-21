@@ -1,7 +1,9 @@
 package com.skibidicraft.gmanmorph.portal;
 
 import com.skibidicraft.gmanmorph.GManMorphMod;
+import com.skibidicraft.gmanmorph.battle.TitanBattleManager;
 import com.skibidicraft.gmanmorph.entity.BaseNpcEntity;
+import com.skibidicraft.gmanmorph.morph.GManAbilities;
 import com.skibidicraft.gmanmorph.morph.GManSounds;
 import com.skibidicraft.gmanmorph.morph.MorphManager;
 import com.skibidicraft.gmanmorph.morph.TitleUtil;
@@ -42,15 +44,23 @@ import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.ITeleporter;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
 public final class CityPortalManager {
     public static final ResourceKey<Level> LOST_CITY_DIM =
             ResourceKey.create(Registries.DIMENSION, new ResourceLocation("lostcities", "lostcity"));
+
+    public static final Set<String> SKIBIDI_NAMESPACES = Set.of(
+            "skibidi_toilet_vit", "dnz_skibiditoiletmod", "skibidi_craft", "fun_mod", "gman_morph"
+    );
 
     private static final long COOLDOWN_MS = 4500L;
 
@@ -69,7 +79,62 @@ public final class CityPortalManager {
         }
         GManNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp),
                 new S2CSyncLocationsPacket(hasCity, data.overworldPortal, owHq, data.cityPortal, cHq,
-                        data.alphaBase, data.alphaInCity, lms));
+                        data.alphaBase, data.alphaInCity, lms, data.disableWildSpawns));
+    }
+
+    public static int clearWildSkibidiMobs(ServerPlayer sp) {
+        if (sp == null || sp.server == null) return 0;
+        int removed = 0;
+        for (ServerLevel sl : sp.server.getAllLevels()) {
+            List<Mob> toDiscard = new ArrayList<>();
+            for (Entity e : sl.getAllEntities()) {
+                if (!(e instanceof Mob m)) continue;
+                if (m instanceof BaseNpcEntity) continue;
+                if (m.getTags().contains(TitanBattleManager.DUMMY_TAG)) continue;
+                if (m.getTags().contains(GManAbilities.ALLY_TAG)) continue;
+                if (m.getTags().contains(TitanBattleManager.BATTLE_TAG)) continue;
+                if (m instanceof TamableAnimal ta && ta.isTame()) continue;
+                ResourceLocation key = ForgeRegistries.ENTITY_TYPES.getKey(m.getType());
+                if (key != null && SKIBIDI_NAMESPACES.contains(key.getNamespace())) {
+                    toDiscard.add(m);
+                }
+            }
+            for (Mob m : toDiscard) {
+                m.discard();
+                removed++;
+            }
+        }
+        if (sp.level() instanceof ServerLevel sl) {
+            sl.playSound(null, sp.getX(), sp.getY(), sp.getZ(),
+                    SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.1f, 1.25f);
+            S2CSpawnEffectPacket.send(sl, EffectKind.SHOCKWAVE_RING,
+                    sp.position().add(0, 0.5, 0), sp.getYRot(), 14.0f, 0x33EEFF, 20);
+        }
+        Component msg = Component.translatable("msg.gman_morph.wild_cleared", removed);
+        sp.sendSystemMessage(msg);
+        sp.displayClientMessage(msg, true);
+        return removed;
+    }
+
+    public static void setWildSpawnsDisabled(ServerPlayer sp, boolean disabled) {
+        if (sp == null || sp.server == null) return;
+        CityPortalSavedData data = CityPortalSavedData.get(sp.server.overworld());
+        data.disableWildSpawns = disabled;
+        data.setDirty();
+        syncLocationsToAll(sp.server);
+        if (sp.level() instanceof ServerLevel sl) {
+            sl.playSound(null, sp.getX(), sp.getY(), sp.getZ(),
+                    SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 1.0f, disabled ? 0.85f : 1.25f);
+        }
+        Component msg = Component.translatable(disabled ? "msg.gman_morph.wild_spawns_off" : "msg.gman_morph.wild_spawns_on");
+        sp.sendSystemMessage(msg);
+        sp.displayClientMessage(msg, true);
+    }
+
+    public static void toggleWildSpawns(ServerPlayer sp) {
+        if (sp == null || sp.server == null) return;
+        CityPortalSavedData data = CityPortalSavedData.get(sp.server.overworld());
+        setWildSpawnsDisabled(sp, !data.disableWildSpawns);
     }
 
     public static void syncLocationsToAll(MinecraftServer server) {

@@ -161,7 +161,7 @@ public final class SkibidiFactionBasesBuilder {
         BlockState endRodUp = Blocks.END_ROD.defaultBlockState().setValue(EndRodBlock.FACING, Direction.UP);
         BlockState air = Blocks.AIR.defaultBlockState();
 
-        clearBox(level, bx, by, bz, -15, 15, 1, 18, -14, 16);
+        clearBox(level, bx, by, bz, -15, 15, 1, 18, -14, 19);
 
         // Foundation & hangar floor with blue/white runway strips
         for (int dx = -14; dx <= 14; dx++) {
@@ -177,14 +177,31 @@ public final class SkibidiFactionBasesBuilder {
                 level.setBlock(new BlockPos(bx + dx, by, bz + dz), floor, 2);
             }
         }
-        // South landing apron
-        for (int dx = -7; dx <= 7; dx++) {
-            for (int dz = 14; dz <= 16; dz++) {
+        // South landing apron + parked Mini Camera Dropship on East apron pad!
+        for (int dx = -10; dx <= 11; dx++) {
+            for (int dz = 14; dz <= 18; dz++) {
                 fillFoundation(level, bx + dx, by - 1, bz + dz, by - 18, deepslateBrick);
-                level.setBlock(new BlockPos(bx + dx, by, bz + dz),
-                        (Math.abs(dx) == 5 && dz == 15) ? lantern : andesite, 2);
+                boolean padMark = (Math.abs(dx) == 5 && dz == 15) || ((dx == 6 || dx == 10) && (dz == 15 || dz == 18));
+                level.setBlock(new BlockPos(bx + dx, by, bz + dz), padMark ? lantern : andesite, 2);
             }
         }
+        // Parked Mini Camera Dropship (dx: +7..+10, dz: +15..+18, dy: 1..3)
+        level.setBlock(new BlockPos(bx + 7, by + 1, bz + 15), ironBars, 3);
+        level.setBlock(new BlockPos(bx + 9, by + 1, bz + 15), ironBars, 3);
+        level.setBlock(new BlockPos(bx + 7, by + 1, bz + 17), ironBars, 3);
+        level.setBlock(new BlockPos(bx + 9, by + 1, bz + 17), ironBars, 3);
+        for (int dx = 7; dx <= 9; dx++) {
+            for (int dz = 15; dz <= 17; dz++) {
+                level.setBlock(new BlockPos(bx + dx, by + 2, bz + dz), (dx == 8 && dz == 17) ? blueGlass : iron, 2);
+            }
+        }
+        level.setBlock(new BlockPos(bx + 6, by + 2, bz + 16), darkBrick, 2);
+        level.setBlock(new BlockPos(bx + 10, by + 2, bz + 16), darkBrick, 2);
+        level.setBlock(new BlockPos(bx + 8, by + 3, bz + 16), quartz, 2);
+        level.setBlock(new BlockPos(bx + 8, by + 3, bz + 17), blueGlass, 2);
+        level.setBlock(new BlockPos(bx + 8, by + 2, bz + 14), lantern, 2);
+        level.setBlock(new BlockPos(bx + 6, by + 2, bz + 17), endRodUp, 2);
+        level.setBlock(new BlockPos(bx + 10, by + 2, bz + 17), endRodUp, 2);
 
         // Walls (white quartz armored panels + cyan bands + deepslate corners)
         for (int dx = -14; dx <= 14; dx++) {
@@ -328,10 +345,16 @@ public final class SkibidiFactionBasesBuilder {
                 level.setBlock(new BlockPos(bx + dx, by, bz + dz), floor, 2);
             }
         }
-        // Warp pad pylons
+        // Warp pad pylons + glowing purple power conduits linking warp pad to Titan TV dock!
         for (int[] pp : new int[][]{{-4, 3}, {4, 3}, {-4, 8}, {4, 8}}) {
             level.setBlock(new BlockPos(bx + pp[0], by + 1, bz + pp[1]), cryObs, 2);
             level.setBlock(new BlockPos(bx + pp[0], by + 2, bz + pp[1]), endRodUp, 2);
+        }
+        for (int dz = -8; dz <= 1; dz++) {
+            level.setBlock(new BlockPos(bx, by - 1, bz + dz), lantern, 2);
+            level.setBlock(new BlockPos(bx, by, bz + dz), (dz % 2 == 0) ? purpleGlass : amethyst, 2);
+            level.setBlock(new BlockPos(bx - 1, by, bz + dz), cryObs, 2);
+            level.setBlock(new BlockPos(bx + 1, by, bz + dz), cryObs, 2);
         }
 
         // Walls with vertical black steel I-beams
@@ -454,10 +477,28 @@ public final class SkibidiFactionBasesBuilder {
                 level.setBlock(new BlockPos(bx + dx, by + 1, bz + dz), (Math.abs(dx) == 6 || dz == -2) ? red : black, 2);
             }
         }
-        // Playable DJ mixing deck (Note blocks + Jukebox)
+        // Playable DJ mixing deck (Note blocks + Jukebox) + glowing disco floor lamps!
         level.setBlock(new BlockPos(bx, by + 2, bz + 1), Blocks.JUKEBOX.defaultBlockState(), 2);
         for (int dx : new int[]{-2, -1, 1, 2}) {
             level.setBlock(new BlockPos(bx + dx, by + 2, bz + 1), noteBlock, 2);
+        }
+        BlockState[] discoGlass = {
+                redGlass,
+                Blocks.MAGENTA_STAINED_GLASS.defaultBlockState(),
+                Blocks.YELLOW_STAINED_GLASS.defaultBlockState(),
+                Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState()
+        };
+        for (int dx = -4; dx <= 4; dx += 2) {
+            for (int dz = 3; dz <= 7; dz += 2) {
+                level.setBlock(new BlockPos(bx + dx, by - 1, bz + dz), lantern, 2);
+                level.setBlock(new BlockPos(bx + dx, by, bz + dz), discoGlass[Math.abs(dx + dz) % discoGlass.length], 2);
+            }
+        }
+        for (int sx : new int[]{-9, 9}) {
+            level.setBlock(new BlockPos(bx + sx, by + 1, bz + 9), redstone, 2);
+            level.setBlock(new BlockPos(bx + sx, by + 2, bz + 9), noteBlock, 2);
+            level.setBlock(new BlockPos(bx + sx, by + 3, bz + 9),
+                    Blocks.END_ROD.defaultBlockState().setValue(EndRodBlock.FACING, Direction.UP), 2);
         }
 
         // Walls

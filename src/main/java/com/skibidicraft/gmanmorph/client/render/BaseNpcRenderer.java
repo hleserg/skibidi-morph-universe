@@ -1,6 +1,7 @@
 package com.skibidicraft.gmanmorph.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.skibidicraft.gmanmorph.client.GManClientState;
 import com.skibidicraft.gmanmorph.entity.BaseNpcEntity;
 import com.skibidicraft.gmanmorph.morph.CharacterDef;
@@ -36,12 +37,56 @@ public class BaseNpcRenderer extends EntityRenderer<BaseNpcEntity> {
             float netHeadYaw = Mth.wrapDegrees(headYaw - bodyYaw);
             float headPitch = Mth.lerp(partialTick, entity.xRotO, entity.getXRot());
 
+            float age = entity.tickCount + partialTick + ((entity.getId() * 11) % 67);
+            String role = entity.getRole();
+            String lk = entity.getLandmarkKey();
+            boolean dancing = entity.getDanceTicks() > 0;
+            boolean speakerRave = "speaker".equals(lk) || "titan_speaker".equals(role);
+
+            poseStack.pushPose();
+            // Lively procedural motion by role & active meme dance state
+            if (dancing || speakerRave) {
+                float speed = dancing ? 0.48f : 0.34f;
+                float bounceAmp = dancing ? 0.24f : 0.12f;
+                float rollAmp = dancing ? 8.5f : 4.0f;
+                float bounce = Math.abs(Mth.sin(age * speed)) * bounceAmp;
+                float roll = Mth.sin(age * (speed * 0.5f)) * rollAmp;
+                poseStack.translate(0.0, bounce, 0.0);
+                poseStack.mulPose(Axis.ZP.rotationDegrees(roll));
+            } else if ("holy_meme".equals(role) || "astro_boss".equals(role)) {
+                float hover = 0.22f * Mth.sin(age * 0.11f) + 0.18f;
+                poseStack.translate(0.0, hover, 0.0);
+                poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.sin(age * 0.06f) * 2.5f));
+            } else if ("ep1_skibidi".equals(role)) {
+                float bob = Math.abs(Mth.sin(age * 0.38f)) * 0.14f;
+                poseStack.translate(0.0, bob, 0.0);
+                poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.sin(age * 0.24f) * 6.5f));
+            } else if ("cathedral".equals(lk) && "assistant".equals(role)) {
+                float bow = Math.max(0.0f, Mth.sin(age * 0.14f)) * 12.0f;
+                poseStack.mulPose(Axis.XP.rotationDegrees(bow));
+            } else if ("secret_agent".equals(role)) {
+                int cycle = ((int) age) % 42;
+                if (cycle < 3) {
+                    float gx = Mth.sin(age * 7.3f) * 0.09f;
+                    float gz = Mth.cos(age * 5.9f) * 0.09f;
+                    poseStack.translate(gx, 0.04f, gz);
+                }
+            } else if ("pov_camera".equals(role)) {
+                float shiver = Mth.sin(age * 0.85f) * 1.4f;
+                poseStack.mulPose(Axis.ZP.rotationDegrees(shiver));
+            } else {
+                // Subtle breathing life even for guards & titans
+                float sway = Mth.sin(age * 0.08f) * 1.5f;
+                poseStack.mulPose(Axis.ZP.rotationDegrees(sway));
+            }
+
             GManMorphAnimatable anim = GManClientState.getAnimatable(entity.getUUID(), def);
-            anim.updateFrom(null, false, false, true, netHeadYaw, headPitch, false);
+            anim.updateForNpc(entity.getPoseTicks() > 0, netHeadYaw, headPitch);
 
             float scale = entity.getVisualHeight() / def.rawHeight;
             GManMorphRenderer renderer = GManClientState.getRenderer(def);
             renderer.renderForPlayer(poseStack, anim, bufferSource, bodyYaw, partialTick, packedLight, scale);
+            poseStack.popPose();
         }
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
     }

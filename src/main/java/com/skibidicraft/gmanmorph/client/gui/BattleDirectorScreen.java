@@ -1,6 +1,7 @@
 package com.skibidicraft.gmanmorph.client.gui;
 
 import com.skibidicraft.gmanmorph.battle.TitanBattleManager;
+import com.skibidicraft.gmanmorph.client.GManClientState;
 import com.skibidicraft.gmanmorph.network.C2SDirectorActionPacket;
 import com.skibidicraft.gmanmorph.network.C2SDirectorActionPacket.Action;
 import com.skibidicraft.gmanmorph.network.GManNetwork;
@@ -8,13 +9,16 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 
 public class BattleDirectorScreen extends Screen {
     private static final int PANEL_BG = 0xEC0D1017;
     private static final int GOLD = 0xFFF5B727;
 
     private int px, py, pw, ph;
+    private Button wildSpawnBtn;
 
     public BattleDirectorScreen() {
         super(Component.translatable("gui.gman_morph.director_title"));
@@ -64,12 +68,16 @@ public class BattleDirectorScreen extends Screen {
                     this.onClose();
                 }).bounds(ix, invY, innerW - (ibW + gap) * 3, 20).build());
 
+        // Bottom utility bar & Anti-Lag Wild Mob Control row
+        int by = py + ph - 24;
+        int antiLagY = by - 22;
+
         // Main grid: 6 Titan Showdown Presets (2 cols x 3 rows, cleanly centered with balanced spacing!)
-        int gridY = invY + 42;
+        int gridY = py + 73;
         int cardGapX = 6;
-        int cardGapY = 8;
+        int cardGapY = 5;
         int cardW = (innerW - cardGapX) / 2;
-        int cardH = Math.max(24, Math.min(34, (py + ph - 34 - gridY - cardGapY * 2) / 3));
+        int cardH = Math.max(22, Math.min(31, (antiLagY - 6 - gridY - cardGapY * 2) / 3));
 
         for (int i = 0; i < TitanBattleManager.PRESETS.length; i++) {
             int col = i % 2;
@@ -86,8 +94,27 @@ public class BattleDirectorScreen extends Screen {
                     .tooltip(Tooltip.create(Component.translatable(tipKey))).build());
         }
 
+        // Anti-Lag Wild Mob Control row: Kill Wild Skibidi Mobs | Wild Spawns ON/OFF
+        int alW = (innerW - gap) / 2;
+        this.addRenderableWidget(Button.builder(
+                Component.literal("§c" + Component.translatable("gui.gman_morph.clear_wild").getString()), b -> {
+                    GManNetwork.CHANNEL.sendToServer(new C2SDirectorActionPacket(Action.CLEAR_WILD_MOBS));
+                    if (minecraft != null) {
+                        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+                    }
+                }).bounds(px + 10, antiLagY, alW, 18)
+                .tooltip(Tooltip.create(Component.translatable("gui.gman_morph.clear_wild_tip"))).build());
+
+        wildSpawnBtn = this.addRenderableWidget(Button.builder(Component.empty(), b -> {
+            GManNetwork.CHANNEL.sendToServer(new C2SDirectorActionPacket(Action.TOGGLE_WILD_SPAWNS));
+            if (minecraft != null) {
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.15f));
+            }
+        }).bounds(px + 10 + alW + gap, antiLagY, innerW - alW - gap, 18)
+                .tooltip(Tooltip.create(Component.translatable("gui.gman_morph.wild_spawns_tip"))).build());
+        updateWildSpawnLabel();
+
         // Bottom utility bar: Random Battle! | Clear | Build HQ | Back
-        int by = py + ph - 26;
         int bw = (innerW - gap * 3) / 4;
         int bx = px + 10;
 
@@ -118,26 +145,35 @@ public class BattleDirectorScreen extends Screen {
                 }).bounds(bx, by, innerW - (bw + gap) * 3, 18).build());
     }
 
+    private void updateWildSpawnLabel() {
+        if (wildSpawnBtn != null) {
+            boolean off = GManClientState.isWildSpawnsDisabled();
+            wildSpawnBtn.setMessage(Component.translatable(off ? "gui.gman_morph.wild_spawns_off" : "gui.gman_morph.wild_spawns_on"));
+        }
+    }
+
     @Override
     public void render(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {
+        updateWildSpawnLabel();
         this.renderBackground(gg);
         gg.fill(px, py, px + pw, py + ph, PANEL_BG);
         gg.renderOutline(px, py, pw, ph, GOLD);
 
         gg.drawCenteredString(this.font, this.title, px + pw / 2, py + 8, 0xFFFFE57F);
         gg.drawString(this.font, Component.translatable("gui.gman_morph.inv_header"), px + 10, py + 25, 0xFFFF6677, true);
-        gg.drawString(this.font, Component.translatable("gui.gman_morph.battles_header"), px + 10, py + 66, 0xFF66CCFF, true);
+        gg.drawString(this.font, Component.translatable("gui.gman_morph.battles_header"), px + 10, py + 62, 0xFF66CCFF, true);
 
         super.render(gg, mouseX, mouseY, partialTick);
 
         // Crisp colored left accent stripe on each of the 6 Titan Showdown cards
         int innerW = pw - 20;
-        int invY = py + 36;
-        int gridY = invY + 42;
+        int by = py + ph - 24;
+        int antiLagY = by - 22;
+        int gridY = py + 73;
         int cardGapX = 6;
-        int cardGapY = 8;
+        int cardGapY = 5;
         int cardW = (innerW - cardGapX) / 2;
-        int cardH = Math.max(24, Math.min(34, (py + ph - 34 - gridY - cardGapY * 2) / 3));
+        int cardH = Math.max(22, Math.min(31, (antiLagY - 6 - gridY - cardGapY * 2) / 3));
         for (int i = 0; i < TitanBattleManager.PRESETS.length; i++) {
             int col = i % 2;
             int row = i / 2;

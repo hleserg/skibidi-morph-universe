@@ -232,6 +232,36 @@ public final class GManCommand {
                     GManAbilities.giveWeaponKit(sp);
                     return 1;
                 }))
+                .then(Commands.literal("fun").executes(ctx -> {
+                    ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                    GManAbilities.giveFunKit(sp);
+                    return 1;
+                }))
+                .then(Commands.literal("clearmobs").executes(ctx -> {
+                    CityPortalManager.clearWildSkibidiMobs(ctx.getSource().getPlayerOrException());
+                    return 1;
+                }))
+                .then(Commands.literal("killwild").executes(ctx -> {
+                    CityPortalManager.clearWildSkibidiMobs(ctx.getSource().getPlayerOrException());
+                    return 1;
+                }))
+                .then(Commands.literal("spawns")
+                        .executes(ctx -> {
+                            CityPortalManager.toggleWildSpawns(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        })
+                        .then(Commands.literal("toggle").executes(ctx -> {
+                            CityPortalManager.toggleWildSpawns(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        }))
+                        .then(Commands.literal("on").executes(ctx -> {
+                            CityPortalManager.setWildSpawnsDisabled(ctx.getSource().getPlayerOrException(), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("off").executes(ctx -> {
+                            CityPortalManager.setWildSpawnsDisabled(ctx.getSource().getPlayerOrException(), true);
+                            return 1;
+                        })))
                 .then(Commands.literal("random").executes(ctx -> {
                     ServerPlayer sp = ctx.getSource().getPlayerOrException();
                     MorphManager.setForm(sp, CharacterRegistry.randomAvailable(RND), true);
