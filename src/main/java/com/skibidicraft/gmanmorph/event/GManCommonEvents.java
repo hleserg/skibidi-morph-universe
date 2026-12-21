@@ -475,13 +475,11 @@ public class GManCommonEvents {
                         player.getZ(), 10, 0.45, 0.45, 0.45, 0.15);
                 sl.playSound(null, player.getX(), player.getY(), player.getZ(),
                         SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 0.85f, 0.9f);
-                if (!player.getAbilities().flying) {
-                    Vec3 dir = player.position().subtract(attacker.position());
-                    double len = Math.hypot(dir.x, dir.z);
-                    if (len > 0.01) {
-                        player.push((dir.x / len) * 0.45, 0.16, (dir.z / len) * 0.45);
-                        player.hurtMarked = true;
-                    }
+                Vec3 dir = player.position().subtract(attacker.position());
+                double len = Math.hypot(dir.x, dir.z);
+                if (len > 0.01) {
+                    player.push((dir.x / len) * 0.75, 0.28, (dir.z / len) * 0.75);
+                    player.hurtMarked = true;
                 }
             }
         }

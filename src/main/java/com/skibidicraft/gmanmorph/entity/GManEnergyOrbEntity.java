@@ -153,6 +153,7 @@ public class GManEnergyOrbEntity extends ThrowableProjectile {
                     e.hurt(livingOwner != null ? sl.damageSources().explosion(this, livingOwner) : sl.damageSources().generic(), 26.0f * scale);
                     Vec3 push = e.position().subtract(pos).normalize().scale(1.3);
                     e.push(push.x, 0.65, push.z);
+                    e.hurtMarked = true;
                     e.setSecondsOnFire(5);
                 }
                 GManSounds.playExplode(sl, pos.x, pos.y, pos.z);
@@ -165,6 +166,7 @@ public class GManEnergyOrbEntity extends ThrowableProjectile {
                     e.hurt(livingOwner != null ? sl.damageSources().explosion(this, livingOwner) : sl.damageSources().magic(), 36.0f * scale);
                     Vec3 push = e.position().subtract(pos).normalize().scale(1.8);
                     e.push(push.x, 0.85, push.z);
+                    e.hurtMarked = true;
                     e.setSecondsOnFire(6);
                     e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 3));
                     e.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 1));
@@ -194,6 +196,7 @@ public class GManEnergyOrbEntity extends ThrowableProjectile {
                     e.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 20, 0));
                     Vec3 pull = pos.subtract(e.position()).normalize().scale(0.6);
                     e.push(pull.x, 0.3, pull.z);
+                    e.hurtMarked = true;
                 }
                 if (breakBlocks) {
                     GManAbilities.breakSphere(sl, spOwner, BlockPos.containing(pos), 2, 5);

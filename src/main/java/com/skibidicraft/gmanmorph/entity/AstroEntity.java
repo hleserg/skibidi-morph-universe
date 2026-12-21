@@ -555,6 +555,7 @@ public class AstroEntity extends Monster implements GeoEntity {
                         e.setSecondsOnFire(4);
                         Vec3 yank = start.subtract(e.position()).normalize().scale(0.85);
                         e.push(yank.x, 0.55, yank.z);
+                        e.hurtMarked = true;
                     }
                     GManSounds.playEmp(sl, end.x, end.y, end.z);
                     primaryCd = scaleCd(isTitan ? 38 : 44);
@@ -612,6 +613,7 @@ public class AstroEntity extends Monster implements GeoEntity {
                         e.hurt(sl.damageSources().explosion(mob, mob), 18.0f);
                         Vec3 push = e.position().subtract(p).normalize().scale(1.5);
                         e.push(push.x, 0.7, push.z);
+                        e.hurtMarked = true;
                     }
                     GManSounds.playExplode(sl, p.x, p.y, p.z);
                     specialCd = scaleCd(135);
@@ -639,6 +641,7 @@ public class AstroEntity extends Monster implements GeoEntity {
                 e.setSecondsOnFire(6);
                 Vec3 push = e.position().subtract(hit).normalize().scale(1.6);
                 e.push(push.x, 0.9, push.z);
+                e.hurtMarked = true;
             }
             sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, hit.x, hit.y + 1.0, hit.z, 2, 1.8, 0.8, 1.8, 0);
             GManSounds.playExplode(sl, hit.x, hit.y, hit.z);
