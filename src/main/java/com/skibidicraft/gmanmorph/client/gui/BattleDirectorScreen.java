@@ -38,6 +38,7 @@ public class BattleDirectorScreen extends Screen {
 
     @Override
     protected void init() {
+        GManNetwork.CHANNEL.sendToServer(new C2SDirectorActionPacket(Action.SIEGE_SYNC));
         pw = Math.min(this.width - 12, 460);
         ph = Math.min(this.height - 10, 232);
         px = (this.width - pw) / 2;
@@ -319,8 +320,8 @@ public class BattleDirectorScreen extends Screen {
         if (restoreBtn != null) {
             int saved = GManClientState.getSiegeSavedBlocks();
             String base = Component.translatable("gui.gman_morph.siege_restore_btn").getString();
-            restoreBtn.setMessage(Component.literal((saved > 0 ? "§a⟲ " : "§7⟲ ") + base + (saved > 0 ? " (" + saved + ")" : "")));
-            restoreBtn.active = saved > 0;
+            restoreBtn.setMessage(Component.literal((saved > 0 ? "§a⟲ " : "§7⟲ ") + base + " (" + saved + ")"));
+            restoreBtn.active = true;
         }
     }
 

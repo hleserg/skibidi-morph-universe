@@ -1,6 +1,7 @@
 package com.skibidicraft.gmanmorph.morph;
 
 import com.skibidicraft.gmanmorph.entity.GManEnergyOrbEntity;
+import com.skibidicraft.gmanmorph.invasion.WorldSiegeManager;
 import com.skibidicraft.gmanmorph.item.GManLaserCannonItem;
 import com.skibidicraft.gmanmorph.item.SkillSlotItem;
 import com.skibidicraft.gmanmorph.network.S2CScreenShakePacket;
@@ -106,6 +107,7 @@ public final class GManAbilities {
     }
 
     public static void breakSphere(ServerLevel sl, @Nullable ServerPlayer player, BlockPos center, int r, int maxDistSq) {
+        boolean recordSiege = WorldSiegeManager.hasActiveSiege(sl);
         int launched = 0;
         for (int dx = -r; dx <= r; dx++) {
             for (int dy = -r; dy <= r; dy++) {
@@ -114,6 +116,9 @@ public final class GManAbilities {
                     BlockPos p = center.offset(dx, dy, dz);
                     BlockState bs = sl.getBlockState(p);
                     if (!bs.isAir() && bs.getFluidState().isEmpty() && bs.getDestroySpeed(sl, p) >= 0 && bs.getDestroySpeed(sl, p) < 50f) {
+                        if (recordSiege) {
+                            WorldSiegeManager.recordSnapshotBlock(sl, p);
+                        }
                         if (launched < 4 && sl.random.nextInt(3) == 0) {
                             // Launch real flying burning debris block!
                             try {

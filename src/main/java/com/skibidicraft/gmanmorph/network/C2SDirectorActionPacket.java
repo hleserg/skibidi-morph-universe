@@ -30,7 +30,8 @@ public class C2SDirectorActionPacket {
         SIEGE_TOGGLE_BLOCKS,
         SIEGE_TOGGLE_REINFORCE,
         SIEGE_BOMBARD,
-        SIEGE_MOVE_ANCHOR
+        SIEGE_MOVE_ANCHOR,
+        SIEGE_SYNC
     }
 
     private final Action action;
@@ -84,6 +85,7 @@ public class C2SDirectorActionPacket {
                 case SIEGE_TOGGLE_REINFORCE -> WorldSiegeManager.toggleReinforcements(sp);
                 case SIEGE_BOMBARD -> WorldSiegeManager.triggerBombardment(sp);
                 case SIEGE_MOVE_ANCHOR -> WorldSiegeManager.moveAnchorNearPlayer(sp);
+                case SIEGE_SYNC -> WorldSiegeManager.syncTo(sp);
             }
         });
         ctx.get().setPacketHandled(true);

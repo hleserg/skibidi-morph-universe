@@ -184,7 +184,6 @@ public final class WorldSiegeManager {
     }
 
     private static final Map<ResourceKey<Level>, DimSiege> SIEGES = new HashMap<>();
-    private static final Map<ResourceKey<Level>, LinkedHashMap<BlockPos, BlockState>> SNAPSHOTS = new HashMap<>();
     private static final List<ActiveRestore> RESTORES = new ArrayList<>();
 
     private static boolean ignorePlayerMode = false;
@@ -209,7 +208,6 @@ public final class WorldSiegeManager {
             ds.bossBar.removeAllPlayers();
         }
         SIEGES.clear();
-        SNAPSHOTS.clear();
         RESTORES.clear();
     }
 
@@ -220,8 +218,7 @@ public final class WorldSiegeManager {
         int a = ds == null ? 0 : ds.units.get(SiegeFaction.ASTRO).size();
         int al = ds == null ? 0 : ds.units.get(SiegeFaction.ALLIANCE).size();
         int sk = ds == null ? 0 : ds.units.get(SiegeFaction.SKIBIDI).size();
-        LinkedHashMap<BlockPos, BlockState> snap = SNAPSHOTS.get(sl.dimension());
-        int saved = snap == null ? 0 : snap.size();
+        int saved = WorldSiegeSavedData.get(sl).size();
         GManNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp),
                 new S2CSyncSiegePacket(mask, a, al, sk, saved, ignorePlayerMode, breakWorldEnabled, reinforcementsEnabled));
     }
@@ -577,17 +574,16 @@ public final class WorldSiegeManager {
 
     public static void recordSnapshotBlock(ServerLevel sl, BlockPos pos) {
         if (isProtectedBaseBlock(sl, pos)) return;
-        LinkedHashMap<BlockPos, BlockState> snap = SNAPSHOTS.computeIfAbsent(sl.dimension(), k -> new LinkedHashMap<>());
-        if (snap.size() >= MAX_SNAPSHOT_BLOCKS) return;
-        BlockPos imm = pos.immutable();
-        if (!snap.containsKey(imm)) {
-            snap.put(imm, sl.getBlockState(imm));
+        WorldSiegeSavedData data = WorldSiegeSavedData.get(sl);
+        boolean first = data.size() == 0;
+        if (data.record(pos, sl.getBlockState(pos)) && first) {
+            syncLevel(sl);
         }
     }
 
     public static void restoreWorld(ServerPlayer sp) {
         if (!(sp.level() instanceof ServerLevel sl)) return;
-        LinkedHashMap<BlockPos, BlockState> snap = SNAPSHOTS.remove(sl.dimension());
+        LinkedHashMap<BlockPos, BlockState> snap = WorldSiegeSavedData.get(sl).takeAll();
         if (snap == null || snap.isEmpty()) {
             sp.displayClientMessage(Component.translatable("msg.gman_morph.siege_no_snapshot"), true);
             syncLevel(sl);
@@ -622,7 +618,8 @@ public final class WorldSiegeManager {
             int end = total * (job.step + 1) / RESTORE_STEPS;
             for (int i = start; i < end; i++) {
                 RestoreEntry re = job.entries.get(i);
-                if (sl.hasChunk(re.pos.getX() >> 4, re.pos.getZ() >> 4)) {
+                if (sl.isInWorldBounds(re.pos)) {
+                    sl.getChunk(re.pos.getX() >> 4, re.pos.getZ() >> 4);
                     sl.setBlock(re.pos, re.state, 2);
                 }
             }
@@ -897,8 +894,7 @@ public final class WorldSiegeManager {
         ds.syncTimer--;
         if (ds.syncTimer <= 0) {
             ds.syncTimer = 20;
-            LinkedHashMap<BlockPos, BlockState> snap = SNAPSHOTS.get(sl.dimension());
-            int saved = snap == null ? 0 : snap.size();
+            int saved = WorldSiegeSavedData.get(sl).size();
             StringBuilder title = new StringBuilder();
             for (SiegeFaction f : ds.active) {
                 if (title.length() > 0) title.append(" §7| ");
