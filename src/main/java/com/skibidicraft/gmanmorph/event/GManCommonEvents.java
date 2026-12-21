@@ -5,9 +5,11 @@ import com.skibidicraft.gmanmorph.command.GManCommand;
 import com.skibidicraft.gmanmorph.entity.BaseNpcEntity;
 import com.skibidicraft.gmanmorph.invasion.InvasionManager;
 import com.skibidicraft.gmanmorph.morph.*;
+import com.skibidicraft.gmanmorph.nuke.NukeMissileManager;
 import com.skibidicraft.gmanmorph.portal.CityPortalManager;
 import com.skibidicraft.gmanmorph.portal.CityPortalSavedData;
 import com.skibidicraft.gmanmorph.portal.LandmarkKind;
+import com.skibidicraft.gmanmorph.portal.SovietMissileBaseBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -122,6 +124,7 @@ public class GManCommonEvents {
     public void onServerStopped(ServerStoppedEvent event) {
         InvasionManager.clearAll();
         TitanBattleManager.clearAll();
+        NukeMissileManager.clearAll();
         DUMMY_DPS.clear();
         MorphManager.clearServer();
     }
@@ -131,6 +134,7 @@ public class GManCommonEvents {
         if (event.phase == TickEvent.Phase.END && event.level instanceof ServerLevel sl) {
             InvasionManager.tickServerLevel(sl);
             TitanBattleManager.tickServerLevel(sl);
+            NukeMissileManager.tickServerLevel(sl);
             if (sl.getGameTime() % 20 == 0 && !DUMMY_DPS.isEmpty()) {
                 long now = System.currentTimeMillis();
                 Iterator<Map.Entry<UUID, DummyStats>> it = DUMMY_DPS.entrySet().iterator();
@@ -243,7 +247,8 @@ public class GManCommonEvents {
         BlockPos pos = event.getPos();
         Block block = sl.getBlockState(pos).getBlock();
         if (block != Blocks.LEVER && block != Blocks.BELL && block != Blocks.JUKEBOX
-                && block != Blocks.NOTE_BLOCK && block != Blocks.WATER_CAULDRON && block != Blocks.TRIPWIRE_HOOK) {
+                && block != Blocks.NOTE_BLOCK && block != Blocks.WATER_CAULDRON && block != Blocks.TRIPWIRE_HOOK
+                && block != Blocks.STONE_BUTTON) {
             return;
         }
 
@@ -254,6 +259,22 @@ public class GManCommonEvents {
         boolean inCity = sl.dimension().equals(CityPortalManager.LOST_CITY_DIM);
         boolean inOw = sl.dimension().equals(Level.OVERWORLD);
         if (!inCity && !inOw) return;
+
+        // 0. Soviet ICBM Base physical red Launch Button & Silo Hatch Lever!
+        if (block == Blocks.STONE_BUTTON || block == Blocks.LEVER) {
+            CityPortalSavedData.LandmarkRecord sov = data.landmarks.get(LandmarkKind.SOVIET_SILO.id);
+            if (sov != null && (sov.inCity ? inCity : inOw) && pos.distSqr(sov.pos) <= 16.0 * 16.0) {
+                sp.getPersistentData().putLong("gman_gizmo_cd_ms", now + 1500L);
+                if (block == Blocks.STONE_BUTTON) {
+                    NukeMissileManager.launchFromSilo(sp, pos, NukeMissileManager.Warhead.TSAR_BOMBA, 95, 0, true);
+                } else {
+                    boolean open = SovietMissileBaseBuilder.toggleSiloHatch(sl, sov.pos);
+                    sp.displayClientMessage(Component.translatable(
+                            open ? "msg.gman_morph.silo_hatch_open" : "msg.gman_morph.silo_hatch_closed"), true);
+                }
+                return;
+            }
+        }
 
         // 1. Saint Skibidi Cathedral Altar Lever & Bell Flush Meme!
         if (block == Blocks.LEVER || block == Blocks.BELL) {

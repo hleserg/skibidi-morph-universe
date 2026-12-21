@@ -359,6 +359,12 @@ public class BaseNpcEntity extends Mob {
             GManSounds.playAstroHum(sl, this.getX(), this.getY() + 2.0, this.getZ(), this.random.nextInt(3), 0.65f);
             triggerPose(30);
             ambientCooldown = 155 + rnd;
+        } else if ("soviet_officer".equals(role)) {
+            GManSounds.playScientist(sl, this.getX(), this.getY() + 1.5, this.getZ(), 0.55f);
+            triggerPose(28);
+            ambientCooldown = 210 + rnd;
+        } else if ("soviet_guard".equals(role)) {
+            ambientCooldown = 230 + rnd;
         } else {
             ambientCooldown = 240 + rnd;
         }
@@ -483,6 +489,17 @@ public class BaseNpcEntity extends Mob {
                             this.position().add(0, 1.2, 0), sp.getYRot(), 3.6f, 0x33FF66, 20);
                     sp.displayClientMessage(Component.translatable("msg.gman_morph.meme_secret_agent"), true);
                 }
+            } else if ("soviet_officer".equals(role)) {
+                GManSounds.playSovietSiren(sl, this.position(), 0);
+                triggerPose(40);
+                if (sp.isShiftKeyDown()) {
+                    com.skibidicraft.gmanmorph.nuke.NukeMissileManager.giveObserverKit(sp);
+                } else {
+                    sp.displayClientMessage(Component.translatable("msg.gman_morph.soviet_officer_line"), true);
+                }
+            } else if ("soviet_guard".equals(role)) {
+                triggerPose(30);
+                sp.displayClientMessage(Component.translatable("msg.gman_morph.soviet_guard_line"), true);
             } else if ("scientist".equals(role)) {
                 GManSounds.playScientist(sl, this.getX(), this.getY() + 1.5, this.getZ(), 0.9f);
                 triggerPose(35);

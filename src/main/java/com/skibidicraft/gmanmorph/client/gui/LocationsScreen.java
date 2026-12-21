@@ -36,7 +36,7 @@ public class LocationsScreen extends Screen {
             LandmarkKind.SPEAKER_BASE, LandmarkKind.ASTRO_CITADEL
     };
     private static final LandmarkKind[] MEME_KINDS = {
-            LandmarkKind.SKIBIDI_CATHEDRAL, LandmarkKind.EP1_BATHROOM
+            LandmarkKind.SOVIET_SILO, LandmarkKind.SKIBIDI_CATHEDRAL, LandmarkKind.EP1_BATHROOM
     };
 
     public LocationsScreen() {
@@ -155,8 +155,8 @@ public class LocationsScreen extends Screen {
                         }).bounds(rx, y, RESET_W, CARD_H).build());
                 y += CARD_H + CARD_GAP;
             }
-            int bgap = 4;
-            int bw = (innerW - bgap * 2) / 3;
+            int bgap = 3;
+            int bw = (innerW - bgap * 3) / 4;
             for (int i = 0; i < MEME_KINDS.length; i++) {
                 final LandmarkKind k = MEME_KINDS[i];
                 int bx = lx + i * (bw + bgap);
@@ -167,12 +167,12 @@ public class LocationsScreen extends Screen {
                         }).bounds(bx, py + 157, bw, 18).build());
             }
             this.addRenderableWidget(Button.builder(
-                    Component.literal("§6" + Component.translatable("gui.gman_morph.give_fun_kit").getString()), b -> {
+                    Component.literal("§6" + Component.translatable("gui.gman_morph.give_fun_kit_short").getString()), b -> {
                         GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.GIVE_FUN_KIT));
                         if (minecraft != null) {
                             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.25f));
                         }
-                    }).bounds(lx + (bw + bgap) * 2, py + 157, innerW - (bw + bgap) * 2, 18)
+                    }).bounds(lx + (bw + bgap) * 3, py + 157, innerW - (bw + bgap) * 3, 18)
                     .tooltip(Tooltip.create(Component.translatable("gui.gman_morph.give_fun_kit_tip"))).build());
         }
 
@@ -316,23 +316,17 @@ public class LocationsScreen extends Screen {
                 String sub = coordHint(pos, sameDim, k.langBase() + ".sub");
                 drawCardOverlay(gg, lx, y + i * (CARD_H + CARD_GAP), cardCenterX, maxW, 0xFF000000 | k.colorRgb, title, sub);
             }
-            // Secret tips box in the open space below the 2 meme cards
-            int tipY = py + 98;
-            int tipH = 54;
+            // Compact tip box cleanly below the 3 cards (above the build row at py+157!)
+            int tipY = py + 128;
+            int tipH = 26;
             gg.fill(lx, tipY, lx + innerW, tipY + tipH, 0xD0141A24);
-            gg.renderOutline(lx, tipY, innerW, tipH, 0xFF3E556B);
-            gg.drawCenteredString(this.font, Component.translatable("gui.gman_morph.meme_tips_title"), px + pw / 2, tipY + 6, 0xFFFFE57F);
-            String[] lines = {
-                    Component.translatable("gui.gman_morph.meme_tip_1").getString(),
-                    Component.translatable("gui.gman_morph.meme_tip_2").getString(),
-                    Component.translatable("gui.gman_morph.meme_tip_3").getString()
-            };
-            for (int i = 0; i < lines.length; i++) {
-                String line = this.font.width(lines[i]) > innerW - 14
-                        ? this.font.plainSubstrByWidth(lines[i], innerW - 18) + ".."
-                        : lines[i];
-                gg.drawCenteredString(this.font, line, px + pw / 2, tipY + 19 + i * 11, 0xFFC5D6E8);
+            gg.renderOutline(lx, tipY, innerW, tipH, 0xFF5C3A3A);
+            gg.drawCenteredString(this.font, Component.translatable("gui.gman_morph.meme_tips_title"), px + pw / 2, tipY + 4, 0xFFFFE57F);
+            String tipLine = Component.translatable("gui.gman_morph.meme_tip_soviet").getString();
+            if (this.font.width(tipLine) > innerW - 14) {
+                tipLine = this.font.plainSubstrByWidth(tipLine, innerW - 18) + "..";
             }
+            gg.drawCenteredString(this.font, tipLine, px + pw / 2, tipY + 14, 0xFFFFC5B0);
         }
     }
 

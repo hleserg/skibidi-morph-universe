@@ -43,6 +43,11 @@ public final class ModItems {
     public static final RegistryObject<Item> GOLDEN_PLUNGER = ITEMS.register("golden_plunger", GoldenPlungerItem::new);
     public static final RegistryObject<Item> SKIBIDI_BOOMBOX = ITEMS.register("skibidi_boombox", SkibidiBoomboxItem::new);
 
+    // v3.10: Soviet ICBM Launch Console & Nuclear Briefcase ("Cheget")
+    public static final RegistryObject<Item> NUKE_CONSOLE_ITEM = ITEMS.register("nuke_console",
+            () -> new BlockItem(ModBlocks.NUKE_CONSOLE.get(), new Item.Properties()));
+    public static final RegistryObject<Item> NUKE_BRIEFCASE = ITEMS.register("nuke_briefcase", NukeBriefcaseItem::new);
+
     public static final RegistryObject<Item> ASTRO_INTERCEPTOR_SPAWN_EGG = ITEMS.register("astro_interceptor_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.ASTRO_INTERCEPTOR, AstroKind.INTERCEPTOR.eggPrimary, AstroKind.INTERCEPTOR.eggSecondary, new Item.Properties()));
     public static final RegistryObject<Item> ASTRO_OBLITERATOR_SPAWN_EGG = ITEMS.register("astro_obliterator_spawn_egg",

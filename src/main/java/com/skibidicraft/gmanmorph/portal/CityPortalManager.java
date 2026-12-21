@@ -637,6 +637,7 @@ public final class CityPortalManager {
             case ASTRO_CITADEL -> SkibidiFactionBasesBuilder.buildAstroCitadel(level, pos, buildGen);
             case SKIBIDI_CATHEDRAL -> SkibidiMemeLandmarksBuilder.buildCathedral(level, pos, buildGen);
             case EP1_BATHROOM -> SkibidiMemeLandmarksBuilder.buildEp1Bathroom(level, pos, buildGen);
+            case SOVIET_SILO -> SovietMissileBaseBuilder.buildSovietBase(level, pos, buildGen);
         }
     }
 

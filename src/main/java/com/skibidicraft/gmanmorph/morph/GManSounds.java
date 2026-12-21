@@ -1,11 +1,14 @@
 package com.skibidicraft.gmanmorph.morph;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 
 public final class GManSounds {
@@ -219,5 +222,38 @@ public final class GManSounds {
         };
         SoundEvent ev = resolve(pick, SoundEvents.ENDERMAN_TELEPORT);
         playAmbient(level, x, y, z, ev, vol, 0.9f);
+    }
+
+    // --- Soviet ICBM Base & Nuclear Detonation Audio (audible from observation bunker!) ---
+
+    public static void playToNearbyPlayers(ServerLevel sl, Vec3 origin, double maxDist,
+                                           SoundEvent sound, float maxVol, float pitch) {
+        for (ServerPlayer p : sl.players()) {
+            double dist = p.position().distanceTo(origin);
+            if (dist <= maxDist) {
+                float vol = Math.max(0.28f, maxVol * (1.0f - (float) (dist / maxDist) * 0.65f));
+                sl.playSound(null, p.getX(), p.getY(), p.getZ(), sound, SoundSource.MASTER, vol, pitch);
+            }
+        }
+    }
+
+    public static void playSovietSiren(ServerLevel sl, Vec3 origin, int step) {
+        float pitch = (step % 2 == 0) ? 0.68f : 0.88f;
+        playToNearbyPlayers(sl, origin, 190.0, SoundEvents.RAID_HORN.value(), 0.95f, pitch);
+        playToNearbyPlayers(sl, origin, 160.0, SoundEvents.NOTE_BLOCK_PLING.value(), 0.75f, 1.35f + (step == 4 ? 0.35f : 0.0f));
+    }
+
+    public static void playMissileLiftoff(ServerLevel sl, Vec3 origin) {
+        playToNearbyPlayers(sl, origin, 220.0, SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.25f, 0.55f);
+        playToNearbyPlayers(sl, origin, 220.0, SoundEvents.WARDEN_SONIC_BOOM, 1.15f, 0.62f);
+        playToNearbyPlayers(sl, origin, 220.0, SoundEvents.BLAZE_SHOOT, 0.9f, 0.5f);
+    }
+
+    public static void playNukeDetonation(ServerLevel sl, Vec3 origin) {
+        SoundEvent boom = resolve(VIT_EXPLODE, SoundEvents.GENERIC_EXPLODE);
+        playToNearbyPlayers(sl, origin, 300.0, boom, 1.6f, 0.52f);
+        playToNearbyPlayers(sl, origin, 300.0, SoundEvents.GENERIC_EXPLODE, 1.45f, 0.45f);
+        playToNearbyPlayers(sl, origin, 300.0, SoundEvents.WITHER_SPAWN, 1.15f, 0.55f);
+        playToNearbyPlayers(sl, origin, 300.0, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.25f, 0.6f);
     }
 }

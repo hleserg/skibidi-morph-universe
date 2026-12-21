@@ -3,6 +3,7 @@ package com.skibidicraft.gmanmorph.client;
 import com.skibidicraft.gmanmorph.block.AlphaTvBlock;
 import com.skibidicraft.gmanmorph.block.CityPortalBlock;
 import com.skibidicraft.gmanmorph.block.CommandTerminalBlock;
+import com.skibidicraft.gmanmorph.block.NukeConsoleBlock;
 import com.skibidicraft.gmanmorph.client.gui.GManMorphScreen;
 import com.skibidicraft.gmanmorph.client.gui.RadialWheelScreen;
 import com.skibidicraft.gmanmorph.client.render.FirstPersonMorphRenderer;
@@ -113,6 +114,7 @@ public class GManClientEvents {
         BlockState bs = mc.level.getBlockState(bhr.getBlockPos());
         Block b = bs.getBlock();
         return b instanceof CommandTerminalBlock || b instanceof CityPortalBlock || b instanceof AlphaTvBlock
+                || b instanceof NukeConsoleBlock
                 || b instanceof DoorBlock || b instanceof TrapDoorBlock || b instanceof FenceGateBlock
                 || b instanceof ButtonBlock || b instanceof LeverBlock || b instanceof CraftingTableBlock
                 || b instanceof BedBlock || b instanceof AnvilBlock || b instanceof EnchantmentTableBlock;

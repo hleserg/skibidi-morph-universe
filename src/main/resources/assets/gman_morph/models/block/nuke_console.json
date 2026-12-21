@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "gman_morph:block/nuke_console_top",
+    "front": "gman_morph:block/nuke_console_front",
+    "side": "gman_morph:block/nuke_console_side"
+  }
+}

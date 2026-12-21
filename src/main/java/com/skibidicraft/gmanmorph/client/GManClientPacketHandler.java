@@ -2,6 +2,7 @@ package com.skibidicraft.gmanmorph.client;
 
 import com.skibidicraft.gmanmorph.client.gui.BattleDirectorScreen;
 import com.skibidicraft.gmanmorph.client.gui.GManMorphScreen;
+import com.skibidicraft.gmanmorph.client.gui.NukeLaunchScreen;
 import com.skibidicraft.gmanmorph.client.render.GManVisualEffects;
 import com.skibidicraft.gmanmorph.morph.MorphManager;
 import com.skibidicraft.gmanmorph.morph.MorphState;
@@ -9,6 +10,7 @@ import com.skibidicraft.gmanmorph.network.S2CScreenShakePacket;
 import com.skibidicraft.gmanmorph.network.S2CSpawnEffectPacket;
 import com.skibidicraft.gmanmorph.network.S2CSyncLocationsPacket;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.Objects;
@@ -62,5 +64,12 @@ public final class GManClientPacketHandler {
         GManClientState.setLocations(pkt.hasLostCityDim,
                 pkt.overworldPortal, pkt.overworldHq, pkt.cityPortal, pkt.cityHq,
                 pkt.alphaBase, pkt.alphaInCity, pkt.landmarks, pkt.disableWildSpawns);
+    }
+
+    public static void handleOpenNukeConsole(BlockPos pos) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) {
+            mc.setScreen(new NukeLaunchScreen(pos));
+        }
     }
 }

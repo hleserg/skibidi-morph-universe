@@ -74,6 +74,13 @@ public class BaseNpcRenderer extends EntityRenderer<BaseNpcEntity> {
             } else if ("pov_camera".equals(role)) {
                 float shiver = Mth.sin(age * 0.85f) * 1.4f;
                 poseStack.mulPose(Axis.ZP.rotationDegrees(shiver));
+            } else if ("soviet_officer".equals(role)) {
+                float check = Mth.sin(age * 0.14f) * 3.5f;
+                poseStack.mulPose(Axis.XP.rotationDegrees(check));
+            } else if ("soviet_guard".equals(role)) {
+                float march = Math.abs(Mth.sin(age * 0.18f)) * 0.06f;
+                poseStack.translate(0.0, march, 0.0);
+                poseStack.mulPose(Axis.YP.rotationDegrees(Mth.sin(age * 0.05f) * 14.0f));
             } else {
                 // Subtle breathing life even for guards & titans
                 float sway = Mth.sin(age * 0.08f) * 1.5f;

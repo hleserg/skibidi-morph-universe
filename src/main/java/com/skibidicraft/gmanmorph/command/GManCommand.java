@@ -237,6 +237,50 @@ public final class GManCommand {
                     GManAbilities.giveFunKit(sp);
                     return 1;
                 }))
+                .then(Commands.literal("soviet").executes(ctx -> {
+                    CityPortalManager.teleportToLandmark(ctx.getSource().getPlayerOrException(), LandmarkKind.SOVIET_SILO);
+                    return 1;
+                }))
+                .then(Commands.literal("nuke")
+                        .executes(ctx -> {
+                            ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                            com.skibidicraft.gmanmorph.nuke.NukeMissileManager.launchFromSilo(
+                                    sp, sp.blockPosition(), com.skibidicraft.gmanmorph.nuke.NukeMissileManager.Warhead.TSAR_BOMBA,
+                                    95, 0, true);
+                            return 1;
+                        })
+                        .then(Commands.literal("tsar").executes(ctx -> {
+                            ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                            com.skibidicraft.gmanmorph.nuke.NukeMissileManager.launchFromSilo(
+                                    sp, sp.blockPosition(), com.skibidicraft.gmanmorph.nuke.NukeMissileManager.Warhead.TSAR_BOMBA,
+                                    95, 3, true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("tactical").executes(ctx -> {
+                            ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                            com.skibidicraft.gmanmorph.nuke.NukeMissileManager.launchFromSilo(
+                                    sp, sp.blockPosition(), com.skibidicraft.gmanmorph.nuke.NukeMissileManager.Warhead.TACTICAL,
+                                    85, 3, true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("plasma").executes(ctx -> {
+                            ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                            com.skibidicraft.gmanmorph.nuke.NukeMissileManager.launchFromSilo(
+                                    sp, sp.blockPosition(), com.skibidicraft.gmanmorph.nuke.NukeMissileManager.Warhead.PLASMA,
+                                    95, 3, true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("salvo").executes(ctx -> {
+                            ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                            com.skibidicraft.gmanmorph.nuke.NukeMissileManager.launchFromSilo(
+                                    sp, sp.blockPosition(), com.skibidicraft.gmanmorph.nuke.NukeMissileManager.Warhead.SALVO_3,
+                                    95, 3, true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("briefcase").executes(ctx -> {
+                            com.skibidicraft.gmanmorph.nuke.NukeMissileManager.giveObserverKit(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        })))
                 .then(Commands.literal("clearmobs").executes(ctx -> {
                     CityPortalManager.clearWildSkibidiMobs(ctx.getSource().getPlayerOrException());
                     return 1;
