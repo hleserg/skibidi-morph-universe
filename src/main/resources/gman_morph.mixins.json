@@ -4,6 +4,10 @@
   "package": "com.skibidicraft.gmanmorph.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "gman_morph.refmap.json",
+  "mixins": [
+    "LivingEntitySiegeMixin",
+    "MeleeAttackGoalSiegeMixin"
+  ],
   "client": [
     "CameraMixin",
     "InventoryScreenMixin"

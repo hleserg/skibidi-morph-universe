@@ -2,6 +2,7 @@ package com.skibidicraft.gmanmorph.event;
 
 import com.skibidicraft.gmanmorph.battle.TitanBattleManager;
 import com.skibidicraft.gmanmorph.command.GManCommand;
+import com.skibidicraft.gmanmorph.entity.AstroEntity;
 import com.skibidicraft.gmanmorph.entity.BaseNpcEntity;
 import com.skibidicraft.gmanmorph.invasion.InvasionManager;
 import com.skibidicraft.gmanmorph.invasion.WorldSiegeManager;
@@ -464,10 +465,25 @@ public class GManCommonEvents {
     public void onLivingAttack(LivingAttackEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
         if (event.getSource().getEntity() instanceof Mob attacker
-                && attacker.getTags().contains(WorldSiegeManager.SIEGE_TAG)
-                && WorldSiegeManager.shouldIgnorePlayer(attacker, player)) {
-            event.setCanceled(true);
-            return;
+                && attacker.getTags().contains(WorldSiegeManager.SIEGE_TAG)) {
+            if (WorldSiegeManager.shouldIgnorePlayer(attacker, player)) {
+                event.setCanceled(true);
+                return;
+            }
+            if (player.isCreative() && player.level() instanceof ServerLevel sl && !(attacker instanceof AstroEntity)) {
+                sl.sendParticles(ParticleTypes.CRIT, player.getX(), player.getY() + player.getBbHeight() * 0.5,
+                        player.getZ(), 10, 0.45, 0.45, 0.45, 0.15);
+                sl.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 0.85f, 0.9f);
+                if (!player.getAbilities().flying) {
+                    Vec3 dir = player.position().subtract(attacker.position());
+                    double len = Math.hypot(dir.x, dir.z);
+                    if (len > 0.01) {
+                        player.push((dir.x / len) * 0.45, 0.16, (dir.z / len) * 0.45);
+                        player.hurtMarked = true;
+                    }
+                }
+            }
         }
         MorphState state = MorphManager.get(player);
         CharacterDef def = state.def();

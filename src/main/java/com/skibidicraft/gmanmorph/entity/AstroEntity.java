@@ -321,10 +321,12 @@ public class AstroEntity extends Monster implements GeoEntity {
 
     private boolean isValidPlayerTarget(LivingEntity ent) {
         if (!(ent instanceof Player p)) return false;
-        if (p.isCreative() || p.isSpectator() || !p.isAlive()) return false;
-        if (this.getTags().contains(WorldSiegeManager.SIEGE_TAG) && WorldSiegeManager.shouldIgnorePlayer(this, p)) {
-            return false;
+        if (p.isSpectator() || !p.isAlive()) return false;
+        if (this.getTags().contains(WorldSiegeManager.SIEGE_TAG)) {
+            if (WorldSiegeManager.shouldIgnorePlayer(this, p)) return false;
+            return !isFriendlyTo(p);
         }
+        if (p.isCreative()) return false;
         return !isFriendlyTo(p);
     }
 

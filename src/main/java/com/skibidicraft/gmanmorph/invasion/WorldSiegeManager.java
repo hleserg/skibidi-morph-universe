@@ -251,7 +251,7 @@ public final class WorldSiegeManager {
      */
     public static boolean shouldIgnorePlayer(Mob mob, Player player) {
         if (!mob.getTags().contains(SIEGE_TAG)) return false;
-        if (player.isCreative() || player.isSpectator()) return true;
+        if (player.isSpectator()) return true;
         if (ignorePlayerMode) return true;
 
         SiegeFaction mf = SiegeFaction.fromMob(mob);
@@ -279,6 +279,13 @@ public final class WorldSiegeManager {
         double maxHoriz = engaged ? 52.0 : 42.0;
         if (hDistSq > maxHoriz * maxHoriz) return true;
         return false;
+    }
+
+    /** Returns TRUE when a siege mob is allowed to target/attack an immortal Creative player. */
+    public static boolean canSiegeAttackCreative(Mob mob, Player player) {
+        if (!player.isCreative() || player.isSpectator() || !player.isAlive()) return false;
+        if (!mob.getTags().contains(SIEGE_TAG)) return false;
+        return !shouldIgnorePlayer(mob, player);
     }
 
     /** Prevents friendly fire, protects base NPCs, pets, dummy, player squad, and respected players. */
@@ -325,9 +332,6 @@ public final class WorldSiegeManager {
         }
         sp.displayClientMessage(Component.translatable(
                 ignorePlayerMode ? "msg.gman_morph.siege_player_safe" : "msg.gman_morph.siege_player_faction"), true);
-        if (!ignorePlayerMode && sp.isCreative()) {
-            sp.sendSystemMessage(Component.translatable("msg.gman_morph.siege_creative_hint"));
-        }
     }
 
     public static void setIgnorePlayer(ServerPlayer sp, boolean safe) {
@@ -400,9 +404,6 @@ public final class WorldSiegeManager {
         ds.active.add(faction);
         spawnFactionSquad(sl, ds, faction, 8);
         announceArrival(sl, ds, faction);
-        if (!ignorePlayerMode && sp.isCreative()) {
-            sp.sendSystemMessage(Component.translatable("msg.gman_morph.siege_creative_hint"));
-        }
         syncLevel(sl);
     }
 
@@ -426,9 +427,6 @@ public final class WorldSiegeManager {
                 p.sendSystemMessage(Component.translatable("msg.gman_morph.siege_total_started",
                         ds.anchor.getX(), ds.anchor.getZ()));
             }
-        }
-        if (!ignorePlayerMode && sp.isCreative()) {
-            sp.sendSystemMessage(Component.translatable("msg.gman_morph.siege_creative_hint"));
         }
         syncLevel(sl);
     }
