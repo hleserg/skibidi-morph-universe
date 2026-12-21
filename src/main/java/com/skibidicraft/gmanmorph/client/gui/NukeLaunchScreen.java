@@ -6,6 +6,7 @@ import com.skibidicraft.gmanmorph.network.GManNetwork;
 import com.skibidicraft.gmanmorph.nuke.NukeMissileManager.Warhead;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
@@ -110,9 +111,10 @@ public class NukeLaunchScreen extends Screen {
                     }).bounds(bx, r3Y, curW, 18).build());
         }
 
-        // Row 4: Utility (Craters ON/OFF | Reload Silo | Briefcase + Spyglass)
+        // Row 4: Utility (Craters ON/OFF | Heal Craters | Reload Silo | Briefcase + Spyglass)
         int r4Y = r3Y + 24;
-        int w4 = (innerW - gap * 2) / 3;
+        int ugap = 3;
+        int w4 = (innerW - ugap * 3) / 4;
         craterBtn = this.addRenderableWidget(Button.builder(Component.empty(), b -> {
             craterMode = !craterMode;
             updateCraterLabel();
@@ -121,18 +123,27 @@ public class NukeLaunchScreen extends Screen {
         updateCraterLabel();
 
         this.addRenderableWidget(Button.builder(
+                Component.literal("§a" + Component.translatable("gui.gman_morph.nuke_heal").getString()), b -> {
+                    GManNetwork.CHANNEL.sendToServer(new C2SNukeActionPacket(
+                            Action.HEAL_CRATERS, consolePos, selectedWarhead, DISTANCES[selectedDistIdx], selectedDirIdx, craterMode));
+                    playClick(1.25f);
+                    this.onClose();
+                }).bounds(lx + w4 + ugap, r4Y, w4, 18)
+                .tooltip(Tooltip.create(Component.translatable("gui.gman_morph.nuke_heal_tip"))).build());
+
+        this.addRenderableWidget(Button.builder(
                 Component.literal("§e" + Component.translatable("gui.gman_morph.nuke_reload").getString()), b -> {
                     GManNetwork.CHANNEL.sendToServer(new C2SNukeActionPacket(
                             Action.RELOAD_SILO, consolePos, selectedWarhead, DISTANCES[selectedDistIdx], selectedDirIdx, craterMode));
                     playClick(0.95f);
-                }).bounds(lx + w4 + gap, r4Y, w4, 18).build());
+                }).bounds(lx + (w4 + ugap) * 2, r4Y, w4, 18).build());
 
         this.addRenderableWidget(Button.builder(
                 Component.literal("§6" + Component.translatable("gui.gman_morph.nuke_kit").getString()), b -> {
                     GManNetwork.CHANNEL.sendToServer(new C2SNukeActionPacket(
                             Action.GIVE_BRIEFCASE, consolePos, selectedWarhead, DISTANCES[selectedDistIdx], selectedDirIdx, craterMode));
                     playClick(1.25f);
-                }).bounds(lx + (w4 + gap) * 2, r4Y, innerW - (w4 + gap) * 2, 18).build());
+                }).bounds(lx + (w4 + ugap) * 3, r4Y, innerW - (w4 + ugap) * 3, 18).build());
 
         // Row 5: Big Hero Crimson LAUNCH button + Close button
         int r5Y = py + ph - 30;

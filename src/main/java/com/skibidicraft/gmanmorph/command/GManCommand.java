@@ -280,6 +280,11 @@ public final class GManCommand {
                         .then(Commands.literal("briefcase").executes(ctx -> {
                             com.skibidicraft.gmanmorph.nuke.NukeMissileManager.giveObserverKit(ctx.getSource().getPlayerOrException());
                             return 1;
+                        }))
+                        .then(Commands.literal("heal").executes(ctx -> {
+                            ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                            com.skibidicraft.gmanmorph.nuke.NukeMissileManager.healCraters(sp, sp.blockPosition());
+                            return 1;
                         })))
                 .then(Commands.literal("clearmobs").executes(ctx -> {
                     CityPortalManager.clearWildSkibidiMobs(ctx.getSource().getPlayerOrException());

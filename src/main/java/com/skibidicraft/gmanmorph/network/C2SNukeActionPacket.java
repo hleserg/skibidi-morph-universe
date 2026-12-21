@@ -21,7 +21,8 @@ public class C2SNukeActionPacket {
         LAUNCH,
         RELOAD_SILO,
         GIVE_BRIEFCASE,
-        TOGGLE_HATCH
+        TOGGLE_HATCH,
+        HEAL_CRATERS
     }
 
     private final Action action;
@@ -69,6 +70,7 @@ public class C2SNukeActionPacket {
                         sp, msg.origin, NukeMissileManager.Warhead.byIndex(msg.warheadIdx),
                         msg.distanceBlocks, msg.dirMode, msg.craterMode);
                 case GIVE_BRIEFCASE -> NukeMissileManager.giveObserverKit(sp);
+                case HEAL_CRATERS -> NukeMissileManager.healCraters(sp, msg.origin);
                 case RELOAD_SILO -> {
                     CityPortalSavedData data = CityPortalSavedData.get(sp.server.overworld());
                     CityPortalSavedData.LandmarkRecord sov = data.landmarks.get(LandmarkKind.SOVIET_SILO.id);

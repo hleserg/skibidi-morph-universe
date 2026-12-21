@@ -818,5 +818,10 @@
   "msg.gman_morph.silo_hatch_open": "§e▲ Silo blast hatch OPEN!",
   "msg.gman_morph.silo_hatch_closed": "§7▼ Silo blast hatch CLOSED.",
   "msg.gman_morph.soviet_officer_line": "§c★ Major: \"Key turned! Hit the console by the glass — Shift+RMB for Cheget & Spyglass!\"",
-  "msg.gman_morph.soviet_guard_line": "§c★ Sentry: \"Object-86 is classified! The armored window keeps you safe!\""
+  "msg.gman_morph.soviet_guard_line": "§c★ Sentry: \"Object-86 is classified! The armored window keeps you safe!\"",
+  "gui.gman_morph.nuke_heal": "✚ Heal Area",
+  "gui.gman_morph.nuke_heal_tip": "Smoothly restores old deep craters & scorched terrain on the firing range (bases stay safe)!",
+  "msg.gman_morph.nuke_healing": "§a✚ Restoring firing range (healing %s crater columns)...",
+  "msg.gman_morph.nuke_healed": "§a★ Firing range & deep craters fully healed (%s columns)!",
+  "msg.gman_morph.nuke_no_craters": "§7No nuclear craters found nearby to heal."
 }
