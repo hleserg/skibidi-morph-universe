@@ -453,7 +453,6 @@ public final class NukeMissileManager {
         BlockState blackstone = Blocks.BLACKSTONE.defaultBlockState();
         BlockState basalt = Blocks.BASALT.defaultBlockState();
         BlockState magma = Blocks.MAGMA_BLOCK.defaultBlockState();
-        BlockState lava = Blocks.LAVA.defaultBlockState();
         BlockState obs = Blocks.OBSIDIAN.defaultBlockState();
         BlockState cryObs = Blocks.CRYING_OBSIDIAN.defaultBlockState();
         BlockState amethyst = Blocks.AMETHYST_BLOCK.defaultBlockState();
@@ -493,15 +492,15 @@ public final class NukeMissileManager {
                         BlockState floor;
                         int pick = rnd.nextInt(12);
                         if (w == Warhead.TSAR_BOMBA && hd <= 11.0) {
-                            // Molten slag lake inside the Tsar Bomba abyss!
-                            floor = (pick < 6) ? lava : (pick < 9 ? magma : obs);
+                            // Dry scorched obsidian, magma & blackstone core (no liquid lava!)
+                            floor = (pick < 4) ? obs : (pick < 7 ? magma : (pick < 10 ? blackstone : basalt));
                         } else if (w.plasma) {
                             floor = (pick < 3) ? cryObs : (pick < 5 ? amethyst : (pick < 8 ? soulSand : blackstone));
                         } else {
                             floor = (pick < 2) ? magma : (pick < 6 ? basalt : blackstone);
                         }
                         sl.setBlock(p, floor, 2);
-                        if (floor != lava && pick == 0 && norm < 0.78 && sl.getBlockState(p.above()).isAir()) {
+                        if (pick == 0 && norm < 0.78 && sl.getBlockState(p.above()).isAir()) {
                             sl.setBlock(p.above(), w.plasma ? soulFire : fire, 2);
                         }
                     } else {
