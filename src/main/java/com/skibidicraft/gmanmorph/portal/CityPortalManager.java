@@ -151,21 +151,26 @@ public final class CityPortalManager {
     }
 
     public static BlockPos ensureOverworldPortal(ServerLevel overworld, @Nullable ServerPlayer announceTarget) {
+        return ensureOverworldPortal(overworld, null, announceTarget);
+    }
+
+    public static BlockPos ensureOverworldPortal(ServerLevel overworld, @Nullable BlockPos avoidPlayerPos,
+                                                 @Nullable ServerPlayer announceTarget) {
         CityPortalSavedData data = CityPortalSavedData.get(overworld);
         boolean hasCity = overworld.getServer().getLevel(LOST_CITY_DIM) != null;
 
-        // Standalone mode (no Lost Cities mod): build the Alliance Command HQ v2 near spawn instead of a dead portal!
+        // Standalone mode (no Lost Cities mod): build the Alliance Command HQ v2 on-demand in a spaced district!
         if (!hasCity) {
             if (!data.standaloneHqBuilt || data.standaloneHqPos == null) {
                 BlockPos spawn = overworld.getSharedSpawnPos();
-                BlockPos chosen = findCleanOverworldSpot(overworld, spawn);
+                BlockPos chosen = findSpacedOverworldSpot(overworld, spawn, 140, -140, data, null, avoidPlayerPos);
                 CityHQBuilder.buildHQ(overworld, chosen);
                 data.standaloneHqPos = chosen;
                 data.overworldHq = chosen;
                 data.standaloneHqBuilt = true;
                 data.hqVersion = 2;
                 data.setDirty();
-                GManMorphMod.LOGGER.info("Built Standalone Alliance Command HQ v2 near spawn at X={} Y={} Z={}",
+                GManMorphMod.LOGGER.info("Built Standalone Alliance Command HQ v2 at X={} Y={} Z={}",
                         chosen.getX(), chosen.getY(), chosen.getZ());
                 syncLocationsToAll(overworld.getServer());
             }
@@ -188,12 +193,12 @@ public final class CityPortalManager {
 
         if (data.overworldPortal == null) {
             BlockPos spawn = overworld.getSharedSpawnPos();
-            BlockPos chosen = findCleanOverworldSpot(overworld, spawn);
+            BlockPos chosen = findSpacedOverworldSpot(overworld, spawn, 140, -140, data, null, avoidPlayerPos);
             CityPortalBuilder.buildArch(overworld, chosen, false);
             data.overworldPortal = chosen;
             data.overworldTerminalBuilt = true;
             data.setDirty();
-            GManMorphMod.LOGGER.info("Built Giant Lost City Arch Portal near spawn at X={} Y={} Z={}",
+            GManMorphMod.LOGGER.info("Built Giant Lost City Arch Portal at X={} Y={} Z={}",
                     chosen.getX(), chosen.getY(), chosen.getZ());
             syncLocationsToAll(overworld.getServer());
         } else if (!data.overworldTerminalBuilt) {
@@ -383,7 +388,8 @@ public final class CityPortalManager {
     public static void teleportToOverworldArch(ServerPlayer sp) {
         ServerLevel overworld = sp.server.overworld();
         boolean hasCity = sp.server.getLevel(LOST_CITY_DIM) != null;
-        BlockPos arch = ensureOverworldPortal(overworld, null);
+        BlockPos avoid = sp.level().dimension().equals(Level.OVERWORLD) ? sp.blockPosition() : null;
+        BlockPos arch = ensureOverworldPortal(overworld, avoid, null);
         double zOff = hasCity ? 6.5 : 9.5;
         Vec3 dst = new Vec3(arch.getX() + 0.5, arch.getY() + 1.1, arch.getZ() + zOff);
         sp.getPersistentData().putLong("gman_city_portal_cd_ms", System.currentTimeMillis() + COOLDOWN_MS);
@@ -412,7 +418,8 @@ public final class CityPortalManager {
             hqPos = data.cityHq != null ? data.cityHq : cityArch.offset(18, 0, 0);
             targetLevel = cityLevel;
         } else {
-            BlockPos fallback = ensureOverworldPortal(overworld, null);
+            BlockPos avoid = sp.level().dimension().equals(Level.OVERWORLD) ? sp.blockPosition() : null;
+            BlockPos fallback = ensureOverworldPortal(overworld, avoid, null);
             hqPos = data.overworldHq != null ? data.overworldHq : fallback;
             targetLevel = overworld;
         }
@@ -433,14 +440,17 @@ public final class CityPortalManager {
     }
 
     public static BlockPos ensureAlphaHillsBase(ServerLevel overworld, @Nullable ServerPlayer announceTarget) {
+        return ensureAlphaHillsBase(overworld, null, announceTarget);
+    }
+
+    public static BlockPos ensureAlphaHillsBase(ServerLevel overworld, @Nullable BlockPos avoidPlayerPos,
+                                                @Nullable ServerPlayer announceTarget) {
         CityPortalSavedData data = CityPortalSavedData.get(overworld);
         if (data.alphaBase == null || data.alphaVersion < AlphaHillsBaseBuilder.ALPHA_VERSION) {
             BlockPos spawn = overworld.getSharedSpawnPos();
-            BlockPos avoid1 = data.overworldPortal;
-            BlockPos avoid2 = data.overworldHq != null ? data.overworldHq : data.standaloneHqPos;
             BlockPos chosen = (data.alphaBase != null && !data.alphaInCity)
                     ? data.alphaBase
-                    : findAlphaBaseSpot(overworld, spawn, avoid1, avoid2);
+                    : findSpacedOverworldSpot(overworld, spawn, -160, -140, data, null, avoidPlayerPos);
             ServerLevel buildLevel = (data.alphaInCity && overworld.getServer().getLevel(LOST_CITY_DIM) != null)
                     ? overworld.getServer().getLevel(LOST_CITY_DIM)
                     : overworld;
@@ -453,7 +463,7 @@ public final class CityPortalManager {
             data.alphaInCity = (buildLevel != overworld);
             data.alphaVersion = AlphaHillsBaseBuilder.ALPHA_VERSION;
             data.setDirty();
-            GManMorphMod.LOGGER.info("Built Alpha Hills Base (TV & G-Man) near spawn at X={} Y={} Z={}",
+            GManMorphMod.LOGGER.info("Built Alpha Hills Base (TV & G-Man) at X={} Y={} Z={}",
                     chosen.getX(), chosen.getY(), chosen.getZ());
             syncLocationsToAll(overworld.getServer());
         }
@@ -507,7 +517,8 @@ public final class CityPortalManager {
     public static void teleportToAlphaHills(ServerPlayer sp) {
         ServerLevel overworld = sp.server.overworld();
         CityPortalSavedData data = CityPortalSavedData.get(overworld);
-        BlockPos alphaPos = ensureAlphaHillsBase(overworld, null);
+        BlockPos avoid = sp.level().dimension().equals(Level.OVERWORLD) ? sp.blockPosition() : null;
+        BlockPos alphaPos = ensureAlphaHillsBase(overworld, avoid, null);
         ServerLevel targetLevel = (data.alphaInCity && sp.server.getLevel(LOST_CITY_DIM) != null)
                 ? sp.server.getLevel(LOST_CITY_DIM)
                 : overworld;
@@ -531,7 +542,8 @@ public final class CityPortalManager {
     public static void resetAlphaHillsBase(ServerPlayer sp) {
         ServerLevel overworld = sp.server.overworld();
         CityPortalSavedData data = CityPortalSavedData.get(overworld);
-        BlockPos pos = ensureAlphaHillsBase(overworld, null);
+        BlockPos avoid = sp.level().dimension().equals(Level.OVERWORLD) ? sp.blockPosition() : null;
+        BlockPos pos = ensureAlphaHillsBase(overworld, avoid, null);
         ServerLevel targetLevel = (data.alphaInCity && sp.server.getLevel(LOST_CITY_DIM) != null)
                 ? sp.server.getLevel(LOST_CITY_DIM)
                 : overworld;
@@ -563,7 +575,8 @@ public final class CityPortalManager {
             if (data.overworldHq != null) {
                 hqPos = data.overworldHq;
             } else {
-                hqPos = ensureOverworldPortal(overworld, null);
+                BlockPos avoid = sp.level().dimension().equals(Level.OVERWORLD) ? sp.blockPosition() : null;
+                hqPos = ensureOverworldPortal(overworld, avoid, null);
             }
         } else {
             targetLevel = cityLevel;
@@ -595,7 +608,8 @@ public final class CityPortalManager {
             resetAllianceHQ(sp);
             return;
         }
-        BlockPos pos = ensureOverworldPortal(overworld, null);
+        BlockPos avoid = sp.level().dimension().equals(Level.OVERWORLD) ? sp.blockPosition() : null;
+        BlockPos pos = ensureOverworldPortal(overworld, avoid, null);
         int px = pos.getX(), py = pos.getY(), pz = pos.getZ();
         AABB box = new AABB(px - 10, py - 2, pz - 8, px + 10, py + 23, pz + 10);
         cleanupAftermath(overworld, box, false);
@@ -647,49 +661,78 @@ public final class CityPortalManager {
         }
     }
 
-    private static boolean farFromAllExisting(CityPortalSavedData data, int x, int z, String skipId) {
-        BlockPos[] fixed = {data.overworldPortal, data.overworldHq, data.standaloneHqPos, data.alphaBase};
+    private static boolean farFromAllExisting(ServerLevel overworld, CityPortalSavedData data, int x, int z,
+                                              @Nullable String skipId, @Nullable BlockPos playerPos) {
+        BlockPos[] fixed = {
+                data.overworldPortal,
+                data.overworldHq,
+                data.standaloneHqPos,
+                data.alphaInCity ? null : data.alphaBase
+        };
         for (BlockPos p : fixed) {
-            if (p != null && Math.hypot(x - p.getX(), z - p.getZ()) < 48.0) return false;
+            if (p != null && Math.hypot(x - p.getX(), z - p.getZ()) < 140.0) return false;
         }
         for (Map.Entry<String, CityPortalSavedData.LandmarkRecord> e : data.landmarks.entrySet()) {
             if (e.getKey().equals(skipId) || e.getValue().inCity) continue;
             BlockPos p = e.getValue().pos;
-            if (Math.hypot(x - p.getX(), z - p.getZ()) < 48.0) return false;
+            if (Math.hypot(x - p.getX(), z - p.getZ()) < 140.0) return false;
+        }
+        PlayerBaseSavedData pb = PlayerBaseSavedData.get(overworld);
+        if (pb.exists && pb.dimId.equals(Level.OVERWORLD.location())
+                && Math.hypot(x - pb.anchor.getX(), z - pb.anchor.getZ()) < 160.0) {
+            return false;
+        }
+        if (playerPos != null && Math.hypot(x - playerPos.getX(), z - playerPos.getZ()) < 120.0) {
+            return false;
         }
         return true;
     }
 
-    private static BlockPos findLandmarkSpot(ServerLevel level, BlockPos spawn,
-                                             CityPortalSavedData data, LandmarkKind kind) {
-        int[][] deltas = {
-                {0, 0}, {32, 0}, {-32, 0}, {0, 32}, {0, -32},
-                {48, 48}, {-48, 48}, {48, -48}, {-48, -48},
-                {72, 0}, {-72, 0}, {0, 72}, {0, -72}
-        };
+    private static BlockPos findSpacedOverworldSpot(ServerLevel level, BlockPos center,
+                                                    int prefOffX, int prefOffZ,
+                                                    CityPortalSavedData data,
+                                                    @Nullable String skipId,
+                                                    @Nullable BlockPos playerPos) {
+        int[] rings = {0, 64, 128, 192, 256, 320};
+        int[][] dirs = {{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
         BlockPos dryFallback = null;
         BlockPos anyFallback = null;
-        for (int[] d : deltas) {
-            int x = spawn.getX() + kind.defaultOffX + d[0];
-            int z = spawn.getZ() + kind.defaultOffZ + d[1];
-            if (!farFromAllExisting(data, x, z, kind.id)) continue;
-            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-            if (y < level.getMinBuildHeight() + 4) y = spawn.getY();
-            BlockPos cand = new BlockPos(x, y, z);
-            if (anyFallback == null) anyFallback = cand;
-            BlockState below = level.getBlockState(cand.below());
-            if (below.getFluidState().isEmpty() && y >= 62 && y <= 140) {
-                if (dryFallback == null) dryFallback = cand;
-                if (isNaturalTerrain(below.getBlock())) {
-                    return cand;
+        for (int r : rings) {
+            int[][] ringDirs = (r == 0) ? new int[][]{{0, 0}} : dirs;
+            for (int[] d : ringDirs) {
+                int x = center.getX() + prefOffX + d[0] * r;
+                int z = center.getZ() + prefOffZ + d[1] * r;
+                if (!farFromAllExisting(level, data, x, z, skipId, playerPos)) continue;
+                level.getChunk(x >> 4, z >> 4);
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                if (y < level.getMinBuildHeight() + 4) y = center.getY();
+                BlockPos cand = new BlockPos(x, y, z);
+                if (anyFallback == null) anyFallback = cand;
+                BlockState below = level.getBlockState(cand.below());
+                if (below.getFluidState().isEmpty() && y >= 62 && y <= 135) {
+                    if (dryFallback == null) dryFallback = cand;
+                    if (isNaturalTerrain(below.getBlock())) {
+                        return cand;
+                    }
                 }
             }
         }
         if (dryFallback != null) return dryFallback;
-        return anyFallback != null ? anyFallback : spawn.offset(kind.defaultOffX, 0, kind.defaultOffZ);
+        if (anyFallback != null) return anyFallback;
+        int fx = center.getX() + prefOffX;
+        int fz = center.getZ() + prefOffZ;
+        for (int step = 0; step < 6 && !farFromAllExisting(level, data, fx, fz, skipId, playerPos); step++) {
+            fx += 160;
+            fz += 160;
+        }
+        level.getChunk(fx >> 4, fz >> 4);
+        int fy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fx, fz);
+        if (fy < level.getMinBuildHeight() + 4) fy = center.getY();
+        return new BlockPos(fx, fy, fz);
     }
 
     private static CityPortalSavedData.LandmarkRecord ensureLandmark(ServerLevel overworld, LandmarkKind kind,
+                                                                     @Nullable BlockPos avoidPlayerPos,
                                                                      boolean[] freshlyBuiltOut) {
         CityPortalSavedData data = CityPortalSavedData.get(overworld);
         CityPortalSavedData.LandmarkRecord existing = data.landmarks.get(kind.id);
@@ -697,7 +740,8 @@ public final class CityPortalManager {
             freshlyBuiltOut[0] = false;
             return existing;
         }
-        BlockPos chosen = findLandmarkSpot(overworld, overworld.getSharedSpawnPos(), data, kind);
+        BlockPos chosen = findSpacedOverworldSpot(overworld, overworld.getSharedSpawnPos(),
+                kind.defaultOffX, kind.defaultOffZ, data, kind.id, avoidPlayerPos);
         dispatchBuildLandmark(overworld, chosen, kind, 1);
         CityPortalSavedData.LandmarkRecord rec = new CityPortalSavedData.LandmarkRecord(chosen, false, 1);
         data.landmarks.put(kind.id, rec);
@@ -711,8 +755,9 @@ public final class CityPortalManager {
 
     public static void teleportToLandmark(ServerPlayer sp, LandmarkKind kind) {
         ServerLevel overworld = sp.server.overworld();
+        BlockPos avoid = sp.level().dimension().equals(Level.OVERWORLD) ? sp.blockPosition() : null;
         boolean[] fresh = {false};
-        CityPortalSavedData.LandmarkRecord rec = ensureLandmark(overworld, kind, fresh);
+        CityPortalSavedData.LandmarkRecord rec = ensureLandmark(overworld, kind, avoid, fresh);
         ServerLevel targetLevel = (rec.inCity && sp.server.getLevel(LOST_CITY_DIM) != null)
                 ? sp.server.getLevel(LOST_CITY_DIM)
                 : overworld;
@@ -744,8 +789,9 @@ public final class CityPortalManager {
     public static void resetLandmark(ServerPlayer sp, LandmarkKind kind) {
         ServerLevel overworld = sp.server.overworld();
         CityPortalSavedData data = CityPortalSavedData.get(overworld);
+        BlockPos avoid = sp.level().dimension().equals(Level.OVERWORLD) ? sp.blockPosition() : null;
         boolean[] fresh = {false};
-        CityPortalSavedData.LandmarkRecord rec = ensureLandmark(overworld, kind, fresh);
+        CityPortalSavedData.LandmarkRecord rec = ensureLandmark(overworld, kind, avoid, fresh);
         ServerLevel targetLevel = (rec.inCity && sp.server.getLevel(LOST_CITY_DIM) != null)
                 ? sp.server.getLevel(LOST_CITY_DIM)
                 : overworld;

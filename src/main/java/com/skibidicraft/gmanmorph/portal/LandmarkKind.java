@@ -5,13 +5,13 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Locale;
 
 public enum LandmarkKind {
-    CAMERA_BASE("camera", 0x33BBFF, "§b", 1, 96, -72, 16, 15, 19, 0.5, 10.5, 180.0f, 22.0),
-    TV_BASE("tv", 0xBB55FF, "§d", 1, -96, -72, 16, 15, 20, 0.5, 10.5, 180.0f, 22.0),
-    SPEAKER_BASE("speaker", 0xFF3344, "§c", 1, 118, 22, 15, 14, 19, 0.5, 9.5, 180.0f, 20.0),
-    ASTRO_CITADEL("astro", 0xFF6622, "§6", 1, -118, 22, 16, 16, 22, 0.5, 10.5, 180.0f, 22.0),
-    SKIBIDI_CATHEDRAL("cathedral", 0xFFDD44, "§e", 2, 68, 108, 13, 15, 21, 0.5, 10.5, 180.0f, 20.0),
-    EP1_BATHROOM("bathroom", 0x55FF88, "§a", 2, -68, 108, 11, 12, 15, 0.5, 6.5, 180.0f, 16.0),
-    SOVIET_SILO("soviet", 0xEE3333, "§c", 2, 0, -124, 17, 17, 23, 0.5, 9.5, 180.0f, 24.0);
+    CAMERA_BASE("camera", 0x33BBFF, "§b", 1, 220, -160, 16, 15, 19, 0.5, 10.5, 180.0f, 22.0),
+    TV_BASE("tv", 0xBB55FF, "§d", 1, -230, -150, 16, 15, 20, 0.5, 10.5, 180.0f, 22.0),
+    SPEAKER_BASE("speaker", 0xFF3344, "§c", 1, 240, 130, 15, 14, 19, 0.5, 9.5, 180.0f, 20.0),
+    ASTRO_CITADEL("astro", 0xFF6622, "§6", 1, -250, 140, 16, 16, 22, 0.5, 10.5, 180.0f, 22.0),
+    SKIBIDI_CATHEDRAL("cathedral", 0xFFDD44, "§e", 2, 120, 280, 13, 15, 21, 0.5, 10.5, 180.0f, 20.0),
+    EP1_BATHROOM("bathroom", 0x55FF88, "§a", 2, -130, 280, 11, 12, 15, 0.5, 6.5, 180.0f, 16.0),
+    SOVIET_SILO("soviet", 0xEE3333, "§c", 2, 280, -340, 17, 17, 23, 0.5, 9.5, 180.0f, 24.0);
 
     public final String id;
     public final int colorRgb;

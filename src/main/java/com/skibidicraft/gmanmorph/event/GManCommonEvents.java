@@ -77,16 +77,13 @@ public class GManCommonEvents {
 
     @SubscribeEvent
     public void onServerStarted(ServerStartedEvent event) {
-        CityPortalManager.ensureOverworldPortal(event.getServer().overworld(), null);
-        CityPortalManager.ensureAlphaHillsBase(event.getServer().overworld(), null);
+        // Bases, portals & temples are built on-demand in spaced distant districts when the player teleports!
     }
 
     @SubscribeEvent
     public void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer sp) {
             MorphManager.loadFromPersistent(sp);
-            CityPortalManager.ensureOverworldPortal(sp.server.overworld(), sp);
-            CityPortalManager.ensureAlphaHillsBase(sp.server.overworld(), sp);
             CityPortalManager.syncLocations(sp);
             WorldSiegeManager.syncTo(sp);
         }
