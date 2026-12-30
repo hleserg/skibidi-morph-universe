@@ -24,8 +24,17 @@ def check(jar):
             assert lang.get(key), key
 
     assert not any('/dev/Preview' in name for name in jar.namelist())
-    assert 'BattlePieceMixin' in json.loads(jar.read('gman_morph.mixins.json'))['mixins']
+    mixins = json.loads(jar.read('gman_morph.mixins.json'))
+    assert {'BattlePieceMixin', 'DropFigureMixin'} <= set(mixins['mixins'])
+    assert 'FigureItemMixin' in mixins['client']
+    refs = json.loads(jar.read('gman_morph.refmap.json'))['mappings']
+    for name in ('FigureItemMixin', 'DropFigureMixin'):
+        assert refs.get('com/skibidicraft/gmanmorph/mixin/' + name), name
+    for key in ('creativetab.gman_morph.figures', 'gui.gman_morph.figure_throw', 'entity.gman_morph.thrown_figure'):
+        translated(key)
     for name in ('battle/BattleSetup', 'battle/BattleSetupEvents', 'battle/BattleBoards',
+                 'battle/FigureThrows', 'entity/ThrownFigure', 'item/Figures', 'client/gui/FigureTooltip',
+                 'client/render/FigureRenderer', 'mixin/FigureItemMixin', 'mixin/DropFigureMixin',
                  'network/S2CSetupPacket', 'network/S2CPiecePacket', 'mixin/BattlePieceMixin'):
         assert 'com/skibidicraft/gmanmorph/' + name + '.class' in jar.namelist()
     lineup = {k for lang in labels for k in lang if '.setup_' in k or k.endswith('.dir_tab_setup')}
@@ -96,4 +105,4 @@ def check(jar):
 if __name__ == '__main__':
     with zipfile.ZipFile(Path(sys.argv[1])) as file:
         check(file)
-    print('Expedition, Obliterator and battle lineup assets OK')
+    print('Expedition, Obliterator, battle lineup and figures OK')

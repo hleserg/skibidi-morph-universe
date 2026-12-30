@@ -5,6 +5,7 @@ import com.skibidicraft.gmanmorph.entity.AstroEntity;
 import com.skibidicraft.gmanmorph.entity.AstroKind;
 import com.skibidicraft.gmanmorph.entity.BaseNpcEntity;
 import com.skibidicraft.gmanmorph.entity.GManEnergyOrbEntity;
+import com.skibidicraft.gmanmorph.entity.ThrownFigure;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -19,6 +20,15 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITIES =
             DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, GManMorphMod.MOD_ID);
+
+    public static final RegistryObject<EntityType<ThrownFigure>> THROWN_FIGURE = ENTITIES.register(
+            "thrown_figure",
+            () -> EntityType.Builder.<ThrownFigure>of(ThrownFigure::new, MobCategory.MISC)
+                    .sized(0.35f, 0.35f)
+                    .clientTrackingRange(6)
+                    .updateInterval(1)
+                    .build("thrown_figure")
+    );
 
     public static final RegistryObject<EntityType<GManEnergyOrbEntity>> ENERGY_ORB = ENTITIES.register(
             "energy_orb",

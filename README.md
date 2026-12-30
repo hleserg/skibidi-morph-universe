@@ -6,9 +6,13 @@
 
 Choose **8 built-in forms** or unlock **up to 81 playable characters** with the optional Skibidi add-ons.
 
+## Figures
+
+Open **Figures** in the creative inventory. Each spawn egg now shows its mob, including eggs you already own. Hover over a slot to see a larger model. With the figure in hand, press **Q** or **right-click the air** to throw it. The full-sized mob appears where it lands. Right-click a block for precise placement. Creative mode keeps the figure. Survival uses one per throw. **Ctrl+Q** still drops the stack.
+
 ## Set up a battle
 
-Press **G → Battles → Lineup** and choose **Red**. Right-click blocks with spawn eggs to place your fighters. Choose **Blue** and place their opponents. Team colors take priority over factions, so even two identical mobs can duel.
+Press **G → Battles → Lineup** and choose **Red**. Throw figures or right-click blocks to position your fighters. Choose **Blue** and place their opponents. Team colors take priority over factions, so even two identical mobs can duel.
 
 **Shift+G** starts or pauses the match. The Lineup tab also has a start button, undo for the last placement, and a confirmed clear for your own roster. On pause you can add more fighters. When one side wins, the survivors wait and you can reinforce the other side. Each player has a separate roster in each dimension. Keep both teams within loaded chunks.
 
@@ -89,13 +93,17 @@ Requires **JDK 17**.
 ./gradlew build
 ```
 
-The build writes `build/libs/gman_morph-3.16.0.jar`. The assets are included. Run `python art/expedition_models.py` with Pillow to regenerate the five expedition models, their animations and the relic sprites. Run `python art/obliterator.py` to rebuild the gunship on its existing texture atlas.
+The build writes `build/libs/gman_morph-3.17.0.jar`. The assets are included. Run `python art/expedition_models.py` with Pillow to regenerate the five expedition models, their animations and the relic sprites. Run `python art/obliterator.py` to rebuild the gunship on its existing texture atlas.
 
 ---
 
 ## Русский / Russian
 
 В моде для **Minecraft 1.20.1 (Forge)** доступны 8 встроенных форм и до 81 персонажа с дополнительными модами.
+
+В творческом инвентаре открой **Фигурки**. Наведи мышь на бойца, чтобы рассмотреть его. Возьми фигурку в руку и нажми **Q (Й)** или правую кнопку мыши в воздухе. В месте падения появится большой боец. Для точной расстановки нажми правой кнопкой по блоку. В творческом режиме фигурка остаётся в руке, в выживании тратится одна. **Ctrl+Q** по-прежнему выбрасывает всю стопку.
+
+В **G → Битвы → Расстановка** выбери красных, расставь фигурки и повтори для синих. Бойцы ждут команды **Shift+G**. Этой же комбинацией можно поставить бой на паузу.
 
 Открой **G → Локации → Миры**. Большая кнопка переносит в локацию и при первом посещении создаёт её. Кнопка **+** строит ещё одну рядом и переносит туда точку телепорта. **Починить** заново создаёт постройку, её обитателей и содержимое бочек. Свои вещи храни за пределами площадки.
 

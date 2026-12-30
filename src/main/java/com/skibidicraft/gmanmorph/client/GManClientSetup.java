@@ -5,6 +5,8 @@ import com.skibidicraft.gmanmorph.client.gui.GManHudOverlay;
 import com.skibidicraft.gmanmorph.client.render.AstroEntityRenderer;
 import com.skibidicraft.gmanmorph.client.render.BaseNpcRenderer;
 import com.skibidicraft.gmanmorph.client.render.GManEnergyOrbRenderer;
+import com.skibidicraft.gmanmorph.client.render.FigureRenderer;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import com.skibidicraft.gmanmorph.entity.AstroKind;
 import com.skibidicraft.gmanmorph.morph.CharacterDef;
 import com.skibidicraft.gmanmorph.morph.CharacterRegistry;
@@ -32,6 +34,7 @@ public final class GManClientSetup {
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.ENERGY_ORB.get(), GManEnergyOrbRenderer::new);
+        event.registerEntityRenderer(ModEntities.THROWN_FIGURE.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.4f, true));
         event.registerEntityRenderer(ModEntities.ASTRO_INTERCEPTOR.get(), ctx -> new AstroEntityRenderer(ctx, AstroKind.INTERCEPTOR));
         event.registerEntityRenderer(ModEntities.ASTRO_OBLITERATOR.get(), ctx -> new AstroEntityRenderer(ctx, AstroKind.OBLITERATOR));
         event.registerEntityRenderer(ModEntities.ASTRO_DUCHESS.get(), ctx -> new AstroEntityRenderer(ctx, AstroKind.DUCHESS));
@@ -55,6 +58,7 @@ public final class GManClientSetup {
     }
 
     private static void selfCheckResources(ResourceManager rm) {
+        FigureRenderer.clear();
         int total = 0;
         int valid = 0;
         for (CharacterDef d : CharacterRegistry.all()) {

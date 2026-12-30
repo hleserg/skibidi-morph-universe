@@ -6,11 +6,13 @@
   "refmap": "gman_morph.refmap.json",
   "mixins": [
     "BattlePieceMixin",
+    "DropFigureMixin",
     "LivingEntitySiegeMixin",
     "MeleeAttackGoalSiegeMixin"
   ],
   "client": [
     "CameraMixin",
+    "FigureItemMixin",
     "InventoryScreenMixin"
   ],
   "injectors": {

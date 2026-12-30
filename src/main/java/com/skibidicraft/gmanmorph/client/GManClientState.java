@@ -1,5 +1,6 @@
 package com.skibidicraft.gmanmorph.client;
 
+import com.skibidicraft.gmanmorph.client.render.FigureRenderer;
 import com.skibidicraft.gmanmorph.client.render.GManMorphAnimatable;
 import com.skibidicraft.gmanmorph.client.render.GManMorphRenderer;
 import com.skibidicraft.gmanmorph.client.render.GManVisualEffects;
@@ -258,6 +259,7 @@ public final class GManClientState {
     }
 
     public static void clear() {
+        FigureRenderer.clear();
         ANIMATABLES.clear();
         RENDERERS.clear();
         GManVisualEffects.clear();

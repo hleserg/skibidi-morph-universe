@@ -1,5 +1,6 @@
 package com.skibidicraft.gmanmorph.battle;
 
+import com.skibidicraft.gmanmorph.GManMorphMod;
 import com.skibidicraft.gmanmorph.battle.BattleBoards.Board;
 import com.skibidicraft.gmanmorph.entity.AstroEntity;
 import com.skibidicraft.gmanmorph.network.GManNetwork;
@@ -92,44 +93,75 @@ public final class BattleSetup {
         message(sp, side == RED ? "red" : "blue");
     }
 
+    // A throw belongs to the original board, even if its owner changes sides while it flies.
+    public record Placement(UUID owner, Board board, int side, float yaw) {}
+
+    static Placement placement(ServerPlayer sp) {
+        Board b = board(sp);
+        return new Placement(sp.getUUID(), b, b == null || b.fighting ? 0 : b.side, sp.getYRot());
+    }
+
     static void place(ServerPlayer sp, InteractionHand hand, BlockPos pos, Direction face) {
+        ItemStack stack = sp.getItemInHand(hand);
+        Placement placement = placement(sp);
+        if (placement.side == 0) return;
+        if (spawn(sp, stack, pos, face, placement) && !sp.getAbilities().instabuild) stack.shrink(1);
+    }
+
+    public static boolean spawn(ServerPlayer sp, ItemStack stack, BlockPos pos, Direction face, Placement placement) {
         ServerLevel level = sp.serverLevel();
         Board b = board(sp);
-        ItemStack stack = sp.getItemInHand(hand);
-        if (b == null || b.fighting || sp.isSpectator() || stack.isEmpty()
-                || !(stack.getItem() instanceof SpawnEggItem egg)) return;
+        int side = placement.side;
+        boolean staging = b != null && !b.fighting;
+        if (!sp.isAlive() || sp.isSpectator() || !placement.owner.equals(sp.getUUID()) || placement.board != b
+                || staging != (side != 0) || stack.isEmpty()
+                || !(stack.getItem() instanceof SpawnEggItem egg)) return false;
         BlockPos dest = level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() ? pos : pos.relative(face);
-        if (!level.mayInteract(sp, dest) || !sp.mayUseItemAt(dest, face, stack)
-                || !level.isInWorldBounds(dest) || !level.getWorldBorder().isWithinBounds(dest)) return;
+        if (!level.isInWorldBounds(dest) || !level.getWorldBorder().isWithinBounds(dest)
+                || !level.mayInteract(sp, pos) || !level.mayInteract(sp, dest)
+                || !sp.mayUseItemAt(dest, face, stack)) return false;
         // Use the egg's own type and normal spawn configuration, before anything is added to the level.
-        EntityType<?> type = egg.getType(stack.getTag());
-        Entity created = type.create(level, stack.getTag(), EntityType.createDefaultStackConfig(level, stack, sp),
-                dest, MobSpawnType.SPAWN_EGG, true, !pos.equals(dest) && face == Direction.UP);
+        Entity created;
+        try {
+            EntityType<?> type = egg.getType(stack.getTag());
+            if (type == null || !type.isEnabled(level.enabledFeatures())) return false;
+            created = type.create(level, stack.getTag(), EntityType.createDefaultStackConfig(level, stack, sp),
+                    dest, MobSpawnType.SPAWN_EGG, true, !pos.equals(dest) && face == Direction.UP);
+        } catch (RuntimeException ex) {
+            GManMorphMod.LOGGER.warn("Could not create figure from {}", stack.getItem(), ex);
+            message(sp, "failed");
+            return false;
+        }
         if (!(created instanceof Mob mob) || mob.isSpawnCancelled()) {
             message(sp, "failed");
-            return;
+            return false;
         }
+        if (staging) preparePiece(mob, placement);
+        if (!level.addFreshEntity(mob)) {
+            message(sp, "failed");
+            return false;
+        }
+        if (staging) {
+            b.pieces.put(mob.getUUID(), side);
+            changed(level, b.owner);
+        }
+        level.gameEvent(sp, GameEvent.ENTITY_PLACE, dest);
+        return true;
+    }
 
-        mob.setYRot(sp.getYRot());
-        mob.setYBodyRot(sp.getYRot());
-        mob.setYHeadRot(sp.getYRot());
+    private static void preparePiece(Mob mob, Placement placement) {
+        mob.setYRot(placement.yaw);
+        mob.setYBodyRot(placement.yaw);
+        mob.setYHeadRot(placement.yaw);
         mob.addTag(PIECE);
-        mob.getPersistentData().putUUID(OWNER, sp.getUUID());
-        mob.getPersistentData().putInt(TEAM, b.side);
+        mob.getPersistentData().putUUID(OWNER, placement.owner);
+        mob.getPersistentData().putInt(TEAM, placement.side);
         mob.getPersistentData().putBoolean(GRAVITY, mob.isNoGravity());
         mob.setPersistenceRequired();
-        ChatFormatting color = b.side == RED ? ChatFormatting.RED : ChatFormatting.AQUA;
+        ChatFormatting color = placement.side == RED ? ChatFormatting.RED : ChatFormatting.AQUA;
         mob.setCustomName(Component.literal("◆ ").append(mob.getName().copy()).withStyle(color));
         mob.setCustomNameVisible(true);
         freeze(mob, true);
-        if (!level.addFreshEntity(mob)) {
-            message(sp, "failed");
-            return;
-        }
-        b.pieces.put(mob.getUUID(), b.side);
-        if (!sp.getAbilities().instabuild) stack.shrink(1);
-        level.gameEvent(sp, GameEvent.ENTITY_PLACE, dest);
-        changed(level, b.owner);
     }
 
     private static void freeze(Mob mob, boolean waiting) {

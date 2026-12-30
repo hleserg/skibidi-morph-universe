@@ -1,6 +1,7 @@
 package com.skibidicraft.gmanmorph.registry;
 
 import com.skibidicraft.gmanmorph.GManMorphMod;
+import com.skibidicraft.gmanmorph.item.Figures;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -14,6 +15,14 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ModCreativeTabs {
     public static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, GManMorphMod.MOD_ID);
+
+    public static final RegistryObject<CreativeModeTab> FIGURES_TAB = TABS.register("figures",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("creativetab.gman_morph.figures"))
+                    .icon(() -> new ItemStack(ModItems.WATCHMAN_EGG.get()))
+                    .withTabsAfter(CreativeModeTabs.BUILDING_BLOCKS)
+                    .displayItems(Figures::fill)
+                    .build());
 
     public static final RegistryObject<CreativeModeTab> GMAN_TAB = TABS.register("gman_tab",
             () -> CreativeModeTab.builder()
