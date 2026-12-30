@@ -245,7 +245,8 @@ public class GManMorphScreen extends Screen {
                 String ruName = d.displayName().getString().toLowerCase(Locale.ROOT);
                 String idLow = d.id.toLowerCase(Locale.ROOT);
                 String facLow = d.faction.displayName().getString().toLowerCase(Locale.ROOT);
-                if (!ruName.contains(q) && !idLow.contains(q) && !facLow.contains(q)) continue;
+                boolean fighter = d.isObliterator() && ("астро-истребитель".contains(q) || "astro fighter".contains(q));
+                if (!fighter && !ruName.contains(q) && !idLow.contains(q) && !facLow.contains(q)) continue;
             }
             filtered.add(d);
         }
@@ -313,10 +314,14 @@ public class GManMorphScreen extends Screen {
     public void tick() {
         super.tick();
         if (searchBox != null) searchBox.tick();
-        if (!draggingPreview && selected != null && !selected.isWatchman() && !selected.id.equals("canyon_reaper")) {
+        if (!draggingPreview && selected != null && !fixedPreview(selected)) {
             spinYaw = (spinYaw + 1.1f) % 360.0f;
         }
         updateBottomButtons();
+    }
+
+    private static boolean fixedPreview(CharacterDef def) {
+        return def.isWatchman() || def.id.equals("canyon_reaper") || def.isObliterator();
     }
 
     private String roleBadge(CharacterDef def) {
@@ -496,7 +501,7 @@ public class GManMorphScreen extends Screen {
         if (minecraft == null) return;
         if (lastPreview != def) {
             lastPreview = def;
-            if (def.isWatchman() || def.id.equals("canyon_reaper")) spinYaw = 168.0f;
+            if (fixedPreview(def)) spinYaw = 168.0f;
         }
         GManMorphRenderer renderer = GManClientState.getRenderer(def);
         GManMorphAnimatable anim = GManClientState.getPreviewAnimatable(def);
@@ -510,6 +515,12 @@ public class GManMorphScreen extends Screen {
             float centerX = prevX + prevW * 0.5f;
             float baseY = prevY + prevH * 0.88f;
             float targetPx = prevH * 0.72f;
+            if (def.isObliterator()) {
+                // Leave room for both wingtips at every angle when dragging the preview.
+                float diameter = (float) Math.hypot(Obliterator.SPAN_RATIO, Obliterator.DEPTH_RATIO);
+                targetPx = Math.min(prevH * 0.62f, prevW * 0.93f / diameter);
+                baseY = prevY + (prevH + targetPx) * 0.5f;
+            }
             float scale = targetPx / def.rawHeight;
 
             pose.translate(centerX, baseY, 200.0f);

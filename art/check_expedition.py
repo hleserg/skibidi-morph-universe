@@ -26,9 +26,28 @@ def check(jar):
     assert not any('/dev/Preview' in name for name in jar.namelist())
     for atlas in ('expedition', 'expedition_glow'):
         assert dimensions('entities/' + atlas) == (256, 128)
-    for name in ('infected_titan_tv', 'canyon_reaper', 'sky_sentry', 'void_prism', 'siege_walker'):
+    for name in ('infected_titan_tv', 'canyon_reaper', 'sky_sentry', 'void_prism', 'siege_walker', 'astro_obliterator'):
         model = data('geo/' + name + '.geo.json')['minecraft:geometry'][0]
         assert model['description']['identifier'] == 'geometry.' + name
+        bounds = (model['description']['texture_width'], model['description']['texture_height'])
+        if name == 'astro_obliterator':
+            for suffix in ('', '_glow'):
+                assert dimensions('entities/' + name + suffix) == bounds == (256, 256)
+            parts = {b['name']: b['cubes'] for b in model['bones']}
+            assert parts['cistern'] and all(c['origin'][2] > 0 for c in parts['cistern'])
+            assert parts['sealed_core'] and all(c['origin'][2] < 0 for c in parts['sealed_core'])
+            tips = set()
+            for group in ('inner', 'outer'):
+                for side in ('left', 'right'):
+                    for c in parts[group + '_' + side]:
+                        if c['uv']['north']['uv'] == [128, 32]:
+                            x, y, z = c['origin']
+                            tips.add((x + c['size'][0] / 2, y + c['size'][1] / 2, z))
+            assert tips == {(s*x, y, z) for s in (-1, 1) for x, y, z in [(28, 13, -29), (45, 14, -24)]}
+            ys = [(c['origin'][1], c['origin'][1]+c['size'][1]) for part in parts.values() for c in part]
+            assert min(a for a, _ in ys) == 0 and max(b for _, b in ys) == 48
+        else:
+            assert bounds == (256, 128)
         bones = set()
         for bone in model['bones']:
             assert bone.get('parent', 'root') in bones or bone['name'] == 'root'
@@ -38,14 +57,14 @@ def check(jar):
                 assert min(cube['size']) > 0
                 for uv in cube['uv'].values():
                     assert all(0 <= pos < pos + size <= bound for pos, size, bound
-                               in zip(uv['uv'], uv['uv_size'], (256, 128)))
+                               in zip(uv['uv'], uv['uv_size'], bounds))
         clips = data('animations/' + name + '.animation.json')['animations']
         for clip in ('idle', 'walk', 'attack'):
             assert clips[clip]['bones'].keys() <= bones, (name, clip)
         assert data('models/item/' + name + '_spawn_egg.json')['parent'].endswith('template_spawn_egg')
         translated('entity.gman_morph.' + name)
         translated('item.gman_morph.' + name + '_spawn_egg')
-    for name in ('infected_titan_tv', 'canyon_reaper'):
+    for name in ('infected_titan_tv', 'canyon_reaper', 'astro_obliterator'):
         translated('char.gman_morph.' + name)
         for i in range(4):
             translated(f'skill.gman_morph.{name}.{i}')
@@ -65,4 +84,4 @@ def check(jar):
 if __name__ == '__main__':
     with zipfile.ZipFile(Path(sys.argv[1])) as file:
         check(file)
-    print('Expedition assets OK')
+    print('Expedition and Obliterator assets OK')

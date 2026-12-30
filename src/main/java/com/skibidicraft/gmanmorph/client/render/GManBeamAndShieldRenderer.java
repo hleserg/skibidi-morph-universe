@@ -61,7 +61,9 @@ public final class GManBeamAndShieldRenderer {
             double px = Mth.lerp(partialTick, player.xo, player.getX());
             double py = Mth.lerp(partialTick, player.yo, player.getY());
             double pz = Mth.lerp(partialTick, player.zo, player.getZ());
-            float bodyYaw = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
+            float bodyYaw = def.isObliterator()
+                    ? Mth.rotLerp(partialTick, player.yHeadRotO, player.yHeadRot)
+                    : Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
             float yawRad = -bodyYaw * Mth.DEG_TO_RAD;
             Vec3 forwardXZ = new Vec3(Math.sin(yawRad), 0, Math.cos(yawRad)).normalize();
             Vec3 rightXZ = new Vec3(-forwardXZ.z, 0, forwardXZ.x);
@@ -119,7 +121,9 @@ public final class GManBeamAndShieldRenderer {
                         drawFlare(poseStack, buf, flareType, camera, camPos, start, baseRadius * 3.4f, r, g, b);
                     }
                     if (isUlt) {
-                        Vec3 coreStart = new Vec3(px, py + visH * 0.52, pz).add(forwardXZ.scale(visH * 0.42));
+                        Vec3 coreStart = def.isObliterator()
+                                ? new Vec3(px, py + visH * 13 / 48, pz).add(forwardXZ.scale(visH * 0.5))
+                                : new Vec3(px, py + visH * 0.52, pz).add(forwardXZ.scale(visH * 0.42));
                         drawBeam(poseStack, buf, coreType, haloType, camPos, coreStart, target, baseRadius * 2.8f, r, g, b);
                         drawHelix(poseStack, buf, haloType, camPos, coreStart, target, baseRadius * 4.2f, time, r, g, b);
                         drawFlare(poseStack, buf, flareType, camera, camPos, coreStart, baseRadius * 6.8f, r, g, b);

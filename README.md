@@ -22,7 +22,7 @@ Built for **Minecraft 1.20.1 (Forge 47.2+)** + **GeckoLib 4**, with **100% Engli
 ## Key Features
 
 - **6 Original Animated Astro Entities & Bosses (100% standalone):**
-  - *Astro Interceptor*, *Astro Obliterator*, *Astro Carrier* (deploys Interceptors)
+  - *Astro Interceptor*, *Astro Obliterator* (giant gunship with four underwing cannons, a sealed reactor and a rear flush tank), *Astro Carrier* (deploys Interceptors)
   - *Astro Duchess* (energy-whip lasso & warp flank)
   - *Titan Astro Duchess* (Red Notched BossBar, **Phase 2 Enrage <50% HP**, 6-orb spreads)
   - *Astro Mothership* (Colossal saucer, **Phase 2 Enrage**, double orbital sky-beams)
@@ -83,7 +83,7 @@ Requires **JDK 17**.
 ./gradlew build
 ```
 
-The build writes `build/libs/gman_morph-3.15.0.jar`. The assets are included. Run `python art/expedition_models.py` with Pillow to regenerate the five expedition models, their animations and the relic sprites.
+The build writes `build/libs/gman_morph-3.15.1.jar`. The assets are included. Run `python art/expedition_models.py` with Pillow to regenerate the five expedition models, their animations and the relic sprites. Run `python art/obliterator.py` to rebuild the gunship on its existing texture atlas.
 
 ---
 

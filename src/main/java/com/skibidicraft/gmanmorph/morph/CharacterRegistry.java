@@ -127,8 +127,8 @@ public final class CharacterRegistry {
         reg(new CharacterDef("astro_obliterator", Faction.ASTRO, Faction.AllianceSide.ASTRO, "gman_morph",
                 "geo/astro_obliterator.geo.json", "textures/entities/astro_obliterator.png", "textures/entities/astro_obliterator_glow.png", "animations/astro_obliterator.animation.json",
                 "idle", "walk", "attack", null, null,
-                2.12f, 0.7f, ScaleClass.TITAN, 920.0, 26.0, 0.9, true, true, true,
-                MUZ_4_ASTRO, 0xFF6622, 26f, 0.85f, new SkillSpec[]{
+                Obliterator.RAW_HEIGHT, 0.96f, ScaleClass.COLOSSAL, 920.0, 26.0, 0.9, true, true, true,
+                Obliterator.MUZZLES, 0xFF6622, 26f, 0.85f, new SkillSpec[]{
                         new SkillSpec(AbilityType.LASER_BEAM, "skill.gman_morph.astro_obliterator.0", 0xFF6622, 1.55f, 0, null, 1),
                         new SkillSpec(AbilityType.TRIPLE_ORB, "skill.gman_morph.astro_obliterator.1", 0xFF7711, 1.5f, 24, OrbType.ORANGE, 1),
                         new SkillSpec(AbilityType.ASTRO_WARP, "skill.gman_morph.astro_obliterator.2", 0xFF8822, 1.4f, 65, null, 1),

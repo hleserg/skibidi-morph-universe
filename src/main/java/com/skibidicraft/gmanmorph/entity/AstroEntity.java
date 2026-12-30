@@ -437,6 +437,24 @@ public class AstroEntity extends Monster implements GeoEntity {
         Vec3 start = this.getEyePosition(1.0f);
         Vec3 dir = target.getEyePosition(1.0f).subtract(start).normalize().yRot(yawOffsetRad);
         Vec3 spawnPos = start.add(dir.scale(Math.max(1.5, this.getBbWidth() * 0.55)));
+        launchOrb(sl, orbType, scale, spawnPos, dir);
+    }
+
+    private void fireWingCannons(ServerLevel level, LivingEntity target) {
+        double yaw = Math.toRadians(-yBodyRot);
+        Vec3 forward = new Vec3(Math.sin(yaw), 0, Math.cos(yaw));
+        Vec3 right = new Vec3(-forward.z, 0, forward.x);
+        double height = kind.renderScale * Obliterator.RAW_HEIGHT;
+        for (float[] tip : Obliterator.MUZZLES) {
+            Vec3 start = position().add(right.scale(tip[0] * height)).add(0, tip[1] * height, 0)
+                    .add(forward.scale(tip[2] * height + 0.3));
+            Vec3 aim = target.getEyePosition(1f).subtract(start).normalize();
+            // Spread the old three-shot salvo's total power over the four barrels.
+            launchOrb(level, OrbType.ORANGE, 1.05f * 3 / 4, start, aim);
+        }
+    }
+
+    private void launchOrb(ServerLevel sl, OrbType orbType, float scale, Vec3 spawnPos, Vec3 dir) {
         GManEnergyOrbEntity orb = new GManEnergyOrbEntity(sl, this, orbType, scale, false);
         orb.setPos(spawnPos);
         orb.setDeltaMovement(dir.scale(1.18));
@@ -568,9 +586,7 @@ public class AstroEntity extends Monster implements GeoEntity {
                     primaryCd = scaleCd(34);
                 }
                 case OBLITERATOR -> {
-                    for (int i = -1; i <= 1; i++) {
-                        mob.shootOrbAt(target, OrbType.ORANGE, 1.05f, i * 0.12f);
-                    }
+                    mob.fireWingCannons(sl, target);
                     GManSounds.playExplode(sl, mob.getX(), mob.getEyeY(), mob.getZ());
                     primaryCd = scaleCd(46);
                 }

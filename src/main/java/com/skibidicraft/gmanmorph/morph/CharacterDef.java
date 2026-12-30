@@ -75,6 +75,10 @@ public final class CharacterDef {
         this.skills = skills;
     }
 
+    public boolean isObliterator() {
+        return id.equals("astro_obliterator");
+    }
+
     public boolean isWatchman() {
         return id.equals("infected_titan_tv");
     }

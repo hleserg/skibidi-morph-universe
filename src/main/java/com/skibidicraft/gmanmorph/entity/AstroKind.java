@@ -1,7 +1,9 @@
 package com.skibidicraft.gmanmorph.entity;
 
 import com.skibidicraft.gmanmorph.GManMorphMod;
+import com.skibidicraft.gmanmorph.morph.Obliterator;
 import com.skibidicraft.gmanmorph.morph.OrbType;
+import com.skibidicraft.gmanmorph.morph.ScaleClass;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.BossEvent;
 import org.jetbrains.annotations.Nullable;
@@ -25,7 +27,7 @@ public enum AstroKind {
             "textures/entities/astro_obliterator.png",
             "textures/entities/astro_obliterator_glow.png",
             "animations/astro_obliterator.animation.json",
-            1.85f, 3.2f, 2.2f, 1.8f,
+            ScaleClass.COLOSSAL.visualHeight / Obliterator.RAW_HEIGHT, 8.0f, 10.5f, 4f,
             340.0, 18.0, 20.0, 0.44, 80.0, 20.0, 6.0,
             0xFF6611, OrbType.ORANGE, null,
             2, 2, 80,

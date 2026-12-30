@@ -46,8 +46,9 @@ public class GManClientEvents {
 
         event.setCanceled(true);
         float pt = event.getPartialTick();
-        float bodyYaw = Mth.rotLerp(pt, player.yBodyRotO, player.yBodyRot);
         float headYaw = Mth.rotLerp(pt, player.yHeadRotO, player.yHeadRot);
+        // Fixed guns turn with the pilot even while strafing.
+        float bodyYaw = def.isObliterator() ? headYaw : Mth.rotLerp(pt, player.yBodyRotO, player.yBodyRot);
         float netHeadYaw = Mth.wrapDegrees(headYaw - bodyYaw);
         float headPitch = Mth.lerp(pt, player.xRotO, player.getXRot());
         boolean moving = player.getDeltaMovement().horizontalDistanceSqr() > 0.002;
