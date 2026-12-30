@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "gman_morph.refmap.json",
   "mixins": [
+    "BattlePieceMixin",
     "LivingEntitySiegeMixin",
     "MeleeAttackGoalSiegeMixin"
   ],

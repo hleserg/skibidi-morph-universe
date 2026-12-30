@@ -9,7 +9,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.Optional;
 
 public final class GManNetwork {
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(GManMorphMod.MOD_ID, "main"),
             () -> PROTOCOL,
@@ -69,5 +69,13 @@ public final class GManNetwork {
         CHANNEL.registerMessage(nextId++, S2CSyncSiegePacket.class,
                 S2CSyncSiegePacket::encode, S2CSyncSiegePacket::decode,
                 S2CSyncSiegePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        CHANNEL.registerMessage(nextId++, S2CSetupPacket.class,
+                S2CSetupPacket::encode, S2CSetupPacket::decode,
+                S2CSetupPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        CHANNEL.registerMessage(nextId++, S2CPiecePacket.class,
+                S2CPiecePacket::encode, S2CPiecePacket::decode,
+                S2CPiecePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 }

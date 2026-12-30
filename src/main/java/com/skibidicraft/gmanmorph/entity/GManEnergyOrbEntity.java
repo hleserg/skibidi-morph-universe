@@ -1,5 +1,6 @@
 package com.skibidicraft.gmanmorph.entity;
 
+import com.skibidicraft.gmanmorph.battle.BattleSetup;
 import com.skibidicraft.gmanmorph.invasion.WorldSiegeManager;
 import com.skibidicraft.gmanmorph.morph.GManAbilities;
 import com.skibidicraft.gmanmorph.morph.GManSounds;
@@ -145,7 +146,9 @@ public class GManEnergyOrbEntity extends ThrowableProjectile {
         double radius = 5.0 + scale * 0.9;
         List<LivingEntity> list = sl.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(pos, radius * 2, radius * 2, radius * 2),
                 e -> e != owner && !e.getTags().contains(GManAbilities.ALLY_TAG)
-                        && !(owner instanceof AstroEntity ae && (ae.isFriendlyTo(e) || WorldSiegeManager.shouldBlockTarget(ae, e))));
+                        && (owner instanceof AstroEntity ae
+                            ? !ae.isFriendlyTo(e) && !WorldSiegeManager.shouldBlockTarget(ae, e)
+                            : !BattleSetup.isPiece(e)));
 
         switch (type) {
             case YELLOW, ORANGE -> {

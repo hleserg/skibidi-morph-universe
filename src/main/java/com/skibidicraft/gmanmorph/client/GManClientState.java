@@ -43,6 +43,9 @@ public final class GManClientState {
     private static String playerBaseDim = "";
     private static boolean playerBaseAutoSave = true;
     private static int playerBaseRadius = 32;
+    private static int setupSide;
+    private static int setupRed;
+    private static int setupBlue;
     private static int siegeActiveMask = 0;
     private static int siegeAstroCount = 0;
     private static int siegeAllianceCount = 0;
@@ -181,6 +184,26 @@ public final class GManClientState {
     public static boolean isPlayerBaseAutoSave() { return playerBaseAutoSave; }
     public static int getPlayerBaseRadius() { return playerBaseRadius; }
 
+    public static void updateSetup(int side, int red, int blue) {
+        setupSide = side;
+        setupRed = red;
+        setupBlue = blue;
+    }
+
+    public static int getSetupSide() { return setupSide; }
+    public static int getSetupRed() { return setupRed; }
+    public static int getSetupBlue() { return setupBlue; }
+    public static boolean isPlacing() { return setupSide == 1 || setupSide == 2; }
+
+    public static Component setupShortcut() {
+        if (GManKeybinds.MENU.isUnbound()) return Component.empty();
+        Component key = GManKeybinds.MENU.getTranslatedKeyMessage();
+        if (GManKeybinds.MENU.isDefault() && "П".equalsIgnoreCase(key.getString())) {
+            key = Component.literal("G/П");
+        }
+        return Component.translatable(isPlacing() ? "gui.gman_morph.setup_key_start" : "gui.gman_morph.setup_key_pause", key);
+    }
+
     public static void setSiegeState(int activeMask, int astro, int alliance, int skibidi,
                                      int savedBlocks, boolean ignorePlayer, boolean breakWorld, boolean reinforce) {
         siegeActiveMask = activeMask;
@@ -251,6 +274,7 @@ public final class GManClientState {
         playerBaseDim = "";
         playerBaseAutoSave = true;
         playerBaseRadius = 32;
+        updateSetup(0, 0, 0);
         siegeActiveMask = 0;
         siegeAstroCount = 0;
         siegeAllianceCount = 0;

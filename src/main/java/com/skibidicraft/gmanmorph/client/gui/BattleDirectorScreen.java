@@ -5,9 +5,11 @@ import com.skibidicraft.gmanmorph.client.GManClientState;
 import com.skibidicraft.gmanmorph.network.C2SDirectorActionPacket;
 import com.skibidicraft.gmanmorph.network.C2SDirectorActionPacket.Action;
 import com.skibidicraft.gmanmorph.network.GManNetwork;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -17,7 +19,13 @@ public class BattleDirectorScreen extends Screen {
     private static final int PANEL_BG = 0xEC0D1017;
     private static final int GOLD = 0xFFF5B727;
 
-    private static int selectedTab = 0; // 0 = World Siege Mode, 1 = Classic Titan Battles & 5-Wave Invasion
+    private static final int RED = 0xFFFF6464;
+    private static final int BLUE = 0xFF66DDFF;
+    private static final int GREEN = 0xFF66FF88;
+    private static final int SETUP_TAB = 2;
+    private static int selectedTab = 0;
+    private Button activeTab;
+    private Button redBtn, blueBtn, startBtn, undoBtn, clearBtn;
 
     private int px, py, pw, ph;
     private Button wildSpawnBtn;
@@ -48,27 +56,126 @@ public class BattleDirectorScreen extends Screen {
         int innerW = pw - 20;
         int gap = 4;
 
-        // Top 2-tab bar
-        int tw = (innerW - gap) / 2;
-        String[] tabKeys = {"gui.gman_morph.dir_tab_siege", "gui.gman_morph.dir_tab_battles"};
-        for (int t = 0; t < 2; t++) {
+        String[] tabKeys = {"gui.gman_morph.dir_tab_siege", "gui.gman_morph.dir_tab_battles",
+                "gui.gman_morph.dir_tab_setup"};
+        int tw = (innerW - 2 * gap) / 3;
+        for (int t = 0; t < tabKeys.length; t++) {
             final int tabIdx = t;
             int bx = lx + t * (tw + gap);
-            int curW = (t == 0) ? tw : (innerW - tw - gap);
-            String prefix = (selectedTab == t) ? "§e" : "§7";
-            this.addRenderableWidget(Button.builder(
-                    Component.literal(prefix + Component.translatable(tabKeys[t]).getString()), b -> {
-                        selectedTab = tabIdx;
-                        playClick(1.1f);
-                        this.rebuildWidgets();
-                    }).bounds(bx, py + 17, curW, 16).build());
+            int curW = t == SETUP_TAB ? lx + innerW - bx : tw;
+            String key = tabKeys[t];
+            if (t != SETUP_TAB && font.width(Component.translatable(key)) > curW - 8) key += "_short";
+            Button tab = addRenderableWidget(Button.builder(Component.translatable(key)
+                    .withStyle(selectedTab == t ? ChatFormatting.YELLOW : ChatFormatting.GRAY), b -> {
+                selectedTab = tabIdx;
+                playClick(1.1f);
+                rebuildWidgets();
+            }).bounds(bx, py + 17, curW, 16).build());
+            if (t == selectedTab) activeTab = tab;
         }
 
         if (selectedTab == 0) {
             initSiegeTab(lx, innerW, gap);
-        } else {
+        } else if (selectedTab == 1) {
             initBattlesTab(lx, innerW, gap);
+        } else {
+            initSetupTab(lx, innerW, gap);
         }
+    }
+
+    private void initSetupTab(int left, int innerW, int gap) {
+        GManNetwork.CHANNEL.sendToServer(new C2SDirectorActionPacket(Action.SETUP_SYNC));
+        int half = (innerW - gap) / 2;
+        int right = left + half + gap;
+        int rightW = innerW - half - gap;
+        Component teamTip = Component.translatable("gui.gman_morph.setup_team_tip");
+        redBtn = addRenderableWidget(Button.builder(Component.empty(), b -> chooseTeam(Action.SETUP_RED))
+                .bounds(left, py + 62, half, 27).tooltip(Tooltip.create(teamTip)).build());
+        blueBtn = addRenderableWidget(Button.builder(Component.empty(), b -> chooseTeam(Action.SETUP_BLUE))
+                .bounds(right, py + 62, rightW, 27).tooltip(Tooltip.create(teamTip)).build());
+
+        startBtn = addRenderableWidget(Button.builder(Component.empty(), b -> {
+            boolean playing = GManClientState.getSetupSide() == 3;
+            GManNetwork.CHANNEL.sendToServer(new C2SDirectorActionPacket(playing ? Action.SETUP_PAUSE : Action.SETUP_START));
+            if (!playing) onClose();
+        }).bounds(left, py + 145, innerW, 27).build());
+
+        undoBtn = addRenderableWidget(Button.builder(Component.translatable("gui.gman_morph.setup_undo"), b ->
+                GManNetwork.CHANNEL.sendToServer(new C2SDirectorActionPacket(Action.SETUP_UNDO)))
+                .bounds(left, py + 179, half, 20)
+                .tooltip(Tooltip.create(Component.translatable("gui.gman_morph.setup_undo_tip"))).build());
+        clearBtn = addRenderableWidget(Button.builder(Component.empty(), b -> clearSetup())
+                .bounds(right, py + 179, rightW, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.gman_morph.back_menu"), b ->
+                minecraft.setScreen(new GManMorphScreen())).bounds(left, py + ph - 24, innerW, 18).build());
+        updateSetupButtons();
+    }
+
+    private void chooseTeam(Action team) {
+        GManNetwork.CHANNEL.sendToServer(new C2SDirectorActionPacket(team));
+        onClose();
+    }
+
+    private void clearSetup() {
+        if (GManClientState.getSetupRed() + GManClientState.getSetupBlue() == 0) {
+            GManNetwork.CHANNEL.sendToServer(new C2SDirectorActionPacket(Action.SETUP_CLEAR));
+            return;
+        }
+        minecraft.setScreen(new ConfirmScreen(confirmed -> {
+            if (confirmed) GManNetwork.CHANNEL.sendToServer(new C2SDirectorActionPacket(Action.SETUP_CLEAR));
+            minecraft.setScreen(this);
+        }, Component.translatable("gui.gman_morph.setup_clear_question"),
+           Component.translatable("gui.gman_morph.setup_clear_hint")));
+    }
+
+    private void updateSetupButtons() {
+        int red = GManClientState.getSetupRed();
+        int blue = GManClientState.getSetupBlue();
+        boolean playing = GManClientState.getSetupSide() == 3;
+        boolean any = red + blue > 0;
+        redBtn.active = blueBtn.active = !playing;
+        redBtn.setMessage(Component.translatable("gui.gman_morph.setup_red", red).withStyle(ChatFormatting.RED));
+        blueBtn.setMessage(Component.translatable("gui.gman_morph.setup_blue", blue).withStyle(ChatFormatting.AQUA));
+        startBtn.active = playing || (GManClientState.isPlacing() && red > 0 && blue > 0);
+        startBtn.setMessage(Component.translatable(playing ? "gui.gman_morph.setup_pause" : "gui.gman_morph.setup_start")
+                .withStyle(playing ? ChatFormatting.YELLOW : startBtn.active ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+        undoBtn.active = any && GManClientState.isPlacing();
+        clearBtn.active = GManClientState.getSetupSide() != 0;
+        clearBtn.setMessage(Component.translatable(any ? "gui.gman_morph.setup_clear" : "gui.gman_morph.setup_exit"));
+    }
+
+    private void renderSetup(GuiGraphics gg, int left, int innerW) {
+        int side = GManClientState.getSetupSide();
+        int center = px + pw / 2;
+        int accent = switch (side) {
+            case 1 -> RED;
+            case 2 -> BLUE;
+            case 3 -> GREEN;
+            default -> GOLD;
+        };
+        String status = switch (side) {
+            case 1 -> "setup_placing_red";
+            case 2 -> "setup_placing_blue";
+            case 3 -> "setup_live";
+            default -> "setup_choose";
+        };
+        gg.fill(left, py + 39, left + innerW, py + 56, 0xD0131B26);
+        gg.drawCenteredString(font, Component.translatable("gui.gman_morph." + status), center, py + 43, accent);
+
+        gg.drawCenteredString(font, Component.translatable(side == 3
+                ? "gui.gman_morph.setup_live_hint" : "gui.gman_morph.setup_place"), center, py + 96, 0xFFF0F4FA);
+        gg.drawCenteredString(font, Component.translatable("gui.gman_morph.setup_rules"), center, py + 110, 0xFFB4C7DC);
+        gg.fill(left, py + 124, left + innerW, py + 125, 0xFF35465B);
+        Component hint = !startBtn.active ? Component.translatable("gui.gman_morph.setup_need_both")
+                : GManClientState.setupShortcut();
+        gg.drawCenteredString(font, hint, center, py + 131, 0xFFFFE57F);
+    }
+
+    private void highlightTeam(GuiGraphics gg, Button button, int color, boolean selected) {
+        int x = button.getX();
+        int y = button.getY();
+        gg.fill(x + 1, y + 1, x + 5, y + button.getHeight() - 1, color);
+        if (selected) gg.renderOutline(x, y, button.getWidth(), button.getHeight(), color);
     }
 
     private void initSiegeTab(int lx, int innerW, int gap) {
@@ -292,6 +399,10 @@ public class BattleDirectorScreen extends Screen {
     }
 
     private void updateDynamicLabels() {
+        if (selectedTab == SETUP_TAB) {
+            updateSetupButtons();
+            return;
+        }
         if (wildSpawnBtn != null) {
             boolean off = GManClientState.isWildSpawnsDisabled();
             wildSpawnBtn.setMessage(Component.translatable(
@@ -357,6 +468,8 @@ public class BattleDirectorScreen extends Screen {
             gg.drawString(this.font, Component.translatable("gui.gman_morph.siege_hdr_launch"), lx, py + 53, 0xFFFFB84D, false);
             gg.drawString(this.font, Component.translatable("gui.gman_morph.siege_hdr_rules"), lx, py + 92, 0xFF88EEAA, false);
             gg.drawString(this.font, Component.translatable("gui.gman_morph.siege_hdr_tactics"), lx, py + 122, 0xFF77CCFF, false);
+        } else if (selectedTab == SETUP_TAB) {
+            renderSetup(gg, lx, innerW);
         } else {
             gg.drawString(this.font, Component.translatable("gui.gman_morph.inv_header"), lx, py + 36, 0xFFFF6677, false);
             gg.drawString(this.font, Component.translatable("gui.gman_morph.battles_header"), lx, py + 69, 0xFF66CCFF, false);
@@ -365,10 +478,16 @@ public class BattleDirectorScreen extends Screen {
         super.render(gg, mouseX, mouseY, partialTick);
 
         // Highlight active tab
-        int tw = (innerW - gap) / 2;
-        int activeBx = lx + selectedTab * (tw + gap);
-        int activeW = (selectedTab == 0) ? tw : (innerW - tw - gap);
-        gg.renderOutline(activeBx, py + 17, activeW, 16, GOLD);
+        gg.renderOutline(activeTab.getX(), activeTab.getY(), activeTab.getWidth(), activeTab.getHeight(), GOLD);
+
+        if (selectedTab == SETUP_TAB) {
+            int side = GManClientState.getSetupSide();
+            highlightTeam(gg, redBtn, RED, side == 1);
+            highlightTeam(gg, blueBtn, BLUE, side == 2);
+            if (startBtn.active) gg.renderOutline(startBtn.getX(), startBtn.getY(), innerW, startBtn.getHeight(),
+                    side == 3 ? GOLD : GREEN);
+            return;
+        }
 
         if (selectedTab == 0) {
             // Left color accent stripes on the 4 faction launch buttons + hero outlines

@@ -1,5 +1,6 @@
 package com.skibidicraft.gmanmorph.network;
 
+import com.skibidicraft.gmanmorph.battle.BattleSetup;
 import com.skibidicraft.gmanmorph.battle.TitanBattleManager;
 import com.skibidicraft.gmanmorph.invasion.InvasionManager;
 import com.skibidicraft.gmanmorph.invasion.WorldSiegeManager;
@@ -31,7 +32,8 @@ public class C2SDirectorActionPacket {
         SIEGE_TOGGLE_REINFORCE,
         SIEGE_BOMBARD,
         SIEGE_MOVE_ANCHOR,
-        SIEGE_SYNC
+        SIEGE_SYNC,
+        SETUP_RED, SETUP_BLUE, SETUP_START, SETUP_PAUSE, SETUP_UNDO, SETUP_CLEAR, SETUP_SYNC
     }
 
     private final Action action;
@@ -86,6 +88,13 @@ public class C2SDirectorActionPacket {
                 case SIEGE_BOMBARD -> WorldSiegeManager.triggerBombardment(sp);
                 case SIEGE_MOVE_ANCHOR -> WorldSiegeManager.moveAnchorNearPlayer(sp);
                 case SIEGE_SYNC -> WorldSiegeManager.syncTo(sp);
+                case SETUP_RED -> BattleSetup.select(sp, BattleSetup.RED);
+                case SETUP_BLUE -> BattleSetup.select(sp, BattleSetup.BLUE);
+                case SETUP_START -> BattleSetup.start(sp);
+                case SETUP_PAUSE -> BattleSetup.pause(sp);
+                case SETUP_UNDO -> BattleSetup.undo(sp);
+                case SETUP_CLEAR -> BattleSetup.clear(sp);
+                case SETUP_SYNC -> BattleSetup.sync(sp);
             }
         });
         ctx.get().setPacketHandled(true);

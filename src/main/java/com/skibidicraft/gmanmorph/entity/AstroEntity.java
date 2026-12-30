@@ -1,5 +1,6 @@
 package com.skibidicraft.gmanmorph.entity;
 
+import com.skibidicraft.gmanmorph.battle.BattleSetup;
 import com.skibidicraft.gmanmorph.invasion.WorldSiegeManager;
 import com.skibidicraft.gmanmorph.morph.*;
 import com.skibidicraft.gmanmorph.network.S2CScreenShakePacket;
@@ -313,6 +314,10 @@ public class AstroEntity extends Monster implements GeoEntity {
     }
 
     public boolean isFriendlyTo(Entity target) {
+        // Board sides take precedence over faction, including blasts and retaliation.
+        if (BattleSetup.isPiece(this) || BattleSetup.isPiece(target)) {
+            return !BattleSetup.areOpponents(this, target);
+        }
         // Explicit battle team override (e.g. Titan Battle Director or Invasion Mode!)
         if (this.getPersistentData().contains("gman_battle_team")
                 && target.getPersistentData().contains("gman_battle_team")) {
@@ -371,6 +376,7 @@ public class AstroEntity extends Monster implements GeoEntity {
 
     private boolean isValidMobTarget(LivingEntity ent) {
         if (!(ent instanceof Mob mob) || !mob.isAlive() || mob == this) return false;
+        if (BattleSetup.isPiece(this)) return BattleSetup.areOpponents(this, mob);
         if (ent instanceof BaseNpcEntity || ent.getTags().contains("gman_dps_dummy")) return false;
         if (this.getTags().contains(WorldSiegeManager.SIEGE_TAG)) {
             return !WorldSiegeManager.shouldBlockTarget(this, mob);
@@ -463,8 +469,9 @@ public class AstroEntity extends Monster implements GeoEntity {
     }
 
     private void deployInterceptors(ServerLevel sl, int count) {
+        if (BattleSetup.isPiece(this)) return; // Only the figures placed by the director fight.
         List<AstroEntity> near = sl.getEntitiesOfClass(AstroEntity.class, this.getBoundingBox().inflate(48.0),
-                e -> e.kind == AstroKind.INTERCEPTOR && e.isAlive() && this.isFriendlyTo(e));
+                e -> e.kind == AstroKind.INTERCEPTOR && e.isAlive() && !BattleSetup.isPiece(e) && this.isFriendlyTo(e));
         int canSpawn = Math.min(count, 4 - near.size());
         if (canSpawn <= 0) return;
 

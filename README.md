@@ -6,6 +6,12 @@
 
 Choose **8 built-in forms** or unlock **up to 81 playable characters** with the optional Skibidi add-ons.
 
+## Set up a battle
+
+Press **G → Battles → Lineup** and choose **Red**. Right-click blocks with spawn eggs to place your fighters. Choose **Blue** and place their opponents. Team colors take priority over factions, so even two identical mobs can duel.
+
+**Shift+G** starts or pauses the match. The Lineup tab also has a start button, undo for the last placement, and a confirmed clear for your own roster. On pause you can add more fighters. When one side wins, the survivors wait and you can reinforce the other side. Each player has a separate roster in each dimension. Keep both teams within loaded chunks.
+
 ## Worlds and the infected titan
 
 Press **G → Locations → Worlds**. The large buttons generate each site once and teleport you there. The small **+** buttons build another copy nearby and move the destination. Repair rebuilds that site and resets its enemies and loot.
@@ -83,7 +89,7 @@ Requires **JDK 17**.
 ./gradlew build
 ```
 
-The build writes `build/libs/gman_morph-3.15.1.jar`. The assets are included. Run `python art/expedition_models.py` with Pillow to regenerate the five expedition models, their animations and the relic sprites. Run `python art/obliterator.py` to rebuild the gunship on its existing texture atlas.
+The build writes `build/libs/gman_morph-3.16.0.jar`. The assets are included. Run `python art/expedition_models.py` with Pillow to regenerate the five expedition models, their animations and the relic sprites. Run `python art/obliterator.py` to rebuild the gunship on its existing texture atlas.
 
 ---
 

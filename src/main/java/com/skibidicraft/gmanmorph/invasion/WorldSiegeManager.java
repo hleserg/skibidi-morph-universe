@@ -1,5 +1,6 @@
 package com.skibidicraft.gmanmorph.invasion;
 
+import com.skibidicraft.gmanmorph.battle.BattleSetup;
 import com.skibidicraft.gmanmorph.battle.TitanBattleManager;
 import com.skibidicraft.gmanmorph.block.AlphaTvBlock;
 import com.skibidicraft.gmanmorph.block.CityPortalBlock;
@@ -291,6 +292,7 @@ public final class WorldSiegeManager {
         if (target instanceof BaseNpcEntity) return true;
         if (!attacker.getTags().contains(SIEGE_TAG)) return false;
 
+        if (BattleSetup.isPiece(target)) return true;
         if (target instanceof Player p) return shouldIgnorePlayer(attacker, p);
         if (target instanceof TamableAnimal ta && ta.isTame()) return true;
         if (target.getTags().contains(TitanBattleManager.DUMMY_TAG) || target.getTags().contains(GManAbilities.ALLY_TAG)) {

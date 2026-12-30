@@ -24,6 +24,18 @@ def check(jar):
             assert lang.get(key), key
 
     assert not any('/dev/Preview' in name for name in jar.namelist())
+    assert 'BattlePieceMixin' in json.loads(jar.read('gman_morph.mixins.json'))['mixins']
+    for name in ('battle/BattleSetup', 'battle/BattleSetupEvents', 'battle/BattleBoards',
+                 'network/S2CSetupPacket', 'network/S2CPiecePacket', 'mixin/BattlePieceMixin'):
+        assert 'com/skibidicraft/gmanmorph/' + name + '.class' in jar.namelist()
+    lineup = {k for lang in labels for k in lang if '.setup_' in k or k.endswith('.dir_tab_setup')}
+    for key in lineup:
+        translated(key)
+        assert labels[0][key].count('%s') == labels[1][key].count('%s'), key
+    for action in ('red', 'blue', 'start', 'pause', 'undo', 'clear'):
+        translated('gui.gman_morph.setup_' + action)
+    for result in ('red_won', 'blue_won', 'draw', 'need_both', 'out_of_range'):
+        translated('msg.gman_morph.setup_' + result)
     for atlas in ('expedition', 'expedition_glow'):
         assert dimensions('entities/' + atlas) == (256, 128)
     for name in ('infected_titan_tv', 'canyon_reaper', 'sky_sentry', 'void_prism', 'siege_walker', 'astro_obliterator'):
@@ -84,4 +96,4 @@ def check(jar):
 if __name__ == '__main__':
     with zipfile.ZipFile(Path(sys.argv[1])) as file:
         check(file)
-    print('Expedition and Obliterator assets OK')
+    print('Expedition, Obliterator and battle lineup assets OK')

@@ -5,6 +5,7 @@ import com.skibidicraft.gmanmorph.client.ScreenShakeManager;
 import com.skibidicraft.gmanmorph.item.SkillSlotItem;
 import com.skibidicraft.gmanmorph.morph.*;
 import com.skibidicraft.gmanmorph.portal.CityPortalManager;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -31,6 +32,10 @@ public final class GManHudOverlay {
         }
 
         if (mc.screen != null) return;
+
+        if (GManClientState.getSetupSide() != 0 && !mc.options.renderDebug) {
+            renderSetup(gg, mc.font, screenW);
+        }
 
         // Top-right toggleable live compass navigator works BOTH as Human AND when Morphed!
         if (GManClientState.isNavigatorEnabled()) {
@@ -226,6 +231,31 @@ public final class GManHudOverlay {
     }
 
     private record NavEntry(BlockPos pos, String label, int color, double distSq) {}
+
+    private static void renderSetup(GuiGraphics gg, Font font, int screenW) {
+        // Leave the central 192 pixels for boss bars, even at 320x240.
+        int maxWidth = Math.min(140, screenW / 2 - 102);
+        if (maxWidth < 50) return;
+        int side = GManClientState.getSetupSide();
+        int accent = side == 1 ? 0xFFFF6464 : side == 2 ? 0xFF66DDFF : GOLD;
+        String suffix = side == 1 ? "red" : side == 2 ? "blue" : "live";
+        Component label = Component.translatable("gui.gman_morph.setup_hud_" + suffix);
+        Component counts = Component.literal(Integer.toString(GManClientState.getSetupRed())).withStyle(ChatFormatting.RED)
+                .append(Component.literal(" / ").withStyle(ChatFormatting.GRAY))
+                .append(Component.literal(Integer.toString(GManClientState.getSetupBlue())).withStyle(ChatFormatting.AQUA));
+        Component key = GManClientState.setupShortcut();
+        var lines = font.split(key, maxWidth - 8);
+        int width = Math.min(maxWidth, Math.max(font.width(key), Math.max(font.width(label), font.width(counts))) + 8);
+        int height = 28 + Math.min(lines.size(), 3) * 11;
+        gg.fill(6, 6, 6 + width, 6 + height, 0xD00D111A);
+        gg.renderOutline(6, 6, width, height, accent);
+        int center = 6 + width / 2;
+        gg.drawCenteredString(font, label, center, 10, accent);
+        gg.drawCenteredString(font, counts, center, 21, 0xFFFFFFFF);
+        for (int i = 0; i < Math.min(lines.size(), 3); i++) {
+            gg.drawCenteredString(font, lines.get(i), center, 32 + 11 * i, 0xFFFFE57F);
+        }
+    }
 
     private static void renderNavigator(GuiGraphics gg, Font font, Player player, int screenW) {
         boolean inCity = player.level().dimension().equals(CityPortalManager.LOST_CITY_DIM);

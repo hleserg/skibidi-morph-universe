@@ -1,5 +1,6 @@
 package com.skibidicraft.gmanmorph.event;
 
+import com.skibidicraft.gmanmorph.battle.BattleSetup;
 import com.skibidicraft.gmanmorph.battle.TitanBattleManager;
 import com.skibidicraft.gmanmorph.command.GManCommand;
 import com.skibidicraft.gmanmorph.entity.AstroEntity;
@@ -35,11 +36,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityEvent;
+import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -586,8 +589,34 @@ public class GManCommonEvents {
     }
 
     @SubscribeEvent
+    public void onBoardProjectileImpact(ProjectileImpactEvent event) {
+        Projectile shot = event.getProjectile();
+        if (shot.level().isClientSide) return;
+        Entity owner = shot.getOwner();
+        boolean fromBoard = owner != null && BattleSetup.isPiece(owner);
+        if (BattleSetup.isBattleProjectile(shot) && (!fromBoard || !owner.isAlive() || BattleSetup.isWaiting(owner))) {
+            shot.discard();
+            event.setImpactResult(ProjectileImpactEvent.ImpactResult.STOP_AT_CURRENT_NO_DAMAGE);
+            return;
+        }
+        if (!(event.getRayTraceResult() instanceof EntityHitResult hit)) return;
+        Entity target = hit.getEntity();
+        if (fromBoard ? !BattleSetup.areOpponents(owner, target) : BattleSetup.isPiece(target)) {
+            event.setImpactResult(ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
+        }
+    }
+
+    @SubscribeEvent
     public void onExplosionDetonate(ExplosionEvent.Detonate event) {
         if (!(event.getLevel() instanceof ServerLevel sl)) return;
+        // Cancelling damage alone still lets a blast throw allies and spectators.
+        LivingEntity source = event.getExplosion().getIndirectSourceEntity();
+        if (source != null && BattleSetup.isPiece(source)) {
+            event.getAffectedEntities().removeIf(target -> !BattleSetup.areOpponents(source, target));
+            event.getAffectedBlocks().clear();
+            return;
+        }
+        event.getAffectedEntities().removeIf(BattleSetup::isPiece);
         if (!WorldSiegeManager.hasActiveSiege(sl)) return;
         if (!WorldSiegeManager.isBreakWorldEnabled()) {
             event.getAffectedBlocks().clear();

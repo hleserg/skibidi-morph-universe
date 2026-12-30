@@ -14,10 +14,12 @@ import com.skibidicraft.gmanmorph.client.render.GManVisualEffects;
 import com.skibidicraft.gmanmorph.item.SkillSlotItem;
 import com.skibidicraft.gmanmorph.morph.*;
 import com.skibidicraft.gmanmorph.network.C2SAbilityPacket;
+import com.skibidicraft.gmanmorph.network.C2SDirectorActionPacket;
 import com.skibidicraft.gmanmorph.network.C2SMorphActionPacket;
 import com.skibidicraft.gmanmorph.network.GManNetwork;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -34,6 +36,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 public class GManClientEvents {
+    private boolean setupKeyHeld;
 
     @SubscribeEvent
     public void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
@@ -172,9 +175,17 @@ public class GManClientEvents {
 
         MorphState state = MorphManager.get(mc.player);
 
-        // Open All-Characters menu (G)
+        // A held shortcut must not immediately pause the battle it just started.
+        if (!GManKeybinds.MENU.isDown()) setupKeyHeld = false;
         while (GManKeybinds.MENU.consumeClick()) {
-            mc.setScreen(new GManMorphScreen());
+            if (setupKeyHeld) continue;
+            if (mc.screen == null && Screen.hasShiftDown() && GManClientState.getSetupSide() != 0) {
+                setupKeyHeld = true;
+                GManNetwork.CHANNEL.sendToServer(new C2SDirectorActionPacket(GManClientState.isPlacing()
+                        ? C2SDirectorActionPacket.Action.SETUP_START : C2SDirectorActionPacket.Action.SETUP_PAUSE));
+            } else {
+                mc.setScreen(new GManMorphScreen());
+            }
         }
 
         // Open Radial Ability Wheel (Left Alt) — if human, open Character Menu instead
@@ -242,6 +253,7 @@ public class GManClientEvents {
 
     @SubscribeEvent
     public void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        setupKeyHeld = false;
         ScreenShakeManager.clear();
         GManClientState.clear();
     }

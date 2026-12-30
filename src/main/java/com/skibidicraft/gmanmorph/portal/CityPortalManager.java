@@ -1,6 +1,7 @@
 package com.skibidicraft.gmanmorph.portal;
 
 import com.skibidicraft.gmanmorph.GManMorphMod;
+import com.skibidicraft.gmanmorph.battle.BattleSetup;
 import com.skibidicraft.gmanmorph.battle.TitanBattleManager;
 import com.skibidicraft.gmanmorph.entity.BaseNpcEntity;
 import com.skibidicraft.gmanmorph.invasion.WorldSiegeManager;
@@ -94,7 +95,7 @@ public final class CityPortalManager {
             List<Mob> toDiscard = new ArrayList<>();
             for (Entity e : sl.getAllEntities()) {
                 if (!(e instanceof Mob m)) continue;
-                if (m instanceof BaseNpcEntity) continue;
+                if (m instanceof BaseNpcEntity || BattleSetup.isPiece(m)) continue;
                 if (m.getTags().contains(TitanBattleManager.DUMMY_TAG)) continue;
                 if (m.getTags().contains(GManAbilities.ALLY_TAG)) continue;
                 if (m.getTags().contains(TitanBattleManager.BATTLE_TAG)) continue;
@@ -280,7 +281,7 @@ public final class CityPortalManager {
                         || ent instanceof PrimedTnt
                         || ent instanceof FallingBlockEntity
                         || (sweepHostileMobs && ent instanceof Mob m
-                                && !(m instanceof BaseNpcEntity)
+                                && !(m instanceof BaseNpcEntity) && !BattleSetup.isPiece(m)
                                 && !(m instanceof TamableAnimal ta && ta.isTame())))) {
             e.discard();
         }
