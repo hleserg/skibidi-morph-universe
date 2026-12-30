@@ -1,6 +1,7 @@
 package com.skibidicraft.gmanmorph.battle;
 
 import com.skibidicraft.gmanmorph.GManMorphMod;
+import com.skibidicraft.gmanmorph.entity.GiantBodies;
 import com.skibidicraft.gmanmorph.network.GManNetwork;
 import com.skibidicraft.gmanmorph.network.S2CPiecePacket;
 import net.minecraft.server.level.ServerLevel;
@@ -38,8 +39,11 @@ public final class BattleSetupEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onEntity(PlayerInteractEvent.EntityInteract event) {
-        if (BattleSetup.isPiece(event.getTarget()) || (event.getItemStack().getItem() instanceof SpawnEggItem
-                && event.getEntity() instanceof ServerPlayer sp && BattleSetup.placing(sp))) {
+        boolean figure = event.getItemStack().getItem() instanceof SpawnEggItem;
+        // DNZ titans mount the player on any right-click, even while placing a figure.
+        boolean placing = figure && (GiantBodies.isRideableTitan(event.getTarget())
+                || (event.getEntity() instanceof ServerPlayer sp && BattleSetup.placing(sp)));
+        if (placing || BattleSetup.isPiece(event.getTarget())) {
             event.setCancellationResult(InteractionResult.CONSUME);
             event.setCanceled(true);
         }

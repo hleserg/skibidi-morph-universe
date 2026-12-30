@@ -25,14 +25,15 @@ def check(jar):
 
     assert not any('/dev/Preview' in name for name in jar.namelist())
     mixins = json.loads(jar.read('gman_morph.mixins.json'))
-    assert {'BattlePieceMixin', 'DropFigureMixin'} <= set(mixins['mixins'])
-    assert 'FigureItemMixin' in mixins['client']
+    assert {'BattlePieceMixin', 'DropFigureMixin', 'GiantContactMixin'} <= set(mixins['mixins'])
+    assert {'FigureItemMixin', 'GiantCameraMixin'} <= set(mixins['client'])
     refs = json.loads(jar.read('gman_morph.refmap.json'))['mappings']
-    for name in ('FigureItemMixin', 'DropFigureMixin'):
+    for name in ('FigureItemMixin', 'DropFigureMixin', 'GiantCameraMixin', 'GiantContactMixin'):
         assert refs.get('com/skibidicraft/gmanmorph/mixin/' + name), name
     for key in ('creativetab.gman_morph.figures', 'gui.gman_morph.figure_throw', 'entity.gman_morph.thrown_figure'):
         translated(key)
     for name in ('battle/BattleSetup', 'battle/BattleSetupEvents', 'battle/BattleBoards',
+                 'entity/GiantBodies', 'mixin/GiantContactMixin', 'mixin/GiantCameraMixin',
                  'battle/FigureThrows', 'entity/ThrownFigure', 'item/Figures', 'client/gui/FigureTooltip',
                  'client/render/FigureRenderer', 'mixin/FigureItemMixin', 'mixin/DropFigureMixin',
                  'network/S2CSetupPacket', 'network/S2CPiecePacket', 'mixin/BattlePieceMixin'):

@@ -7,12 +7,14 @@
   "mixins": [
     "BattlePieceMixin",
     "DropFigureMixin",
+    "GiantContactMixin",
     "LivingEntitySiegeMixin",
     "MeleeAttackGoalSiegeMixin"
   ],
   "client": [
     "CameraMixin",
     "FigureItemMixin",
+    "GiantCameraMixin",
     "InventoryScreenMixin"
   ],
   "injectors": {

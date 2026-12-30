@@ -10,6 +10,8 @@ Choose **8 built-in forms** or unlock **up to 81 playable characters** with the 
 
 Open **Figures** in the creative inventory. Each spawn egg now shows its mob, including eggs you already own. Hover over a slot to see a larger model. With the figure in hand, press **Q** or **right-click the air** to throw it. The full-sized mob appears where it lands. Right-click a block for precise placement. Creative mode keeps the figure. Survival uses one per throw. **Ctrl+Q** still drops the stack.
 
+When flying, you stop at the body of a large mob. If a mob moves over you, fly out in any direction. The model clears from view while the camera is inside it. You can still ride DNZ titans by right-clicking with an empty hand.
+
 ## Set up a battle
 
 Press **G → Battles → Lineup** and choose **Red**. Throw figures or right-click blocks to position your fighters. Choose **Blue** and place their opponents. Team colors take priority over factions, so even two identical mobs can duel.
@@ -93,7 +95,7 @@ Requires **JDK 17**.
 ./gradlew build
 ```
 
-The build writes `build/libs/gman_morph-3.17.0.jar`. The assets are included. Run `python art/expedition_models.py` with Pillow to regenerate the five expedition models, their animations and the relic sprites. Run `python art/obliterator.py` to rebuild the gunship on its existing texture atlas.
+The build writes `build/libs/gman_morph-3.17.1.jar`. The assets are included. Run `python art/expedition_models.py` with Pillow to regenerate the five expedition models, their animations and the relic sprites. Run `python art/obliterator.py` to rebuild the gunship on its existing texture atlas.
 
 ---
 
@@ -102,6 +104,8 @@ The build writes `build/libs/gman_morph-3.17.0.jar`. The assets are included. Ru
 В моде для **Minecraft 1.20.1 (Forge)** доступны 8 встроенных форм и до 81 персонажа с дополнительными модами.
 
 В творческом инвентаре открой **Фигурки**. Наведи мышь на бойца, чтобы рассмотреть его. Возьми фигурку в руку и нажми **Q (Й)** или правую кнопку мыши в воздухе. В месте падения появится большой боец. Для точной расстановки нажми правой кнопкой по блоку. В творческом режиме фигурка остаётся в руке, в выживании тратится одна. **Ctrl+Q** по-прежнему выбрасывает всю стопку.
+
+В полёте персонаж останавливается у корпуса крупного моба. Если гигант накрыл тебя, двигайся в любую свободную сторону. Пока камера внутри, модель временно скрыта. Чтобы сесть на титана DNZ, нажми правой кнопкой с пустой рукой.
 
 В **G → Битвы → Расстановка** выбери красных, расставь фигурки и повтори для синих. Бойцы ждут команды **Shift+G**. Этой же комбинацией можно поставить бой на паузу.
 
