@@ -21,6 +21,9 @@ public final class ModCreativeTabs {
                     .icon(() -> new ItemStack(ModItems.GMAN_CORE.get()))
                     .displayItems((params, output) -> {
                         output.accept(ModItems.GMAN_CORE.get());
+                        output.accept(ModItems.DIVINE_PICKAXE.get());
+                        output.accept(ModItems.DIVINE_BLADE.get());
+                        output.accept(ModItems.VOID_SHARD.get());
                         output.accept(ModItems.BATTLE_DIRECTOR.get());
                         output.accept(ModItems.CITY_PORTAL_BUILDER.get());
                         output.accept(ModItems.COMMAND_TERMINAL_ITEM.get());
@@ -39,6 +42,11 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.ASTRO_CARRIER_SPAWN_EGG.get());
                         output.accept(ModItems.TITAN_ASTRO_DUCHESS_SPAWN_EGG.get());
                         output.accept(ModItems.ASTRO_MOTHERSHIP_SPAWN_EGG.get());
+                        output.accept(ModItems.WATCHMAN_EGG.get());
+                        output.accept(ModItems.REAPER_EGG.get());
+                        output.accept(ModItems.PRISM_EGG.get());
+                        output.accept(ModItems.WALKER_EGG.get());
+                        output.accept(ModItems.SENTRY_EGG.get());
                         output.accept(ModItems.GMAN_LASER_CANNON.get());
                         output.accept(ModItems.GMAN_ORB_LAUNCHER.get());
                         output.accept(ModItems.GMAN_SHIELD.get());
@@ -56,6 +64,11 @@ public final class ModCreativeTabs {
             event.accept(ModItems.ASTRO_CARRIER_SPAWN_EGG);
             event.accept(ModItems.TITAN_ASTRO_DUCHESS_SPAWN_EGG);
             event.accept(ModItems.ASTRO_MOTHERSHIP_SPAWN_EGG);
+            event.accept(ModItems.WATCHMAN_EGG);
+            event.accept(ModItems.REAPER_EGG);
+            event.accept(ModItems.PRISM_EGG);
+            event.accept(ModItems.WALKER_EGG);
+            event.accept(ModItems.SENTRY_EGG);
         }
     }
 

@@ -15,6 +15,9 @@ public final class ModItems {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, GManMorphMod.MOD_ID);
 
+    public static final RegistryObject<Item> DIVINE_PICKAXE = ITEMS.register("divine_pickaxe", DivineRelics.Pick::new);
+    public static final RegistryObject<Item> DIVINE_BLADE = ITEMS.register("divine_blade", DivineRelics.Blade::new);
+    public static final RegistryObject<Item> VOID_SHARD = ITEMS.register("void_shard", DivineRelics.Crystal::new);
     public static final RegistryObject<Item> GMAN_CORE = ITEMS.register("gman_core", GManCoreItem::new);
     public static final RegistryObject<Item> SKILL_SLOT_1 = ITEMS.register("skill_slot_1", () -> new SkillSlotItem(0));
     public static final RegistryObject<Item> SKILL_SLOT_2 = ITEMS.register("skill_slot_2", () -> new SkillSlotItem(1));
@@ -60,6 +63,16 @@ public final class ModItems {
             () -> new ForgeSpawnEggItem(ModEntities.TITAN_ASTRO_DUCHESS, AstroKind.TITAN_DUCHESS.eggPrimary, AstroKind.TITAN_DUCHESS.eggSecondary, new Item.Properties()));
     public static final RegistryObject<Item> ASTRO_MOTHERSHIP_SPAWN_EGG = ITEMS.register("astro_mothership_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.ASTRO_MOTHERSHIP, AstroKind.MOTHERSHIP.eggPrimary, AstroKind.MOTHERSHIP.eggSecondary, new Item.Properties()));
+    public static final RegistryObject<Item> WATCHMAN_EGG = ITEMS.register("infected_titan_tv_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.WATCHMAN, AstroKind.WATCHMAN.eggPrimary, AstroKind.WATCHMAN.eggSecondary, new Item.Properties()));
+    public static final RegistryObject<Item> REAPER_EGG = ITEMS.register("canyon_reaper_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.REAPER, AstroKind.REAPER.eggPrimary, AstroKind.REAPER.eggSecondary, new Item.Properties()));
+    public static final RegistryObject<Item> PRISM_EGG = ITEMS.register("void_prism_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.PRISM, AstroKind.PRISM.eggPrimary, AstroKind.PRISM.eggSecondary, new Item.Properties()));
+    public static final RegistryObject<Item> WALKER_EGG = ITEMS.register("siege_walker_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.WALKER, AstroKind.WALKER.eggPrimary, AstroKind.WALKER.eggSecondary, new Item.Properties()));
+    public static final RegistryObject<Item> SENTRY_EGG = ITEMS.register("sky_sentry_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.SENTRY, AstroKind.SENTRY.eggPrimary, AstroKind.SENTRY.eggSecondary, new Item.Properties()));
 
     private ModItems() {}
 

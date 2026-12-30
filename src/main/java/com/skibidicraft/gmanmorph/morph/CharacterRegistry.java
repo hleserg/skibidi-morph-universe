@@ -134,15 +134,25 @@ public final class CharacterRegistry {
                         new SkillSpec(AbilityType.ASTRO_WARP, "skill.gman_morph.astro_obliterator.2", 0xFF8822, 1.4f, 65, null, 1),
                         new SkillSpec(AbilityType.CORE_GIGA_BEAM, "skill.gman_morph.astro_obliterator.3", 0xFF4411, 1.85f, 220, null, 1)
                 }));
-        reg(new CharacterDef("infected_titan_tv", Faction.ASTRO, Faction.AllianceSide.ASTRO, "skibidi_craft",
-                "geo/titantvmaninfected.geo.json", "textures/entities/titantv.png", null, "animations/titantvmaninfected.animation.json",
-                "idle", "walking", "attack", null, null,
-                15.31f, 0.85f, ScaleClass.TITAN, 1250.0, 30.0, 1.0, true, true, true,
-                MUZ_TITAN_CORE, 0xFF5511, 38f, 0.92f, new SkillSpec[]{
-                        new SkillSpec(AbilityType.BLADE_SLASH, "skill.gman_morph.infected_titan_tv.0", 0xFF6622, 1.85f, 16, null, 1),
-                        new SkillSpec(AbilityType.TV_SCREEN, "skill.gman_morph.infected_titan_tv.1", 0xFF2222, 1.65f, 0, null, 3),
-                        new SkillSpec(AbilityType.TELEPORT, "skill.gman_morph.infected_titan_tv.2", 0xFF5511, 1.4f, 48, null, 1),
-                        new SkillSpec(AbilityType.CORE_GIGA_BEAM, "skill.gman_morph.infected_titan_tv.3", 0xFF6600, 2.0f, 220, null, 1)
+        reg(new CharacterDef("infected_titan_tv", Faction.ASTRO, Faction.AllianceSide.ASTRO, "gman_morph",
+                "geo/infected_titan_tv.geo.json", "textures/entities/expedition.png", "textures/entities/expedition_glow.png", "animations/infected_titan_tv.animation.json",
+                "idle", "walk", "attack", null, null,
+                4.04f, 0.85f, ScaleClass.COLOSSAL, 1024.0, 30.0, 1.0, true, true, true,
+                MUZ_TITAN_CORE, 0xFF1428, 72f, 0.96f, new SkillSpec[]{
+                        new SkillSpec(AbilityType.BLADE_SLASH, "skill.gman_morph.infected_titan_tv.0", 0xFF1833, 3.8f, 10, null, 1),
+                        new SkillSpec(AbilityType.TV_SCREEN, "skill.gman_morph.infected_titan_tv.1", 0xFF2222, 3.4f, 0, null, 3),
+                        new SkillSpec(AbilityType.TELEPORT, "skill.gman_morph.infected_titan_tv.2", 0xFF3022, 2.8f, 28, null, 1),
+                        new SkillSpec(AbilityType.CORE_GIGA_BEAM, "skill.gman_morph.infected_titan_tv.3", 0xFF1622, 2.6f, 140, null, 1)
+                }));
+        reg(new CharacterDef("canyon_reaper", Faction.ASTRO, Faction.AllianceSide.ASTRO, "gman_morph",
+                "geo/canyon_reaper.geo.json", "textures/entities/expedition.png", "textures/entities/expedition_glow.png", "animations/canyon_reaper.animation.json",
+                "idle", "walk", "attack", null, null,
+                2.5f, 0.48f, ScaleClass.LARGE_UNIT, 680.0, 24.0, 0.85, true, true, true,
+                MUZ_2_CANNON, 0xFFBC28, 32f, 0.86f, new SkillSpec[]{
+                        new SkillSpec(AbilityType.BLADE_SLASH, "skill.gman_morph.canyon_reaper.0", 0xFFBB11, 2.35f, 10, null, 1),
+                        new SkillSpec(AbilityType.LASER_BEAM, "skill.gman_morph.canyon_reaper.1", 0x55FF55, 1.7f, 0, null, 1),
+                        new SkillSpec(AbilityType.ASTRO_WARP, "skill.gman_morph.canyon_reaper.2", 0xFF2222, 1.8f, 34, null, 1),
+                        new SkillSpec(AbilityType.ORB_BARRAGE, "skill.gman_morph.canyon_reaper.3", 0xFFAA22, 2.2f, 135, OrbType.ORANGE, 1)
                 }));
         reg(new CharacterDef("gman_1_0", Faction.GMAN, Faction.AllianceSide.SKIBIDI, "skibidi_toilet_vit",
                 "geo/geiman.geo.json", "textures/entities/geiman.texture.png", "textures/entities/geiman2.texture.png", "animations/geiman.animation.json",

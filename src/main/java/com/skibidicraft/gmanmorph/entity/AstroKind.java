@@ -78,7 +78,27 @@ public enum AstroKind {
             0xFFAA22, OrbType.ORANGE, BossEvent.BossBarColor.YELLOW,
             12, 1, 220,
             0x231E18, 0xFFAA22, 500, true
-    );
+    ),
+    WATCHMAN("infected_titan_tv", 2.65f, 4.2f, 10.5f, 2.8f,
+            1024, 30, 52, 0.39, 68, 18, 2, 0xFF1622, OrbType.CRIMSON, BossEvent.BossBarColor.RED, 550),
+    REAPER("canyon_reaper", 1.65f, 3.8f, 3.9f, 1.8f,
+            620, 22, 24, 0.53, 38, 11, 3, 0xFFBA18, OrbType.ORANGE, BossEvent.BossBarColor.YELLOW, 180),
+    PRISM("void_prism", 2.3f, 2.8f, 3.2f, 1.5f,
+            480, 20, 15, 0.35, 18, 9, 3, 0xCF22FF, OrbType.PURPLE, BossEvent.BossBarColor.PURPLE, 180),
+    WALKER("siege_walker", 2.3f, 4.4f, 3.5f, 2.3f,
+            370, 18, 18, 0.33, 36, 16, 0.5, 0xFF253B, OrbType.CRIMSON, null, 90),
+    SENTRY("sky_sentry", 1.55f, 3.2f, 2.7f, 1.5f,
+            520, 20, 21, 0.43, 26, 13, 2, 0x38EEFF, OrbType.BLUE, null, 130);
+
+    // Expedition mobs only appear at their landmark or via an egg.
+    AstroKind(String id, float scale, float width, float height, float shadow,
+              double health, double armor, double damage, double speed, double range, double distance, double hover,
+              int color, OrbType orb, @Nullable BossEvent.BossBarColor bar, int xp) {
+        this(id, "geo/" + id + ".geo.json", "textures/entities/expedition.png",
+                "textures/entities/expedition_glow.png", "animations/" + id + ".animation.json",
+                scale, width, height, shadow, health, armor, damage, speed, range, distance, hover,
+                color, orb, bar, 1, 1, range, 0x232331, color, xp, true);
+    }
 
     public final String id;
     public final ResourceLocation geo;

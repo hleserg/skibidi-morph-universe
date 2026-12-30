@@ -75,6 +75,10 @@ public final class CharacterDef {
         this.skills = skills;
     }
 
+    public boolean isWatchman() {
+        return id.equals("infected_titan_tv");
+    }
+
     public boolean isMorphed() {
         return faction != Faction.HUMAN;
     }

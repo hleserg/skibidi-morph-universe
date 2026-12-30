@@ -83,6 +83,28 @@ public class AstroEntity extends Monster implements GeoEntity {
         }
     }
 
+    @Override
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (hasRestriction()) {
+            tag.putLong("ExpeditionHome", getRestrictCenter().asLong());
+            tag.putInt("ExpeditionRadius", (int) getRestrictRadius());
+        }
+    }
+
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains("ExpeditionHome")) {
+            restrictTo(BlockPos.of(tag.getLong("ExpeditionHome")), tag.getInt("ExpeditionRadius"));
+        }
+    }
+
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return kind != AstroKind.SENTRY && super.shouldDespawnInPeaceful();
+    }
+
     public AstroKind getKind() {
         return kind;
     }
@@ -235,6 +257,14 @@ public class AstroEntity extends Monster implements GeoEntity {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (hasRestriction() && tickCount % 10 == 0) {
+            BlockPos home = getRestrictCenter();
+            if (!isWithinRestriction()) {
+                setTarget(null);
+                getNavigation().stop();
+                getMoveControl().setWantedPosition(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 1.2);
+            }
+        }
         if (this.bossEvent != null) {
             this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
             if (!isPhase2() && this.isAlive() && this.getHealth() <= this.getMaxHealth() * 0.5f) {
@@ -289,6 +319,15 @@ public class AstroEntity extends Monster implements GeoEntity {
             return this.getPersistentData().getInt("gman_battle_team")
                     == target.getPersistentData().getInt("gman_battle_team");
         }
+        if (kind == AstroKind.SENTRY) {
+            return target instanceof Player || target instanceof BaseNpcEntity
+                    || target.getTags().contains(GManAbilities.ALLY_TAG)
+                    || target instanceof AstroEntity a && a.kind == AstroKind.SENTRY;
+        }
+        if (kind == AstroKind.PRISM) {
+            return target.getTags().contains("gman_void_guard") || target instanceof BaseNpcEntity || target instanceof AstroEntity a && a.kind == AstroKind.PRISM;
+        }
+        if (target instanceof AstroEntity a && (a.kind == AstroKind.PRISM || a.kind == AstroKind.SENTRY)) return false;
         // Player-summoned Astro allies fight wild hostile Astro mobs in standalone mode!
         if (this.getTags().contains(GManAbilities.ALLY_TAG) && target instanceof Mob
                 && !target.getTags().contains(GManAbilities.ALLY_TAG)) {
@@ -337,6 +376,8 @@ public class AstroEntity extends Monster implements GeoEntity {
             return !WorldSiegeManager.shouldBlockTarget(this, mob);
         }
         if (isFriendlyTo(mob)) return false;
+        if (kind == AstroKind.SENTRY) return mob instanceof net.minecraft.world.entity.monster.Enemy;
+        if (mob instanceof AstroEntity) return true;
         ResourceLocation key = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
         if (key == null) return false;
         String ns = key.getNamespace();
@@ -473,6 +514,7 @@ public class AstroEntity extends Monster implements GeoEntity {
         public void tick() {
             LivingEntity target = mob.getTarget();
             if (target == null || !(mob.level() instanceof ServerLevel sl)) return;
+            if (mob.hasRestriction() && !mob.isWithinRestriction()) return;
 
             mob.getLookControl().setLookAt(target, 30.0f, 30.0f);
             strafeSwapTick++;
@@ -538,10 +580,17 @@ public class AstroEntity extends Monster implements GeoEntity {
                     GManSounds.playExplode(sl, mob.getX(), mob.getEyeY(), mob.getZ());
                     primaryCd = scaleCd(44);
                 }
-                case DUCHESS, TITAN_DUCHESS -> {
+                case PRISM, WALKER, SENTRY -> {
+                    int count = mob.kind == AstroKind.PRISM ? 5 : 2;
+                    for (int i = 0; i < count; i++) {
+                        mob.shootOrbAt(target, mob.kind.primaryOrb, 1.0f, (i - (count - 1) * 0.5f) * 0.13f);
+                    }
+                    primaryCd = scaleCd(mob.kind == AstroKind.WALKER ? 40 : 32);
+                }
+                case DUCHESS, TITAN_DUCHESS, WATCHMAN, REAPER -> {
                     Vec3 start = mob.getEyePosition(1.0f);
                     Vec3 end = target.getEyePosition(1.0f);
-                    boolean isTitan = mob.kind == AstroKind.TITAN_DUCHESS;
+                    boolean isTitan = mob.kind == AstroKind.TITAN_DUCHESS || mob.kind == AstroKind.WATCHMAN;
                     S2CSpawnEffectPacket.sendLine(sl, EffectKind.BEAM_WHIP, start, end, mob.getYRot(),
                             isTitan ? 1.8f : 1.15f, mob.kind.accentColor, 14);
                     S2CSpawnEffectPacket.send(sl, EffectKind.SHOCKWAVE_RING, end, mob.getYRot(),
@@ -573,6 +622,34 @@ public class AstroEntity extends Monster implements GeoEntity {
         private void executeSpecial(ServerLevel sl, LivingEntity target) {
             mob.triggerAttackAnim(24);
             switch (mob.kind) {
+                case WATCHMAN -> {
+                    S2CSpawnEffectPacket.send(sl, EffectKind.TV_CONE, mob.getEyePosition(), mob.getYRot(), 20, mob.kind.accentColor, 14);
+                    target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 50));
+                    target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 3));
+                    mob.shootOrbAt(target, OrbType.CRIMSON, 1.9f, 0);
+                    GManSounds.playRoar(mob);
+                    specialCd = scaleCd(95);
+                }
+                case REAPER -> {
+                    Vec3 dash = target.position().subtract(mob.position()).normalize().scale(1.7);
+                    mob.setDeltaMovement(dash);
+                    S2CSpawnEffectPacket.send(sl, EffectKind.SLASH_ARC, target.position(), mob.getYRot(), 6, mob.kind.accentColor, 12);
+                    target.hurt(sl.damageSources().mobAttack(mob), (float) mob.kind.attackDamage);
+                    target.push(dash.x, 0.65, dash.z);
+                    target.hurtMarked = true;
+                    specialCd = scaleCd(90);
+                }
+                case PRISM -> {
+                    warpFlank(sl, target, 6);
+                    target.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 32, 0));
+                    specialCd = scaleCd(105);
+                }
+                case WALKER, SENTRY -> {
+                    S2CSpawnEffectPacket.sendLine(sl, EffectKind.BEAM_WHIP, mob.getEyePosition(),
+                            target.getEyePosition(), mob.getYRot(), 1.2f, mob.kind.accentColor, 14);
+                    target.hurt(sl.damageSources().indirectMagic(mob, mob), (float) mob.kind.attackDamage);
+                    specialCd = scaleCd(85);
+                }
                 case DUCHESS -> {
                     warpFlank(sl, target, 11.0);
                     specialCd = scaleCd(135);

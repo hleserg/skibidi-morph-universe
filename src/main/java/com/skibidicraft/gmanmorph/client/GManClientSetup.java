@@ -38,6 +38,11 @@ public final class GManClientSetup {
         event.registerEntityRenderer(ModEntities.ASTRO_CARRIER.get(), ctx -> new AstroEntityRenderer(ctx, AstroKind.CARRIER));
         event.registerEntityRenderer(ModEntities.TITAN_ASTRO_DUCHESS.get(), ctx -> new AstroEntityRenderer(ctx, AstroKind.TITAN_DUCHESS));
         event.registerEntityRenderer(ModEntities.ASTRO_MOTHERSHIP.get(), ctx -> new AstroEntityRenderer(ctx, AstroKind.MOTHERSHIP));
+        event.registerEntityRenderer(ModEntities.WATCHMAN.get(), ctx -> new AstroEntityRenderer(ctx, AstroKind.WATCHMAN));
+        event.registerEntityRenderer(ModEntities.REAPER.get(), ctx -> new AstroEntityRenderer(ctx, AstroKind.REAPER));
+        event.registerEntityRenderer(ModEntities.PRISM.get(), ctx -> new AstroEntityRenderer(ctx, AstroKind.PRISM));
+        event.registerEntityRenderer(ModEntities.WALKER.get(), ctx -> new AstroEntityRenderer(ctx, AstroKind.WALKER));
+        event.registerEntityRenderer(ModEntities.SENTRY.get(), ctx -> new AstroEntityRenderer(ctx, AstroKind.SENTRY));
         event.registerEntityRenderer(ModEntities.BASE_NPC.get(), BaseNpcRenderer::new);
     }
 

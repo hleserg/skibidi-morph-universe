@@ -22,6 +22,7 @@ public final class EvolutionManager {
             List.of("cameraman", "large_cameraman", "titan_cameraman_1", "titan_cameraman_2", "titan_cameraman_astro"),
             List.of("speakerman", "large_speakerman", "titan_speakerman_1", "titan_speakerman_2"),
             List.of("tvman", "large_tvman", "polycephaly_3", "titan_tvman_1", "titan_tvman_2", "titan_tvman_3"),
+            List.of("canyon_reaper", "infected_titan_tv"),
             List.of("astro_interceptor", "astro_obliterator", "astro_detainer", "astro_duchess", "astro_juggernaut", "titan_astro_duchess", "astro_mothership"),
             List.of("scientist_toilet_1", "scientist_toilet_3", "scientist_toilet_4", "scientist_mech_2")
     );
@@ -42,7 +43,7 @@ public final class EvolutionManager {
                 return null;
             }
         }
-        // Smart faction fallback so ALL 80 characters can evolve upward to their faction's strongest form!
+        // Smart faction fallback so all forms can evolve upward to their faction's strongest form!
         CharacterDef best = null;
         for (CharacterDef d : CharacterRegistry.byFaction(cur.faction)) {
             if (d == cur || d.maxHealth <= cur.maxHealth + 1.0) continue;

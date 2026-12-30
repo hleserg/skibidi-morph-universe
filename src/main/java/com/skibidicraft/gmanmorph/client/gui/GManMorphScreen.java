@@ -59,6 +59,7 @@ public class GManMorphScreen extends Screen {
     private CharacterDef selected = CharacterRegistry.byId("astro_duchess");
     private int scrollOffset = 0;
     private float spinYaw = 25.0f;
+    private CharacterDef lastPreview;
     private boolean draggingPreview = false;
     private boolean previewAttackPose = false;
     private long lastClickMs = 0;
@@ -312,7 +313,7 @@ public class GManMorphScreen extends Screen {
     public void tick() {
         super.tick();
         if (searchBox != null) searchBox.tick();
-        if (!draggingPreview) {
+        if (!draggingPreview && selected != null && !selected.isWatchman() && !selected.id.equals("canyon_reaper")) {
             spinYaw = (spinYaw + 1.1f) % 360.0f;
         }
         updateBottomButtons();
@@ -466,7 +467,7 @@ public class GManMorphScreen extends Screen {
             infoY += 10;
 
             Component fly = Component.translatable(selected.canFly ? "gui.gman_morph.fly_yes" : "gui.gman_morph.fly_no");
-            gg.drawString(this.font, Component.translatable("gui.gman_morph.stats",
+            gg.drawString(this.font, Component.translatable(selected.isWatchman() ? "gui.gman_morph.infected_stats" : "gui.gman_morph.stats",
                     (int) selected.maxHealth, (int) selected.armor, fly), prevX + 2, infoY, 0xFFB8E2FF, false);
             infoY += 11;
 
@@ -493,6 +494,10 @@ public class GManMorphScreen extends Screen {
 
     private void render3DPreview(GuiGraphics gg, CharacterDef def, float partialTick) {
         if (minecraft == null) return;
+        if (lastPreview != def) {
+            lastPreview = def;
+            if (def.isWatchman() || def.id.equals("canyon_reaper")) spinYaw = 168.0f;
+        }
         GManMorphRenderer renderer = GManClientState.getRenderer(def);
         GManMorphAnimatable anim = GManClientState.getPreviewAnimatable(def);
         anim.updateFrom(null, false, def.canFly, !def.canFly, 0, 0, true);

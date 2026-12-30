@@ -468,9 +468,11 @@ public final class GManAbilities {
         double range = isUlt ? 95.0 : LASER_RANGE;
         Vec3 hit = raycastTarget(player, range);
         float pwr = sk != null ? sk.powerMult : 1.0f;
-        float dmg = (isUlt ? 18.0f : 8.5f * pwr) * def.damageMult(state.sizeTier);
+        // Core beams have no hold skill. Read the infected core's multiplier from slot four.
+        float corePower = isUlt && def.isWatchman() ? def.skill(3).powerMult : 1.0f;
+        float dmg = (isUlt ? 18.0f * corePower : 8.5f * pwr) * def.damageMult(state.sizeTier);
         if (state.rageTicks > 0) dmg *= 1.45f;
-        double hitRadius = isUlt ? 3.4 : 1.9;
+        double hitRadius = isUlt ? (def.isWatchman() ? 5.5 : 3.4) : 1.9;
         int col = state.activeBeamColor();
 
         List<LivingEntity> targets = sl.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(hit, hitRadius * 2, hitRadius * 2, hitRadius * 2),
@@ -523,7 +525,7 @@ public final class GManAbilities {
         float pwr = sk != null ? sk.powerMult : 1.3f;
         Vec3 eye = player.getEyePosition(1.0f);
         Vec3 look = player.getLookAngle().normalize();
-        double range = 18.0 + def.visualHeight(state.sizeTier) * 1.4;
+        double range = (def.isWatchman() ? 32.0 : 18.0) + def.visualHeight(state.sizeTier) * 1.4;
 
         if (player.tickCount % 6 == 0) {
             S2CSpawnEffectPacket.send(sl, EffectKind.TV_CONE, eye.add(look.scale(1.2)),
@@ -540,6 +542,10 @@ public final class GManAbilities {
             if (to.normalize().dot(look) < 0.55) continue; // ~56 deg front cone
             e.hurt(sl.damageSources().indirectMagic(player, player), 7.0f * pwr * def.damageMult(state.sizeTier));
             if (mode == 0) { // RED: burn & wither
+                if (def.isWatchman()) {
+                    e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 35, 4));
+                    e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 2));
+                }
                 e.setSecondsOnFire(4);
                 e.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 1));
                 e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0));
@@ -891,7 +897,7 @@ public final class GManAbilities {
                 summonSquad(player, target, 4, def.allianceSide, sk.colorRgb);
             }
             case CORE_GIGA_BEAM -> {
-                state.ultBeamTicks = 70;
+                state.ultBeamTicks = def.isWatchman() ? 90 : 70;
                 state.ultBeamColor = sk.colorRgb;
                 S2CSpawnEffectPacket.send(sl, EffectKind.SHOCKWAVE_RING, player.position().add(0, 0.3, 0), player.getYRot(), 14.0f, sk.colorRgb, 20);
                 S2CScreenShakePacket.send(sl, player.position(), 70.0f, 2.5f, 22);

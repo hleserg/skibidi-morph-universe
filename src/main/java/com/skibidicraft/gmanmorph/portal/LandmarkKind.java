@@ -11,7 +11,15 @@ public enum LandmarkKind {
     ASTRO_CITADEL("astro", 0xFF6622, "§6", 1, -250, 140, 16, 16, 22, 0.5, 10.5, 180.0f, 22.0),
     SKIBIDI_CATHEDRAL("cathedral", 0xFFDD44, "§e", 2, 120, 280, 13, 15, 21, 0.5, 10.5, 180.0f, 20.0),
     EP1_BATHROOM("bathroom", 0x55FF88, "§a", 2, -130, 280, 11, 12, 15, 0.5, 6.5, 180.0f, 16.0),
-    SOVIET_SILO("soviet", 0xEE3333, "§c", 2, 280, -340, 17, 17, 23, 0.5, 9.5, 180.0f, 24.0);
+    SOVIET_SILO("soviet", 0xEE3333, "§c", 2, 280, -340, 17, 17, 23, 0.5, 9.5, 180.0f, 24.0),
+    RED_CANYON("canyon", 0xFF8A42, "§6", 3, 560, -280, 35, 33, 38, 0.5, 23.5, 180.0f, 62),
+    SKY_CITY("sky", 0xD29BFF, "§d", 3, -520, -330, 32, 46, 42, 0.5, 29.5, 180.0f, 72),
+    FIRE_CRATER("crater", 0xFF453A, "§c", 3, 510, 310, 33, 33, 33, 0.5, 24.5, 180.0f, 60),
+    TITAN_VALLEY("valley", 0x4DECCC, "§b", 3, -530, 320, 35, 33, 36, 0.5, 24.5, 180.0f, 62);
+
+    public boolean isExpedition() {
+        return tabIndex == 3;
+    }
 
     public final String id;
     public final int colorRgb;

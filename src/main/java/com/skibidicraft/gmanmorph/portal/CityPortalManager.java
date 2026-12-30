@@ -658,6 +658,7 @@ public final class CityPortalManager {
             case SKIBIDI_CATHEDRAL -> SkibidiMemeLandmarksBuilder.buildCathedral(level, pos, buildGen);
             case EP1_BATHROOM -> SkibidiMemeLandmarksBuilder.buildEp1Bathroom(level, pos, buildGen);
             case SOVIET_SILO -> SovietMissileBaseBuilder.buildSovietBase(level, pos, buildGen);
+            case RED_CANYON, SKY_CITY, FIRE_CRATER, TITAN_VALLEY -> ExpeditionBuilder.build(level, pos, kind, buildGen);
         }
     }
 
@@ -731,6 +732,7 @@ public final class CityPortalManager {
         return new BlockPos(fx, fy, fz);
     }
 
+    @Nullable
     private static CityPortalSavedData.LandmarkRecord ensureLandmark(ServerLevel overworld, LandmarkKind kind,
                                                                      @Nullable BlockPos avoidPlayerPos,
                                                                      boolean[] freshlyBuiltOut) {
@@ -742,6 +744,10 @@ public final class CityPortalManager {
         }
         BlockPos chosen = findSpacedOverworldSpot(overworld, overworld.getSharedSpawnPos(),
                 kind.defaultOffX, kind.defaultOffZ, data, kind.id, avoidPlayerPos);
+        if (kind.isExpedition()) {
+            chosen = ExpeditionBuilder.findFloor(overworld, chosen, kind);
+            if (chosen == null) return null;
+        }
         dispatchBuildLandmark(overworld, chosen, kind, 1);
         CityPortalSavedData.LandmarkRecord rec = new CityPortalSavedData.LandmarkRecord(chosen, false, 1);
         data.landmarks.put(kind.id, rec);
@@ -758,6 +764,10 @@ public final class CityPortalManager {
         BlockPos avoid = sp.level().dimension().equals(Level.OVERWORLD) ? sp.blockPosition() : null;
         boolean[] fresh = {false};
         CityPortalSavedData.LandmarkRecord rec = ensureLandmark(overworld, kind, avoid, fresh);
+        if (rec == null) {
+            sp.displayClientMessage(Component.translatable("msg.gman_morph.no_space"), false);
+            return;
+        }
         ServerLevel targetLevel = (rec.inCity && sp.server.getLevel(LOST_CITY_DIM) != null)
                 ? sp.server.getLevel(LOST_CITY_DIM)
                 : overworld;
@@ -792,18 +802,24 @@ public final class CityPortalManager {
         BlockPos avoid = sp.level().dimension().equals(Level.OVERWORLD) ? sp.blockPosition() : null;
         boolean[] fresh = {false};
         CityPortalSavedData.LandmarkRecord rec = ensureLandmark(overworld, kind, avoid, fresh);
+        if (rec == null) {
+            sp.displayClientMessage(Component.translatable("msg.gman_morph.no_space"), false);
+            return;
+        }
         ServerLevel targetLevel = (rec.inCity && sp.server.getLevel(LOST_CITY_DIM) != null)
                 ? sp.server.getLevel(LOST_CITY_DIM)
                 : overworld;
-        rec.resetGen++;
+        if (!fresh[0]) rec.resetGen++;
         data.setDirty();
 
         BlockPos pos = rec.pos;
         int x = pos.getX(), y = pos.getY(), z = pos.getZ();
         AABB box = new AABB(x - kind.halfX, y - 2, z - kind.halfZ,
                 x + kind.halfX, y + kind.maxHeight, z + kind.halfZ);
-        cleanupAftermath(targetLevel, box, true);
-        dispatchBuildLandmark(targetLevel, pos, kind, rec.resetGen);
+        if (!fresh[0]) {
+            if (!kind.isExpedition()) cleanupAftermath(targetLevel, box, true);
+            dispatchBuildLandmark(targetLevel, pos, kind, rec.resetGen);
+        }
         rescueStuckPlayers(targetLevel, box,
                 new Vec3(x + kind.tpOffsetX, y + 1.1, z + kind.tpOffsetZ), kind.tpYaw);
 
@@ -826,6 +842,15 @@ public final class CityPortalManager {
         int y = sl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         if (y < sl.getMinBuildHeight() + 4) y = (int) Math.floor(sp.getY());
         BlockPos pos = new BlockPos(x, y, z);
+        if (kind.isExpedition()) {
+            BlockPos floor = ExpeditionBuilder.findFloor(sl, pos, kind);
+            if (floor == null || (!sl.dimension().equals(Level.OVERWORLD) && !sl.dimension().equals(LOST_CITY_DIM))) {
+                sp.displayClientMessage(Component.translatable("msg.gman_morph.no_space"), false);
+                return pos;
+            }
+            pos = floor;
+            y = floor.getY();
+        }
 
         CityPortalSavedData data = CityPortalSavedData.get(sp.server.overworld());
         CityPortalSavedData.LandmarkRecord prev = data.landmarks.get(kind.id);

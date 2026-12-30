@@ -109,6 +109,7 @@ public final class MorphManager {
         CharacterDef prev = state.def();
         cleanupTransientEntities(player, state);
         state.formId = def.id;
+        if (def.isWatchman()) state.modeIndex = 0;
         state.holdSlot = -1;
         state.holdFromItem = false;
         state.holdPulseTicks = 0;
@@ -118,7 +119,7 @@ public final class MorphManager {
             state.dashTicks = 0;
             state.rageTicks = 0;
         }
-        applyAttributes(player, state, def.maxHealth > prev.maxHealth);
+        applyAttributes(player, state, def.maxHealth > prev.maxHealth || (def.isWatchman() && !prev.isWatchman()));
         player.refreshDimensions();
         saveToPersistent(player);
         sync(player);

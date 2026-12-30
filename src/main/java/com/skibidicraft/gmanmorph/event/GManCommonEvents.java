@@ -236,6 +236,18 @@ public class GManCommonEvents {
         return key != null && CityPortalManager.SKIBIDI_NAMESPACES.contains(key.getNamespace());
     }
 
+    // A remote repair can finish before the old chunk's entities arrive from disk.
+    @SubscribeEvent
+    public void onResidentLoaded(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+        if (!event.loadedFromDisk() || !(event.getLevel() instanceof ServerLevel sl)
+                || !(event.getEntity() instanceof Mob mob)) return;
+        var tag = mob.getPersistentData();
+        if (!tag.contains("gman_site")) return;
+        var record = CityPortalSavedData.get(sl.getServer().overworld()).landmarks.get(tag.getString("gman_site"));
+        if (record != null && record.pos.asLong() == tag.getLong("gman_site_pos")
+                && record.resetGen > tag.getInt("gman_site_gen")) event.setCanceled(true);
+    }
+
     @SubscribeEvent
     public void onMobPositionCheck(MobSpawnEvent.PositionCheck event) {
         if (shouldBlockWildSpawn(event.getLevel().getServer(), event.getEntity(), event.getSpawnType())) {
@@ -554,6 +566,11 @@ public class GManCommonEvents {
                 }
             }
             return;
+        }
+        boolean infected = victim instanceof AstroEntity a && a.getKind() == com.skibidicraft.gmanmorph.entity.AstroKind.WATCHMAN
+                || victim instanceof Player p && MorphManager.get(p).def().isWatchman();
+        if (infected && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_RESISTANCE)) {
+            event.setAmount(event.getAmount() * 0.55f);
         }
         if (!(victim instanceof Player player)) return;
         MorphState state = MorphManager.get(player);

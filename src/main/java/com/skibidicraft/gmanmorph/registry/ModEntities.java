@@ -35,6 +35,11 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<AstroEntity>> ASTRO_CARRIER = registerAstro(AstroKind.CARRIER);
     public static final RegistryObject<EntityType<AstroEntity>> TITAN_ASTRO_DUCHESS = registerAstro(AstroKind.TITAN_DUCHESS);
     public static final RegistryObject<EntityType<AstroEntity>> ASTRO_MOTHERSHIP = registerAstro(AstroKind.MOTHERSHIP);
+    public static final RegistryObject<EntityType<AstroEntity>> WATCHMAN = registerAstro(AstroKind.WATCHMAN);
+    public static final RegistryObject<EntityType<AstroEntity>> REAPER = registerAstro(AstroKind.REAPER);
+    public static final RegistryObject<EntityType<AstroEntity>> PRISM = registerAstro(AstroKind.PRISM);
+    public static final RegistryObject<EntityType<AstroEntity>> WALKER = registerAstro(AstroKind.WALKER);
+    public static final RegistryObject<EntityType<AstroEntity>> SENTRY = registerAstro(AstroKind.SENTRY);
 
     public static final RegistryObject<EntityType<BaseNpcEntity>> BASE_NPC = ENTITIES.register(
             "base_npc",
@@ -68,6 +73,11 @@ public final class ModEntities {
         event.put(ASTRO_CARRIER.get(), AstroEntity.createAttributes(AstroKind.CARRIER).build());
         event.put(TITAN_ASTRO_DUCHESS.get(), AstroEntity.createAttributes(AstroKind.TITAN_DUCHESS).build());
         event.put(ASTRO_MOTHERSHIP.get(), AstroEntity.createAttributes(AstroKind.MOTHERSHIP).build());
+        event.put(WATCHMAN.get(), AstroEntity.createAttributes(AstroKind.WATCHMAN).build());
+        event.put(REAPER.get(), AstroEntity.createAttributes(AstroKind.REAPER).build());
+        event.put(PRISM.get(), AstroEntity.createAttributes(AstroKind.PRISM).build());
+        event.put(WALKER.get(), AstroEntity.createAttributes(AstroKind.WALKER).build());
+        event.put(SENTRY.get(), AstroEntity.createAttributes(AstroKind.SENTRY).build());
         event.put(BASE_NPC.get(), BaseNpcEntity.createAttributes().build());
     }
 

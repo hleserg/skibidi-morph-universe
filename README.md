@@ -4,7 +4,16 @@
 
 # Skibidi Morph Universe (`gman_morph`)
 
-Transform into **6 original animated Astro bosses** right out of the box — and automatically unlock **up to 80 playable characters** across 6 factions when paired with optional Skibidi addon mods!
+Choose **8 built-in forms** or unlock **up to 81 playable characters** with the optional Skibidi add-ons.
+
+## Worlds and the infected titan
+
+Press **G → Locations → Worlds**. The large buttons generate each site once and teleport you there. The small **+** buttons build another copy nearby and move the destination. Repair rebuilds that site and resets its enemies and loot.
+
+- **Red Canyon** has a shipping yard, overhead bridge, service tunnels, and a research lab. Search for Canyon Reaper in the Astro tab to use its three blades.
+- **Sky Citadel** has a supply barrel between the two crystal pedestals. Use the pickaxe for a beam, the blade for a shield and shockwave, or the crystal for a flying leap. Cross the lava behind the castle to fight the Void Prism.
+- **Ember Crater** has a lava crossing, relay towers, siege walkers, and aerial patrols.
+- **Titan Valley** has an infected titan boss across the river. Choose **Watchman** on the Astro tab to play this form with three red screens, a cannon, a blade and a powered-up core.
 
 Built for **Minecraft 1.20.1 (Forge 47.2+)** + **GeckoLib 4**, with **100% English (`en_us`) and Russian (`ru_ru`) localization**.
 
@@ -74,13 +83,21 @@ Requires **JDK 17**.
 ./gradlew build
 ```
 
-Output jar: `build/libs/gman_morph-3.4.0.jar`
+The build writes `build/libs/gman_morph-3.15.0.jar`. The assets are included. Run `python art/expedition_models.py` with Pillow to regenerate the five expedition models, their animations and the relic sprites.
 
 ---
 
 ## Русский / Russian
 
-**Skibidi Morph Universe** — мод для **Minecraft 1.20.1 (Forge)**, добавляющий **6 собственных анимированных Астро-боссов** и автоматически открывающий **до 80 персонажей** из опциональных Skibidi-модов!
+В моде для **Minecraft 1.20.1 (Forge)** доступны 8 встроенных форм и до 81 персонажа с дополнительными модами.
+
+Открой **G → Локации → Миры**. Большая кнопка переносит в локацию и при первом посещении создаёт её. Кнопка **+** строит ещё одну рядом и переносит туда точку телепорта. **Починить** заново создаёт постройку, её обитателей и содержимое бочек. Свои вещи храни за пределами площадки.
+
+- **Красный каньон**. Поднимись по лестнице на полосатый мост и загляни в тоннель. Внизу можно обыскать контейнеры и пройти в лабораторию.
+- **Небесный град**. Между двумя кристаллами перед дворцом стоит бочка. Правой кнопкой мыши кирка выпускает луч, меч отбрасывает врагов и даёт щит, а кристалл подбрасывает вверх и замедляет падение. За дворцом пройди по камням над лавой к Призме Бездны.
+- **Огненный кратер**. Прорвись мимо шагоходов и перехватчиков к центральной площадке над лавой.
+- **Долина титанов**. За рекой ждёт заражённый ТВ-Титан. В разделе **Астро** найди **Watchman** или **Жнец**, чтобы самому превратиться в босса.
+
 - Удобное 3D-меню на **`G`**, радиальное колесо на **`Left Alt`**, навыки на **`1–4`**, **Блоки: ВЫКЛ** по умолчанию.
 - **5-волновое Астро-Вторжение**, **Пульт Битв Титанов** (`Случайный бой!` + командный BossBar), **Режим Эволюции**, **Фаза 2** у боссов.
 - **Штаб Альянса v2** с 5 терминалами (вкл. лечилку и Голо-Мишень с DPS-метром) и **гигантская Арка-Портал** в `Lost Cities`.

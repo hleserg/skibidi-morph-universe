@@ -28,7 +28,7 @@ public class LocationsScreen extends Screen {
     private static final int RESET_GAP = 4;
     private static final int MYBASE_BTN_W = 68;
 
-    private static int selectedTab = 0; // 0 = Main, 1 = Faction Bases, 2 = Memes & Secrets
+    private static int selectedTab = 0; // 0 = Main, 1 = Faction Bases, 2 = Memes & Secrets, 3 = Worlds
 
     private int px, py, pw, ph;
     private Button navBtn;
@@ -37,6 +37,9 @@ public class LocationsScreen extends Screen {
     private static final LandmarkKind[] FACTION_KINDS = {
             LandmarkKind.CAMERA_BASE, LandmarkKind.TV_BASE,
             LandmarkKind.SPEAKER_BASE, LandmarkKind.ASTRO_CITADEL
+    };
+    private static final LandmarkKind[] WORLDS = {
+            LandmarkKind.RED_CANYON, LandmarkKind.SKY_CITY, LandmarkKind.FIRE_CRATER, LandmarkKind.TITAN_VALLEY
     };
     private static final LandmarkKind[] MEME_KINDS = {
             LandmarkKind.SOVIET_SILO, LandmarkKind.SKIBIDI_CATHEDRAL, LandmarkKind.EP1_BATHROOM
@@ -58,14 +61,14 @@ public class LocationsScreen extends Screen {
         int lx = px + 10;
         int rx = lx + tpW + RESET_GAP;
 
-        // Top 3-tab bar
+        // Location tabs
         int tgap = 4;
-        int tw = (innerW - tgap * 2) / 3;
-        String[] tabKeys = {"gui.gman_morph.loc_tab_main", "gui.gman_morph.loc_tab_factions", "gui.gman_morph.loc_tab_memes"};
-        for (int t = 0; t < 3; t++) {
+        int tw = (innerW - tgap * 3) / 4;
+        String[] tabKeys = {"gui.gman_morph.loc_tab_main", "gui.gman_morph.loc_tab_factions", "gui.gman_morph.loc_tab_memes", "gui.gman_morph.loc_tab_adventures"};
+        for (int t = 0; t < tabKeys.length; t++) {
             final int tabIdx = t;
             int bx = lx + t * (tw + tgap);
-            int curW = (t < 2) ? tw : (innerW - (tw + tgap) * 2);
+            int curW = (t < 3) ? tw : (innerW - (tw + tgap) * 3);
             String prefix = (selectedTab == t) ? "§e" : "§7";
             this.addRenderableWidget(Button.builder(
                     Component.literal(prefix + Component.translatable(tabKeys[t]).getString()), b -> {
@@ -144,8 +147,9 @@ public class LocationsScreen extends Screen {
                         GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.BUILD_PORTAL));
                         this.onClose();
                     }).bounds(lx + (bw + bgap) * 2, py + 167, innerW - (bw + bgap) * 2, 17).build());
-        } else if (selectedTab == 1) {
-            for (LandmarkKind k : FACTION_KINDS) {
+        } else if (selectedTab == 1 || selectedTab == 3) {
+            LandmarkKind[] kinds = selectedTab == 3 ? WORLDS : FACTION_KINDS;
+            for (LandmarkKind k : kinds) {
                 this.addRenderableWidget(Button.builder(Component.empty(), b -> {
                     GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.TELEPORT_LANDMARK, k.id));
                     this.onClose();
@@ -159,12 +163,14 @@ public class LocationsScreen extends Screen {
             }
             int bgap = 3;
             int bw = (innerW - bgap * 3) / 4;
-            for (int i = 0; i < FACTION_KINDS.length; i++) {
-                final LandmarkKind k = FACTION_KINDS[i];
+            for (int i = 0; i < kinds.length; i++) {
+                final LandmarkKind k = kinds[i];
                 int bx = lx + i * (bw + bgap);
                 int curW = (i < 3) ? bw : (innerW - (bw + bgap) * 3);
+                String label = Component.translatable(k.langBase() + ".build").getString();
+                if (k.isExpedition()) label = "+ " + label;
                 this.addRenderableWidget(Button.builder(
-                        Component.literal(k.chatColor + Component.translatable(k.langBase() + ".build").getString()), b -> {
+                        Component.literal(k.chatColor + label), b -> {
                             GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.BUILD_LANDMARK, k.id));
                             this.onClose();
                         }).bounds(bx, py + 167, curW, 17).build());
@@ -293,11 +299,16 @@ public class LocationsScreen extends Screen {
         int cardCenterX = lx + tpW / 2;
         int maxW = tpW - 14;
 
+        if (selectedTab == 3) {
+            gg.drawCenteredString(this.font, Component.translatable("gui.gman_morph.adventure_hint"),
+                    px + pw / 2, py + 155, 0xFFA8BDDA);
+        }
+
         // Gold highlight outline around active tab
         int tgap = 4;
-        int tw = (innerW - tgap * 2) / 3;
+        int tw = (innerW - tgap * 3) / 4;
         int activeBx = lx + selectedTab * (tw + tgap);
-        int activeW = (selectedTab < 2) ? tw : (innerW - (tw + tgap) * 2);
+        int activeW = (selectedTab < 3) ? tw : (innerW - (tw + tgap) * 3);
         gg.renderOutline(activeBx, py + 17, activeW, 16, GOLD);
 
         boolean inCity = minecraft != null && minecraft.player != null
@@ -347,9 +358,10 @@ public class LocationsScreen extends Screen {
             for (int i = 0; i < 4; i++) {
                 drawCardOverlay(gg, lx, rowY + i * (CARD_H_MAIN + CARD_GAP_MAIN), CARD_H_MAIN, cardCenterX, maxW, cols[i], titles[i], subs[i]);
             }
-        } else if (selectedTab == 1) {
-            for (int i = 0; i < FACTION_KINDS.length; i++) {
-                LandmarkKind k = FACTION_KINDS[i];
+        } else if (selectedTab == 1 || selectedTab == 3) {
+            LandmarkKind[] kinds = selectedTab == 3 ? WORLDS : FACTION_KINDS;
+            for (int i = 0; i < kinds.length; i++) {
+                LandmarkKind k = kinds[i];
                 BlockPos pos = GManClientState.getLandmarkPos(k.id);
                 boolean sameDim = GManClientState.isLandmarkInCity(k.id) ? inCity : inOw;
                 String title = k.chatColor + "✦ " + Component.translatable(k.langBase()).getString();
