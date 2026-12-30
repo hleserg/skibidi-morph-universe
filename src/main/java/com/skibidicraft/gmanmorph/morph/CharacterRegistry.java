@@ -24,6 +24,16 @@ public final class CharacterRegistry {
     ));
 
     static {
+        reg(new CharacterDef("astro_bastion", Faction.ASTRO, Faction.AllianceSide.ASTRO, "gman_morph",
+                "geo/astro_bastion.geo.json", "textures/entities/astro_bastion.png", "textures/entities/astro_bastion_glow.png", "animations/astro_bastion.animation.json",
+                "idle", "walk", "attack", null, null,
+                Bastion.RAW_HEIGHT, 0.83f, ScaleClass.TITAN, 920.0, 28.0, 0.95, true, true, true,
+                Bastion.MUZZLES, 0xFF721E, 32f, 0.88f, new SkillSpec[]{
+                        new SkillSpec(AbilityType.BAZOOKA_VOLLEY, "skill.gman_morph.astro_bastion.0", 0xFF721E, 1.45f, 18, OrbType.ORANGE, 1),
+                        new SkillSpec(AbilityType.BLADE_SLASH, "skill.gman_morph.astro_bastion.1", 0xFF5117, 2.4f, 14, null, 1),
+                        new SkillSpec(AbilityType.ASTRO_WARP, "skill.gman_morph.astro_bastion.2", 0x2CDFFF, 1.5f, 65, null, 1),
+                        new SkillSpec(AbilityType.ORB_BARRAGE, "skill.gman_morph.astro_bastion.3", 0x36CFFF, 1.95f, 190, OrbType.BLUE, 1)
+                }));
         reg(new CharacterDef("astro_duchess", Faction.ASTRO, Faction.AllianceSide.ASTRO, "gman_morph",
                 "geo/astro_duchess.geo.json", "textures/entities/astro_duchess.png", "textures/entities/astro_duchess_glow.png", "animations/astro_duchess.animation.json",
                 "idle", "walk", "attack", null, null,

@@ -48,7 +48,7 @@ def check(jar):
         translated('msg.gman_morph.setup_' + result)
     for atlas in ('expedition', 'expedition_glow'):
         assert dimensions('entities/' + atlas) == (256, 128)
-    for name in ('infected_titan_tv', 'canyon_reaper', 'sky_sentry', 'void_prism', 'siege_walker', 'astro_obliterator'):
+    for name in ('infected_titan_tv', 'canyon_reaper', 'sky_sentry', 'void_prism', 'siege_walker', 'astro_obliterator', 'astro_bastion'):
         model = data('geo/' + name + '.geo.json')['minecraft:geometry'][0]
         assert model['description']['identifier'] == 'geometry.' + name
         bounds = (model['description']['texture_width'], model['description']['texture_height'])
@@ -83,10 +83,25 @@ def check(jar):
         clips = data('animations/' + name + '.animation.json')['animations']
         for clip in ('idle', 'walk', 'attack'):
             assert clips[clip]['bones'].keys() <= bones, (name, clip)
+        if name == 'astro_bastion':
+            for suffix in ('', '_glow'):
+                assert dimensions('entities/' + name + suffix) == bounds
+            parts = {b['name']: b['cubes'] for b in model['bones']}
+            assert parts['blade'] and parts['head']
+            assert all(c['origin'][0] < -31 for c in parts['blade'])
+            for side, x in [('leftArm', 31), ('rightArm', -31)]:
+                assert clips['attack']['bones'][side]['position']
+                tip = [c for c in parts[side] if c['origin'][2] == -40]
+                assert tip and min(c['origin'][2] for c in parts[side]) == -40
+                # The two octagonal rings are built from segments rotated around each bore.
+                assert {c['rotation'][2] for c in tip if c.get('pivot', [])[:2] == [x, 30]} == set(range(45, 360, 45))
+            for cls in ('morph/Bastion', 'client/render/BastionArms'):
+                assert 'com/skibidicraft/gmanmorph/' + cls + '.class' in jar.namelist()
+            translated('tag.gman_morph.bazookas')
         assert data('models/item/' + name + '_spawn_egg.json')['parent'].endswith('template_spawn_egg')
         translated('entity.gman_morph.' + name)
         translated('item.gman_morph.' + name + '_spawn_egg')
-    for name in ('infected_titan_tv', 'canyon_reaper', 'astro_obliterator'):
+    for name in ('infected_titan_tv', 'canyon_reaper', 'astro_obliterator', 'astro_bastion'):
         translated('char.gman_morph.' + name)
         for i in range(4):
             translated(f'skill.gman_morph.{name}.{i}')
@@ -106,4 +121,4 @@ def check(jar):
 if __name__ == '__main__':
     with zipfile.ZipFile(Path(sys.argv[1])) as file:
         check(file)
-    print('Expedition, Obliterator, battle lineup and figures OK')
+    print('Expedition, Obliterator, Bastion, battle lineup and figures OK')

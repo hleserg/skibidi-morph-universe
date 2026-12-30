@@ -56,7 +56,7 @@ public class GManMorphScreen extends Screen {
 
     private Tab activeTab = Tab.ASTRO;
     private final List<CharacterDef> filtered = new ArrayList<>();
-    private CharacterDef selected = CharacterRegistry.byId("astro_duchess");
+    private CharacterDef selected = CharacterRegistry.byId("astro_bastion");
     private int scrollOffset = 0;
     private float spinYaw = 25.0f;
     private CharacterDef lastPreview;
@@ -246,7 +246,8 @@ public class GManMorphScreen extends Screen {
                 String idLow = d.id.toLowerCase(Locale.ROOT);
                 String facLow = d.faction.displayName().getString().toLowerCase(Locale.ROOT);
                 boolean fighter = d.isObliterator() && ("астро-истребитель".contains(q) || "astro fighter".contains(q));
-                if (!fighter && !ruName.contains(q) && !idLow.contains(q) && !facLow.contains(q)) continue;
+                boolean bazookas = d.isBastion() && ("руки-базуки".contains(q) || "базука".contains(q) || "bazookas".contains(q));
+                if (!fighter && !bazookas && !ruName.contains(q) && !idLow.contains(q) && !facLow.contains(q)) continue;
             }
             filtered.add(d);
         }
@@ -321,7 +322,7 @@ public class GManMorphScreen extends Screen {
     }
 
     private static boolean fixedPreview(CharacterDef def) {
-        return def.isWatchman() || def.id.equals("canyon_reaper") || def.isObliterator();
+        return def.isBastion() || def.isWatchman() || def.id.equals("canyon_reaper") || def.isObliterator();
     }
 
     private String roleBadge(CharacterDef def) {

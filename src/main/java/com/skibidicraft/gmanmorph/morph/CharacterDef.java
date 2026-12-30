@@ -75,6 +75,10 @@ public final class CharacterDef {
         this.skills = skills;
     }
 
+    public boolean isBastion() {
+        return id.equals("astro_bastion");
+    }
+
     public boolean isObliterator() {
         return id.equals("astro_obliterator");
     }

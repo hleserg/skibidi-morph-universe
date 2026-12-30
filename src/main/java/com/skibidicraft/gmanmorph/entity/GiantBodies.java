@@ -39,6 +39,7 @@ public final class GiantBodies {
     private static final List<AABB> MOTHERSHIP = List.of(
             tier(6.6, 2.3, 4.1), tier(14.5, 4, 8.4),
             tier(8.5, 8.3, 11.1), tier(3.8, 11, 15.1));
+    private static final List<AABB> BASTION = List.of(tier(4.1, 1.65, 4.1));
     private static final List<AABB> CARRIER = List.of(tier(5.5, 2, 5), tier(3.4, 5, 6.9));
     private static final List<AABB> OBLITERATOR = List.of(tier(5.7, 1, 7), tier(4, 7, 11.5));
     private static final List<AABB> DUCHESS = List.of(tier(2.1, 10, 15));
@@ -55,6 +56,7 @@ public final class GiantBodies {
         if (!(mob instanceof AstroEntity astro)) return isRideableTitan(mob) ? DNZ_TITAN : List.of();
         return switch (astro.getKind()) {
             case MOTHERSHIP -> MOTHERSHIP;
+            case BASTION -> BASTION;
             case CARRIER -> CARRIER;
             case OBLITERATOR -> OBLITERATOR;
             case TITAN_DUCHESS -> DUCHESS;

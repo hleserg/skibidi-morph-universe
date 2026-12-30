@@ -38,6 +38,10 @@ public final class FirstPersonMorphRenderer {
         if (mc.player == null || mc.level == null) return;
         CharacterDef def = state.def();
         if (!def.isMorphed()) return;
+        if (def.isBastion()) {
+            BastionArms.render(ps, buf, mc, state, partialTick);
+            return;
+        }
 
         float time = mc.level.getGameTime() + partialTick;
         boolean firing = state.isFiringBeam();
@@ -197,7 +201,7 @@ public final class FirstPersonMorphRenderer {
         }
     }
 
-    private static void drawBox(PoseStack ps, VertexConsumer vc,
+    static void drawBox(PoseStack ps, VertexConsumer vc,
                                 float x0, float y0, float z0, float x1, float y1, float z1,
                                 float r, float g, float b, float a, int light) {
         Matrix4f m = ps.last().pose();

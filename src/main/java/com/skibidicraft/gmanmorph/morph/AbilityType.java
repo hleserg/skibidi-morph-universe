@@ -27,7 +27,8 @@ public enum AbilityType {
     ORBITAL_BEAM(false),
     ORB_BARRAGE(false),
     TITAN_SLAM(false),
-    DUCHESS_WRATH(false);
+    DUCHESS_WRATH(false),
+    BAZOOKA_VOLLEY(false);
 
     public final boolean hold;
 

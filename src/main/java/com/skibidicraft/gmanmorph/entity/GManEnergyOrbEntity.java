@@ -27,6 +27,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -41,6 +42,10 @@ public class GManEnergyOrbEntity extends ThrowableProjectile {
     private static final EntityDataAccessor<Float> ORB_SCALE =
             SynchedEntityData.defineId(GManEnergyOrbEntity.class, EntityDataSerializers.FLOAT);
 
+    private static final EntityDataAccessor<Boolean> BASTION_ROUND =
+            SynchedEntityData.defineId(GManEnergyOrbEntity.class, EntityDataSerializers.BOOLEAN);
+
+    private Vec3 burstAt;
     private boolean breakBlocks = false;
     private int lifeTicks = 0;
 
@@ -61,6 +66,16 @@ public class GManEnergyOrbEntity extends ThrowableProjectile {
     protected void defineSynchedData() {
         this.entityData.define(ORB_TYPE, OrbType.YELLOW.index);
         this.entityData.define(ORB_SCALE, 1.0f);
+        this.entityData.define(BASTION_ROUND, false);
+    }
+
+    public void armBastionRound(Vec3 aim) {
+        burstAt = aim;
+        entityData.set(BASTION_ROUND, true);
+    }
+
+    public boolean isBastionRound() {
+        return entityData.get(BASTION_ROUND);
     }
 
     public OrbType getOrbType() {
@@ -89,15 +104,36 @@ public class GManEnergyOrbEntity extends ThrowableProjectile {
         if (!super.canHitEntity(target)) return false;
         Entity owner = this.getOwner();
         if (target == owner) return false;
+        if (isBastionRound() && protectedTarget(owner, target)) return false;
         if (target.getTags().contains(GManAbilities.ALLY_TAG)) return false;
         if (owner instanceof AstroEntity ae && (ae.isFriendlyTo(target)
                 || (target instanceof LivingEntity le && WorldSiegeManager.shouldBlockTarget(ae, le)))) return false;
         return true;
     }
 
+    private static boolean protectedTarget(Entity owner, Entity target) {
+        if (owner == null || target instanceof BaseNpcEntity) return true;
+        if (BattleSetup.isPiece(target) || BattleSetup.isPiece(owner)) return !BattleSetup.areOpponents(owner, target);
+        return target.isAlliedTo(owner) || owner.isAlliedTo(target);
+    }
+
+    private boolean exposed(Vec3 hit, LivingEntity target) {
+        return level().clip(new ClipContext(hit, target.getBoundingBox().getCenter(), ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
+    }
+
     @Override
     public void tick() {
+        // Keep vanilla swept collision checks, even for the last fraction of a tick.
+        // If the target moved, burst at the original aim point instead of crossing over.
+        boolean arriving = burstAt != null && position().distanceToSqr(burstAt) <= getDeltaMovement().lengthSqr();
+        if (arriving) setDeltaMovement(burstAt.subtract(position()));
         super.tick();
+        if (isRemoved()) return;
+        if (arriving) {
+            detonate(burstAt);
+            return;
+        }
         lifeTicks++;
         if (lifeTicks > 120) {
             this.discard();
@@ -114,6 +150,10 @@ public class GManEnergyOrbEntity extends ThrowableProjectile {
                 case CRIMSON -> ParticleTypes.LAVA;
                 case BLUE -> ParticleTypes.ELECTRIC_SPARK;
             };
+            if (isBastionRound()) {
+                Vec3 exhaust = position().subtract(getDeltaMovement().normalize().scale(.8));
+                level().addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, exhaust.x, exhaust.y, exhaust.z, 0, .01, 0);
+            }
             double spread = 0.28 * s;
             for (int i = 0; i < 3; i++) {
                 double ox = (this.random.nextDouble() - 0.5) * spread;
@@ -130,13 +170,18 @@ public class GManEnergyOrbEntity extends ThrowableProjectile {
         super.onHit(result);
         if (this.level().isClientSide) return;
 
+        Vec3 contact = isBastionRound()
+                ? result.getLocation().subtract(getDeltaMovement().normalize().scale(.02)) : position();
+        detonate(contact);
+    }
+
+    private void detonate(Vec3 pos) {
         OrbType type = getOrbType();
         float scale = getOrbScale();
         Entity owner = this.getOwner();
         LivingEntity livingOwner = (owner instanceof LivingEntity le) ? le : null;
         ServerPlayer spOwner = (owner instanceof ServerPlayer sp) ? sp : null;
         ServerLevel sl = (ServerLevel) this.level();
-        Vec3 pos = this.position();
 
         S2CSpawnEffectPacket.send(sl, EffectKind.SHOCKWAVE_RING, pos, 0f, 6.5f + scale * 1.6f, type.rgb, 18);
         S2CScreenShakePacket.send(sl, pos, 42.0f, Math.min(2.6f, 0.9f + scale * 0.6f), 9);
@@ -146,6 +191,7 @@ public class GManEnergyOrbEntity extends ThrowableProjectile {
         double radius = 5.0 + scale * 0.9;
         List<LivingEntity> list = sl.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(pos, radius * 2, radius * 2, radius * 2),
                 e -> e != owner && !e.getTags().contains(GManAbilities.ALLY_TAG)
+                        && (!isBastionRound() || (!protectedTarget(owner, e) && exposed(pos, e)))
                         && (owner instanceof AstroEntity ae
                             ? !ae.isFriendlyTo(e) && !WorldSiegeManager.shouldBlockTarget(ae, e)
                             : !BattleSetup.isPiece(e)));
@@ -160,8 +206,13 @@ public class GManEnergyOrbEntity extends ThrowableProjectile {
                     e.setSecondsOnFire(5);
                 }
                 GManSounds.playExplode(sl, pos.x, pos.y, pos.z);
-                sl.explode(owner, pos.x, pos.y, pos.z, 3.2f + scale * 0.8f, breakBlocks,
-                        breakBlocks ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE);
+                if (isBastionRound()) {
+                    // Vanilla explosions deal a second, unfiltered hit even with Interaction.NONE.
+                    if (breakBlocks && spOwner != null) GManAbilities.breakSphere(sl, spOwner, BlockPos.containing(pos), 2, 5);
+                } else {
+                    sl.explode(owner, pos.x, pos.y, pos.z, 3.2f + scale * 0.8f, breakBlocks,
+                            breakBlocks ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE);
+                }
                 sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, pos.x, pos.y, pos.z, 1, 0, 0, 0, 0);
             }
             case CRIMSON -> {
@@ -230,6 +281,11 @@ public class GManEnergyOrbEntity extends ThrowableProjectile {
         tag.putInt("OrbType", getOrbType().index);
         tag.putFloat("OrbScale", getOrbScale());
         tag.putBoolean("BreakBlocks", breakBlocks);
+        if (burstAt != null) {
+            tag.putDouble("BurstX", burstAt.x);
+            tag.putDouble("BurstY", burstAt.y);
+            tag.putDouble("BurstZ", burstAt.z);
+        }
     }
 
     @Override
@@ -238,6 +294,9 @@ public class GManEnergyOrbEntity extends ThrowableProjectile {
         setOrbType(OrbType.byIndex(tag.getInt("OrbType")));
         setOrbScale(tag.contains("OrbScale") ? tag.getFloat("OrbScale") : 1.0f);
         breakBlocks = tag.getBoolean("BreakBlocks");
+        if (tag.contains("BurstX")) {
+            armBastionRound(new Vec3(tag.getDouble("BurstX"), tag.getDouble("BurstY"), tag.getDouble("BurstZ")));
+        }
     }
 
     @Override

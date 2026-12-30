@@ -9,6 +9,18 @@ import net.minecraft.world.BossEvent;
 import org.jetbrains.annotations.Nullable;
 
 public enum AstroKind {
+    BASTION(
+            "astro_bastion",
+            "geo/astro_bastion.geo.json",
+            "textures/entities/astro_bastion.png",
+            "textures/entities/astro_bastion_glow.png",
+            "animations/astro_bastion.animation.json",
+            1.5f, 4.4f, 6.0f, 2.4f,
+            920, 28, 32, 0.43, 82, 19, 3.8,
+            0xFF721E, OrbType.ORANGE, null,
+            1, 1, 82,
+            0x192837, 0xFF721E, 200, true
+    ),
     INTERCEPTOR(
             "astro_interceptor",
             "geo/astro_interceptor.geo.json",

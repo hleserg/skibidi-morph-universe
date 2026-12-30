@@ -51,6 +51,8 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.NUKE_CONSOLE.get(), new Item.Properties()));
     public static final RegistryObject<Item> NUKE_BRIEFCASE = ITEMS.register("nuke_briefcase", NukeBriefcaseItem::new);
 
+    public static final RegistryObject<Item> ASTRO_BASTION_SPAWN_EGG = ITEMS.register("astro_bastion_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.ASTRO_BASTION, AstroKind.BASTION.eggPrimary, AstroKind.BASTION.eggSecondary, new Item.Properties()));
     public static final RegistryObject<Item> ASTRO_INTERCEPTOR_SPAWN_EGG = ITEMS.register("astro_interceptor_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.ASTRO_INTERCEPTOR, AstroKind.INTERCEPTOR.eggPrimary, AstroKind.INTERCEPTOR.eggSecondary, new Item.Properties()));
     public static final RegistryObject<Item> ASTRO_OBLITERATOR_SPAWN_EGG = ITEMS.register("astro_obliterator_spawn_egg",

@@ -4,7 +4,11 @@
 
 # Skibidi Morph Universe (`gman_morph`)
 
-Choose **8 built-in forms** or unlock **up to 81 playable characters** with the optional Skibidi add-ons.
+Choose **9 built-in forms** or unlock **up to 82 playable characters** with the optional Skibidi add-ons.
+
+## Astro Bastion
+
+Choose **G → Astro → Astro Bastion**. With the first skill selected, right-click to fire two rockets at the crosshair. The remaining slots trigger a flame blade, a warp with a shield and a plasma barrage. The first figure in **Figures** deploys a flying Bastion that can fire on its own.
 
 ## Figures
 
@@ -95,13 +99,15 @@ Requires **JDK 17**.
 ./gradlew build
 ```
 
-The build writes `build/libs/gman_morph-3.17.1.jar`. The assets are included. Run `python art/expedition_models.py` with Pillow to regenerate the five expedition models, their animations and the relic sprites. Run `python art/obliterator.py` to rebuild the gunship on its existing texture atlas.
+The build writes `build/libs/gman_morph-3.18.0.jar`. The assets are included. Run `python art/expedition_models.py` with Pillow to regenerate the five expedition models, their animations and the relic sprites. Run `python art/obliterator.py` to rebuild the gunship on its existing texture atlas. Run `python art/bastion.py` to regenerate the Bastion model, textures and animations.
 
 ---
 
 ## Русский / Russian
 
-В моде для **Minecraft 1.20.1 (Forge)** доступны 8 встроенных форм и до 81 персонажа с дополнительными модами.
+В моде для **Minecraft 1.20.1 (Forge)** доступны 9 встроенных форм и до 82 персонажей с дополнительными модами.
+
+В **G → Астро** выбери **Астро-Бастион**. С первым навыком нажми правую кнопку мыши, чтобы обе руки-базуки выстрелили в точку прицела. Дальше по порядку идут огненный клинок, рывок со щитом и плазменный шквал. Бастион также доступен как первая фигурка.
 
 В творческом инвентаре открой **Фигурки**. Наведи мышь на бойца, чтобы рассмотреть его. Возьми фигурку в руку и нажми **Q (Й)** или правую кнопку мыши в воздухе. В месте падения появится большой боец. Для точной расстановки нажми правой кнопкой по блоку. В творческом режиме фигурка остаётся в руке, в выживании тратится одна. **Ctrl+Q** по-прежнему выбрасывает всю стопку.
 

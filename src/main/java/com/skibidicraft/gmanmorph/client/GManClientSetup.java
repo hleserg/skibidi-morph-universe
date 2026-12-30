@@ -35,6 +35,7 @@ public final class GManClientSetup {
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.ENERGY_ORB.get(), GManEnergyOrbRenderer::new);
         event.registerEntityRenderer(ModEntities.THROWN_FIGURE.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.4f, true));
+        event.registerEntityRenderer(ModEntities.ASTRO_BASTION.get(), ctx -> new AstroEntityRenderer(ctx, AstroKind.BASTION));
         event.registerEntityRenderer(ModEntities.ASTRO_INTERCEPTOR.get(), ctx -> new AstroEntityRenderer(ctx, AstroKind.INTERCEPTOR));
         event.registerEntityRenderer(ModEntities.ASTRO_OBLITERATOR.get(), ctx -> new AstroEntityRenderer(ctx, AstroKind.OBLITERATOR));
         event.registerEntityRenderer(ModEntities.ASTRO_DUCHESS.get(), ctx -> new AstroEntityRenderer(ctx, AstroKind.DUCHESS));

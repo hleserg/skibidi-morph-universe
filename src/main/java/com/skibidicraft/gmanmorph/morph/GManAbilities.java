@@ -677,6 +677,8 @@ public final class GManAbilities {
                         player.getEyePosition().add(player.getLookAngle().scale(2.0)), player.getYRot(), 6.0f, sk.colorRgb, 12);
                 GManSounds.playExplode(sl, player.getX(), player.getEyeY(), player.getZ());
             }
+            case BAZOOKA_VOLLEY -> Bastion.fire(sl, player, player.getYRot(), visH,
+                    raycastTarget(player, 90), dmgMult, state.breakBlocks);
             case ROCKET_VOLLEY -> {
                 OrbType orb = sk.orbOverride != null ? sk.orbOverride : OrbType.YELLOW;
                 for (int i = -1; i <= 1; i++) {

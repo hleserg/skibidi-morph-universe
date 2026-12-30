@@ -179,6 +179,7 @@ public final class GManHudOverlay {
             case ENERGY_ORB -> "tag.gman_morph.orb";
             case TRIPLE_ORB -> "tag.gman_morph.triple_orb";
             case EMP_CANNON -> "tag.gman_morph.emp";
+            case BAZOOKA_VOLLEY -> "tag.gman_morph.bazookas";
             case ROCKET_VOLLEY -> "tag.gman_morph.rocket";
             case ENERGY_WHIP -> "tag.gman_morph.whip";
             case SONIC_WAVE -> "tag.gman_morph.sonic";

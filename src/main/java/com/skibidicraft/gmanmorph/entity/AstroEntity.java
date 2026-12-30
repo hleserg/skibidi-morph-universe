@@ -256,6 +256,22 @@ public class AstroEntity extends Monster implements GeoEntity {
     }
 
     @Override
+    protected float tickHeadTurn(float yaw, float distance) {
+        if (kind != AstroKind.BASTION || isNoAi()) return super.tickHeadTurn(yaw, distance);
+        // Keep both guns trained on the enemy while the flight controller strafes.
+        // Minecraft already synchronizes head rotation independently of travel direction.
+        LivingEntity target = getTarget();
+        if (!level().isClientSide && target != null) {
+            Vec3 delta = target.position().subtract(position());
+            if (delta.horizontalDistanceSqr() > .01) {
+                setYHeadRot((float) Math.toDegrees(Math.atan2(-delta.x, delta.z)));
+            }
+        }
+        yBodyRot = getYHeadRot();
+        return distance;
+    }
+
+    @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
         if (hasRestriction() && tickCount % 10 == 0) {
@@ -592,6 +608,11 @@ public class AstroEntity extends Monster implements GeoEntity {
                     GManSounds.playStun(sl, mob.getX(), mob.getEyeY(), mob.getZ());
                     primaryCd = scaleCd(34);
                 }
+                case BASTION -> {
+                    Bastion.fire(sl, mob, mob.yBodyRot, mob.kind.renderScale * Bastion.RAW_HEIGHT,
+                            target.getBoundingBox().getCenter(), 1.4f, false);
+                    primaryCd = scaleCd(32);
+                }
                 case OBLITERATOR -> {
                     mob.fireWingCannons(sl, target);
                     GManSounds.playExplode(sl, mob.getX(), mob.getEyeY(), mob.getZ());
@@ -652,6 +673,21 @@ public class AstroEntity extends Monster implements GeoEntity {
                     mob.shootOrbAt(target, OrbType.CRIMSON, 1.9f, 0);
                     GManSounds.playRoar(mob);
                     specialCd = scaleCd(95);
+                }
+                case BASTION -> {
+                    if (mob.distanceToSqr(target) <= 100) {
+                        Vec3 push = target.position().subtract(mob.position()).normalize();
+                        S2CSpawnEffectPacket.send(sl, EffectKind.SLASH_ARC, target.getBoundingBox().getCenter(),
+                                mob.getYRot(), 6, 0xFF721E, 10);
+                        target.hurt(sl.damageSources().mobAttack(mob), (float) mob.kind.attackDamage);
+                        target.push(push.x, 0.6, push.z);
+                        target.hurtMarked = true;
+                        GManSounds.playSlash(mob);
+                    } else {
+                        // A second volley at range, with time left for the next recoil animation.
+                        executePrimary(sl, target);
+                    }
+                    specialCd = scaleCd(110);
                 }
                 case REAPER -> {
                     Vec3 dash = target.position().subtract(mob.position()).normalize().scale(1.7);

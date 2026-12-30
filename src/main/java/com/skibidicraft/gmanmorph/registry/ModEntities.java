@@ -39,6 +39,7 @@ public final class ModEntities {
                     .build("energy_orb")
     );
 
+    public static final RegistryObject<EntityType<AstroEntity>> ASTRO_BASTION = registerAstro(AstroKind.BASTION);
     public static final RegistryObject<EntityType<AstroEntity>> ASTRO_INTERCEPTOR = registerAstro(AstroKind.INTERCEPTOR);
     public static final RegistryObject<EntityType<AstroEntity>> ASTRO_OBLITERATOR = registerAstro(AstroKind.OBLITERATOR);
     public static final RegistryObject<EntityType<AstroEntity>> ASTRO_DUCHESS = registerAstro(AstroKind.DUCHESS);
@@ -77,6 +78,7 @@ public final class ModEntities {
     }
 
     public static void onAttributes(EntityAttributeCreationEvent event) {
+        event.put(ASTRO_BASTION.get(), AstroEntity.createAttributes(AstroKind.BASTION).build());
         event.put(ASTRO_INTERCEPTOR.get(), AstroEntity.createAttributes(AstroKind.INTERCEPTOR).build());
         event.put(ASTRO_OBLITERATOR.get(), AstroEntity.createAttributes(AstroKind.OBLITERATOR).build());
         event.put(ASTRO_DUCHESS.get(), AstroEntity.createAttributes(AstroKind.DUCHESS).build());

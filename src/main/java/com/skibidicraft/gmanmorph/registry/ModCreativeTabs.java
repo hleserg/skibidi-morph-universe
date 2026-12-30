@@ -45,6 +45,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.SKILL_SLOT_2.get());
                         output.accept(ModItems.SKILL_SLOT_3.get());
                         output.accept(ModItems.SKILL_SLOT_4.get());
+                        output.accept(ModItems.ASTRO_BASTION_SPAWN_EGG.get());
                         output.accept(ModItems.ASTRO_INTERCEPTOR_SPAWN_EGG.get());
                         output.accept(ModItems.ASTRO_OBLITERATOR_SPAWN_EGG.get());
                         output.accept(ModItems.ASTRO_DUCHESS_SPAWN_EGG.get());
@@ -67,6 +68,7 @@ public final class ModCreativeTabs {
 
     public static void onBuildContents(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
+            event.accept(ModItems.ASTRO_BASTION_SPAWN_EGG);
             event.accept(ModItems.ASTRO_INTERCEPTOR_SPAWN_EGG);
             event.accept(ModItems.ASTRO_OBLITERATOR_SPAWN_EGG);
             event.accept(ModItems.ASTRO_DUCHESS_SPAWN_EGG);
