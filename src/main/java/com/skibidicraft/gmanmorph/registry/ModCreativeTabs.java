@@ -33,6 +33,12 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.DIVINE_PICKAXE.get());
                         output.accept(ModItems.DIVINE_BLADE.get());
                         output.accept(ModItems.VOID_SHARD.get());
+                        output.accept(ModItems.PIZZA.get());
+                        output.accept(ModItems.BURGER.get());
+                        output.accept(ModItems.ROLLS.get());
+                        output.accept(ModItems.COLA.get());
+                        output.accept(ModItems.LEMONADE.get());
+                        output.accept(ModItems.JUICE.get());
                         output.accept(ModItems.BATTLE_DIRECTOR.get());
                         output.accept(ModItems.CITY_PORTAL_BUILDER.get());
                         output.accept(ModItems.COMMAND_TERMINAL_ITEM.get());

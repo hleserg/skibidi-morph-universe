@@ -1,6 +1,8 @@
 package com.skibidicraft.gmanmorph.dev;
 
 import com.skibidicraft.gmanmorph.client.gui.LocationsScreen;
+import com.skibidicraft.gmanmorph.block.BanquetBlock;
+import com.skibidicraft.gmanmorph.registry.ModBlocks;
 import com.skibidicraft.gmanmorph.entity.BaseNpcEntity;
 import com.skibidicraft.gmanmorph.portal.*;
 import com.skibidicraft.gmanmorph.registry.ModItems;
@@ -22,6 +24,7 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.WorldOptions;
@@ -115,6 +118,35 @@ public class PalacePlaytest {
         view(0,1,-23,180,4);
         click(0,-25);
         check("seated",player.isPassenger());
+    }
+
+    static void tryMenu() {
+        int[] columns={-28,-27,-26,-28,-29,-25};
+        var dishes=BanquetBlock.Dish.values();
+        check("one banquet table",BlockPos.betweenClosedStream(base.offset(-48,2,-36),base.offset(-26,2,-20))
+                .filter(p->level.getBlockState(p).is(ModBlocks.PALACE_TABLE.get())).count()==10);
+        player.setGameMode(GameType.SURVIVAL);
+        for(int i=0;i<dishes.length;i++) {
+            int x=dishes[i]==BanquetBlock.Dish.COLA?-30:-31, z=columns[i];
+            var serving=dishes[i].portion.get();
+            var state=level.getBlockState(base.offset(x,3,z));
+            check(dishes[i]+" on the table",state.is(ModBlocks.BANQUET.get())
+                    && state.getValue(BanquetBlock.DISH)==dishes[i]);
+            player.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+            click(x,3,z);
+            var held=player.getMainHandItem();
+            check("take "+dishes[i],held.is(serving) && held.getCount()==1);
+            player.getFoodData().setFoodLevel(8);
+            var result=held.use(level,player,InteractionHand.MAIN_HAND);
+            check("use "+dishes[i],result.getResult().consumesAction() && player.isUsingItem()
+                    && held.getUseAnimation()==(i<3?UseAnim.EAT:UseAnim.DRINK));
+            var rest=held.finishUsingItem(level,player);
+            player.stopUsingItem();
+            check("consume "+dishes[i],rest.isEmpty() && player.getFoodData().getFoodLevel()>8
+                    && level.getBlockState(base.offset(x,3,z))==state);
+        }
+        player.getFoodData().setFoodLevel(20);
+        player.setGameMode(GameType.CREATIVE);
     }
 
     @SubscribeEvent public static void onTick(TickEvent.ClientTickEvent event) {
@@ -338,7 +370,12 @@ public class PalacePlaytest {
                 check("sleep under canopy",player.isSleeping());
                 if (player.isSleeping()) player.stopSleepInBed(true,true);
                 level.setDayTime(4200);
+                view(-34.35,2.82,-27,-90,13);
             });
+            case 29 -> {
+                snap("banquet");
+                run(PalacePlaytest::tryMenu);
+            }
             default -> { mc.options.hideGui=false; mc.stop(); }
         }
         wait=tick+delay;

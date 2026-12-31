@@ -16,6 +16,12 @@ public final class ModItems {
             DeferredRegister.create(ForgeRegistries.ITEMS, GManMorphMod.MOD_ID);
 
     public static final RegistryObject<Item> ROYAL_CROWN = ITEMS.register("royal_crown", RoyalCrown::new);
+    public static final RegistryObject<Item> PIZZA = ITEMS.register("pizza", () -> new PalaceTreat(6, false));
+    public static final RegistryObject<Item> BURGER = ITEMS.register("burger", () -> new PalaceTreat(8, false));
+    public static final RegistryObject<Item> ROLLS = ITEMS.register("rolls", () -> new PalaceTreat(5, false));
+    public static final RegistryObject<Item> COLA = ITEMS.register("cola", () -> new PalaceTreat(2, true));
+    public static final RegistryObject<Item> LEMONADE = ITEMS.register("lemonade", () -> new PalaceTreat(2, true));
+    public static final RegistryObject<Item> JUICE = ITEMS.register("juice", () -> new PalaceTreat(3, true));
     public static final RegistryObject<Item> DIVINE_PICKAXE = ITEMS.register("divine_pickaxe", DivineRelics.Pick::new);
     public static final RegistryObject<Item> DIVINE_BLADE = ITEMS.register("divine_blade", DivineRelics.Blade::new);
     public static final RegistryObject<Item> VOID_SHARD = ITEMS.register("void_shard", DivineRelics.Crystal::new);

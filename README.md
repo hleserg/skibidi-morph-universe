@@ -12,6 +12,8 @@ Open **G → Locations → Worlds → Ivan's Palace**. Right-click the crown ped
 
 Facing the throne, go left for the golden bedroom, enchanting table, workshop and treasure barrels. The barracks on the right house six guards and two recruitment stations. Walk through the side doors or right-click a marked console. Visit the throne once to add the rooms to an older palace. The upgrade only builds in empty space.
 
+Find **Ivan's feast** by the red carpet in the golden bedroom. Right-click a dish with an empty hand to take a cheeseburger, pizza, salmon rolls, cola, lime lemonade or orange juice. Hold right-click to eat or drink. The table stays stocked for everyone.
+
 Behind the throne, right-click the scientist and wait three seconds by the bench. Each reaction yields a splash potion, cycling through night vision, healing and fire resistance. Try the speed and lift stations, or brew your own potions with the supplies in the barrels.
 
 Turn towards the plaza. Each press of **Skibidi** or **Astro** adds three soldiers at the red factory. **Cameras** adds three at the blue one. Each side can field twelve. Press **Charge!** once to send both armies through the barricades. Survivors return to formation. **Clear armies** starts a fresh round without changing your Lineup. Without the optional skibidi_toilet_vit pack the ground troops use the built-in Reaper and Watchman models.
@@ -109,7 +111,7 @@ Requires **JDK 17**.
 ./gradlew build
 ```
 
-The build writes `build/libs/gman_morph-3.20.0.jar`. The assets are included. Run `python art/expedition_models.py` with Pillow to regenerate the five expedition models, their animations and the relic sprites. Run `python art/obliterator.py` to rebuild the gunship on its existing texture atlas. Run `python art/bastion.py` to regenerate the Bastion model, textures and animations.
+The build writes `build/libs/gman_morph-3.21.0.jar`. The assets are included. Run `python art/banquet.py` to regenerate the table and food models. Run `python art/expedition_models.py` with Pillow to regenerate the five expedition models, their animations and the relic sprites. Run `python art/obliterator.py` to rebuild the gunship on its existing texture atlas. Run `python art/bastion.py` to regenerate the Bastion model, textures and animations.
 
 For the opt-in palace playtest run `./gradlew -I art/palace.gradle runClient`. The client creates a disposable world in `build/palace-test`. Check the log for `PALACE FAIL` and inspect the screenshots in that folder.
 
@@ -122,6 +124,8 @@ For the opt-in palace playtest run `./gradlew -I art/palace.gradle runClient`. T
 **Дворец Вани** откроется через **G → Локации → Миры**. Сними шлем и нажми правой кнопкой мыши на корону слева от трона. Нажми на красное сиденье, чтобы сесть. Встать можно клавишей Shift.
 
 Встань лицом к трону. Слева будут **золотые покои Вани** с кроватью под балдахином, чародейским столом, мастерской и тремя бочками с сокровищами. Справа **казарма** с шестью гвардейцами и кнопками набора войск. Заходи через боковые двери или нажми на подписанную кнопку. В старом дворце достаточно подойти к трону. Новые комнаты займут только свободное место.
+
+В золотых покоях у красного ковра стоит стол **«Угощения Вани»**. На нём есть чизбургер, пицца пепперони, роллы с лососем, кола, лимонад с лаймом и апельсиновый сок. Нажми правой кнопкой мыши на блюдо с пустой рукой, затем удерживай кнопку, чтобы поесть или попить. Угощения на столе не заканчиваются.
 
 За троном находится **лаборатория**. Нажми правой кнопкой мыши на учёного и подожди у стола три секунды. За каждый опыт ты получишь одно взрывное зелье. По очереди выпадают ночное зрение, лечение и огнестойкость. Рядом можно попробовать «Взлёт» и «Скорость» или сварить зелье самостоятельно.
 

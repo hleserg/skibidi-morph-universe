@@ -107,7 +107,7 @@ def check(jar):
             translated(f'skill.gman_morph.{name}.{i}')
     assert not any('/dev/PalacePlaytest' in name for name in jar.namelist())
     for cls in ('item/RoyalCrown', 'portal/PalaceBattle', 'portal/PalaceControls', 'portal/PalaceBuilder',
-                'portal/PalaceWings', 'portal/PalaceLab'):
+                'portal/PalaceWings', 'portal/PalaceLab', 'block/BanquetBlock', 'item/PalaceTreat'):
         assert 'com/skibidicraft/gmanmorph/' + cls + '.class' in jar.namelist()
     crown = data('models/item/royal_crown.json')
     assert crown['display']['head'] and crown['elements']
@@ -119,10 +119,25 @@ def check(jar):
                 'bedroom', 'barracks', 'laboratory', 'throne', 'scientist')
     for action in controls + ('use',):
         translated('palace.gman_morph.sign.' + action)
-    for title in controls + ('treasury', 'workshop', 'bunks', 'red_factory', 'blue_factory'):
+    for title in controls + ('treasury', 'workshop', 'bunks', 'red_factory', 'blue_factory', 'banquet'):
         translated('palace.gman_morph.label.' + title)
-    for msg in ('mixing', 'sample', 'experiment', 'blocked'):
+    for msg in ('mixing', 'sample', 'experiment', 'blocked', 'served', 'table_full'):
         translated('palace.gman_morph.' + msg)
+    for block in ('banquet', 'palace_table'):
+        translated('block.gman_morph.' + block)
+    table = data('blockstates/palace_table.json')['variants']['']['model']
+    assert table == 'gman_morph:block/palace_table' and data('models/block/palace_table.json')['elements']
+    settings = data('blockstates/banquet.json')['variants']
+    for dish in ('pizza', 'burger', 'rolls', 'cola', 'lemonade', 'juice'):
+        translated('item.gman_morph.' + dish)
+        name = 'gman_morph:block/' + dish
+        assert settings['dish=' + dish]['model'] == data('models/item/' + dish + '.json')['parent'] == name
+        model = data('models/block/' + dish + '.json')
+        assert model['elements']
+        for cube in model['elements']:
+            assert all(0 <= a < b <= 16 for a, b in zip(cube['from'], cube['to'])), dish
+            for face in cube['faces'].values():
+                assert face['texture'][1:] in model['textures']
     for key in {k for lang in labels for k in lang if k.startswith('palace.gman_morph.')}:
         translated(key)
         assert labels[0][key].count('%s') == labels[1][key].count('%s'), key

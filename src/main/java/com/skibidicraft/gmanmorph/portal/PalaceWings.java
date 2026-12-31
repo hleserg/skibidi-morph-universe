@@ -1,5 +1,8 @@
 package com.skibidicraft.gmanmorph.portal;
 
+import com.skibidicraft.gmanmorph.block.BanquetBlock;
+import com.skibidicraft.gmanmorph.block.BanquetBlock.Dish;
+import com.skibidicraft.gmanmorph.registry.ModBlocks;
 import com.skibidicraft.gmanmorph.entity.BaseNpcEntity;
 import com.skibidicraft.gmanmorph.morph.CharacterRegistry;
 import com.skibidicraft.gmanmorph.registry.ModItems;
@@ -24,6 +27,7 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -35,6 +39,7 @@ import static net.minecraft.world.level.block.Blocks.*;
 /** Two walk-in wings on the unused deck. The existing throne, consoles and lab tanks stay in place. */
 final class PalaceWings {
     private static final String BUILT = "gman_palace_wings";
+    private static final String SERVED = "gman_palace_banquet";
     private static final Block GOLD = GOLD_BLOCK, DARK = POLISHED_BLACKSTONE_BRICKS;
     private static final int ROOM = 37;
     private final ServerLevel level;
@@ -51,20 +56,51 @@ final class PalaceWings {
 
     // The marshal belongs to one generation of one site, including old copies made with "+".
     static void upgrade(ServerLevel level, BlockPos base, BaseNpcEntity marshal) {
-        if (marshal.getPersistentData().getBoolean(BUILT) || level.getNearestPlayer(marshal,40)==null) return;
+        if (marshal.getPersistentData().getBoolean(SERVED) || level.getNearestPlayer(marshal,60)==null) return;
         var current = CityPortalSavedData.get(level.getServer().overworld()).landmarks.get(LandmarkKind.PALACE.id);
         if (current!=null && current.pos.equals(base) && current.resetGen>marshal.generation()) return;
         new PalaceWings(level,base,marshal.generation()).build(marshal);
     }
 
     void build(BaseNpcEntity marshal) {
-        shell(-1);
-        shell(1);
-        suite();
-        barracks();
-        laboratory();
-        directions();
-        marshal.getPersistentData().putBoolean(BUILT,true);
+        var data=marshal.getPersistentData();
+        if (!data.getBoolean(BUILT)) {
+            shell(-1);
+            shell(1);
+            suite();
+            barracks();
+            laboratory();
+            directions();
+            data.putBoolean(BUILT,true);
+        }
+        // A 3.20 palace already has its residents, lab and supplies. Add only the banquet.
+        if (!data.getBoolean(SERVED) && banquet()) data.putBoolean(SERVED,true);
+    }
+
+    private boolean banquet() {
+        // Leave the central rug, passage, bed and barrels accessible. Try the other side if occupied.
+        for (int x : new int[]{-31,-30,-44}) {
+            BlockPos start=at(x,2,-29), end=at(x+1,3,-25);
+            if (!level.getEntitiesOfClass(ServerPlayer.class,new AABB(start,end.offset(1,1,1))).isEmpty()) continue;
+            if (!BlockPos.betweenClosedStream(start,end).allMatch(level::isEmptyBlock)) continue;
+            fill(x,2,-29,x+1,2,-25,ModBlocks.PALACE_TABLE.get());
+            int front=x==-44?x+1:x, back=x==-44?x:x+1;
+            BlockState serving=ModBlocks.BANQUET.get().defaultBlockState();
+            Dish[] menu={Dish.LEMONADE,Dish.PIZZA,Dish.BURGER,Dish.ROLLS,Dish.JUICE};
+            for(int i=0;i<menu.length;i++) {
+                place(front,3,i-29,serving.setValue(BanquetBlock.DISH,menu[i]));
+            }
+            // Keep each can visible over a low dish, clear of the taller burger.
+            for(int z : new int[]{-28,-26}) place(back,3,z,serving.setValue(BanquetBlock.DISH,Dish.COLA));
+            put(back,3,-27,POTTED_RED_TULIP);
+            for(int z : new int[]{-29,-25}) {
+                place(back,3,z,YELLOW_CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES,3)
+                        .setValue(CandleBlock.LIT,true));
+            }
+            label(back,4.7,-27,"banquet",1.65f,ChatFormatting.YELLOW,9);
+            return true;
+        }
+        return false;
     }
 
     private BlockPos at(int x,int y,int z) { return base.offset(x,y,z); }
