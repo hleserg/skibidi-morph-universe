@@ -130,6 +130,7 @@ public final class PalaceControls {
         String action = tag.getString("action");
         PalaceBattle battle = new PalaceBattle(level, base, tag.getInt("generation"));
         switch (action) {
+            case "bedroom", "barracks", "laboratory", "throne" -> PalaceWings.travel(player, base, action);
             case "crown" -> {
                 ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
                 if (!head.isEmpty() && !head.is(ModItems.ROYAL_CROWN.get())) {

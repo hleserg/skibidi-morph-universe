@@ -16,6 +16,10 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.*;
@@ -74,11 +78,21 @@ public class PalacePlaytest {
 
     static List<BaseNpcEntity> troops() {
         return level.getEntitiesOfClass(BaseNpcEntity.class, new AABB(base).inflate(55),
-                m -> m.isAlive() && PalaceBattle.isPalaceNpc(m));
+                m -> m.isAlive() && PalaceBattle.isPalaceNpc(m)
+                        && !"resident".equals(m.getRole()) && !PalaceLab.PROFESSOR.equals(m.getRole()));
+    }
+
+    static List<BaseNpcEntity> staff(String role) {
+        return level.getEntitiesOfClass(BaseNpcEntity.class, new AABB(base).inflate(55),
+                m -> m.isAlive() && PalaceBattle.isPalaceNpc(m) && role.equals(m.getRole()));
     }
 
     static void click(int x, int z) {
-        var pos = base.offset(x,1,z);
+        click(x,1,z);
+    }
+
+    static void click(int x, int y, int z) {
+        var pos = base.offset(x,y,z);
         var hit = new BlockHitResult(Vec3.atCenterOf(pos),Direction.NORTH,pos,false);
         player.gameMode.useItemOn(player,level, ItemStack.EMPTY,InteractionHand.MAIN_HAND,hit);
     }
@@ -220,6 +234,111 @@ public class PalacePlaytest {
                     check("repair",troops().size()==2 && troops().stream().allMatch(m->m.generation()==2));
                 });
             }
+            case 15 -> run(() -> {
+                var labels=level.getEntitiesOfClass(Display.TextDisplay.class,new AABB(base).inflate(55),
+                        t->t.getTags().contains("palace_sign_"+base.asLong()));
+                check("large signs after repair",labels.size()>=24 && labels.size()<35);
+                check("one scientist",staff(PalaceLab.PROFESSOR).size()==1);
+                check("six residents",staff("resident").size()==6);
+                click(-9,-23);
+                check("bedroom entrance",player.blockPosition().equals(base.offset(-37,2,-23)));
+                check("gold suite",level.getBlockState(base.offset(-37,1,-29)).is(Blocks.GOLD_BLOCK)
+                        && level.getBlockState(base.offset(-49,6,-29)).is(Blocks.GOLD_BLOCK)
+                        && level.getBlockState(base.offset(-37,13,-29)).is(Blocks.GOLD_BLOCK));
+                check("complete bed",level.getBlockState(base.offset(-37,2,-34)).is(Blocks.RED_BED)
+                        && level.getBlockState(base.offset(-37,2,-33)).is(Blocks.RED_BED));
+                check("supplies",level.getBlockEntity(base.offset(-30,2,-30)) instanceof Container c
+                        && c.countItem(Items.FIRE_CHARGE)==96 && c.countItem(ModItems.GMAN_ORB_LAUNCHER.get())==1);
+            });
+            case 16 -> {
+                snap("bedroom");
+                run(() -> view(-29,4,-24,133,10));
+            }
+            case 17 -> {
+                snap("gold");
+                run(() -> {
+                    click(-28,2,-23);
+                    check("bedroom exit",player.blockPosition().equals(base.offset(0,1,-21)));
+                    click(9,-23);
+                    check("barracks entrance",player.blockPosition().equals(base.offset(37,2,-24)));
+                    view(37,4,-21,180,11);
+                });
+            }
+            case 18 -> {
+                snap("barracks");
+                run(() -> {
+                    click(33,2,-23);
+                    check("recruit from barracks",troops().size()==5);
+                    check("resident salute",staff("resident").stream().allMatch(m->m.getDanceTicks()>0));
+                    click(28,2,-23);
+                    check("barracks exit",player.blockPosition().equals(base.offset(0,1,-21)));
+                    click(-6,-19);
+                    check("residents safe",staff("resident").size()==6 && troops().size()==2);
+                    click(5,-29);
+                    check("lab entrance",player.blockPosition().equals(base.offset(0,1,-36)));
+                });
+            }
+            case 19 -> {
+                snap("scientist");
+                check("scientist in crosshairs",mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
+                        && hit.getEntity() instanceof BaseNpcEntity npc && PalaceLab.PROFESSOR.equals(npc.getRole()));
+                run(() -> {
+                    var scientist=staff(PalaceLab.PROFESSOR).get(0);
+                    check("meet scientist",player.distanceTo(scientist)<4
+                            && player.interactOn(scientist,InteractionHand.MAIN_HAND).consumesAction());
+                    player.interactOn(scientist,InteractionHand.MAIN_HAND);
+                    view(0,1.7,-33.5,180,-6);
+                });
+                delay=33;
+            }
+            case 20 -> { snap("experiment"); delay=44; }
+            case 21 -> run(() -> {
+                check("one sample per reaction",player.getInventory().countItem(Items.SPLASH_POTION)==1
+                        && player.getInventory().items.stream().anyMatch(s->PotionUtils.getPotion(s)==Potions.NIGHT_VISION));
+                player.interactOn(staff(PalaceLab.PROFESSOR).get(0),InteractionHand.MAIN_HAND);
+            });
+            case 22 -> { snap("reaction"); delay=53; }
+            case 23 -> {
+                run(() -> {
+                    check("healing sample",player.getInventory().items.stream().anyMatch(s->PotionUtils.getPotion(s)==Potions.STRONG_HEALING));
+                    player.interactOn(staff(PalaceLab.PROFESSOR).get(0),InteractionHand.MAIN_HAND);
+                }); delay=80;
+            }
+            case 24 -> run(() -> {
+                check("fire resistance sample",player.getInventory().items.stream().anyMatch(s->PotionUtils.getPotion(s)==Potions.FIRE_RESISTANCE));
+                click(10,-34);
+                check("lab exit",player.blockPosition().equals(base.offset(0,1,-21)));
+                for(int s : new int[]{-1,1}) {
+                    boolean clear=true;
+                    for(int i=14;i<=30;i++) for(int z=-22;z<=-20;z++) for(int y=2;y<=3;y++)
+                        clear &= level.getBlockState(base.offset(s*i,y,z)).getCollisionShape(level,base.offset(s*i,y,z)).isEmpty();
+                    check("walk-in doorway "+s,clear);
+                }
+                view(-11,2,-20,90,-13);
+            });
+            case 25 -> {
+                snap("entrance");
+                run(() -> view(0,3,-14,180,-5));
+            }
+            case 26 -> {
+                snap("hall");
+                run(() -> view(-37,3,-21,180,-3));
+            }
+            case 27 -> {
+                snap("suite");
+                run(() -> {
+                    level.setDayTime(15500);
+                    player.getAbilities().flying=false;
+                    player.onUpdateAbilities();
+                    player.teleportTo(level,base.getX()-36.5,base.getY()+2.1,base.getZ()-31.5,180,20);
+                }); delay=25;
+            }
+            case 28 -> run(() -> {
+                click(-37,2,-33);
+                check("sleep under canopy",player.isSleeping());
+                if (player.isSleeping()) player.stopSleepInBed(true,true);
+                level.setDayTime(4200);
+            });
             default -> { mc.options.hideGui=false; mc.stop(); }
         }
         wait=tick+delay;

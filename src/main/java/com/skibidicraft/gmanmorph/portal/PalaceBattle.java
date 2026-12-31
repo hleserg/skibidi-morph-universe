@@ -90,7 +90,7 @@ public final class PalaceBattle {
 
     private List<BaseNpcEntity> troops() {
         return level.getEntitiesOfClass(BaseNpcEntity.class,
-                new AABB(base.offset(-45,0,-28),base.offset(46,8,9)),
+                new AABB(base.offset(-45,0,-33),base.offset(46,8,9)),
                 m -> m.isAlive() && isPalaceNpc(m) && m.stationedAt(base, generation));
     }
 
@@ -173,6 +173,7 @@ public final class PalaceBattle {
         if (!player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.ROYAL_CROWN.get())) return;
         for (BaseNpcEntity m : units) {
             if (side(m) != 0 && m.getPersistentData().getBoolean(ACTIVE)) continue;
+            if ("resident".equals(m.getRole()) && m.distanceToSqr(player) > 24 * 24) continue;
             m.face(bearing(m.position(), player.position()));
             m.triggerDance(BOW_TICKS);
         }
@@ -191,6 +192,7 @@ public final class PalaceBattle {
     }
 
     public static void tick(ServerLevel level, BlockPos base, BaseNpcEntity marshal) {
+        if (marshal.tickCount % 20 == 0) PalaceWings.upgrade(level, base, marshal);
         boolean fighting = marshal.getPersistentData().getBoolean(ACTIVE);
         if (marshal.tickCount % (fighting ? 2 : 100) != 0) return;
         PalaceBattle field = new PalaceBattle(level, base, marshal.generation());

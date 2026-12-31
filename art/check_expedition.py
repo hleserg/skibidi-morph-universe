@@ -106,7 +106,8 @@ def check(jar):
         for i in range(4):
             translated(f'skill.gman_morph.{name}.{i}')
     assert not any('/dev/PalacePlaytest' in name for name in jar.namelist())
-    for cls in ('item/RoyalCrown', 'portal/PalaceBattle', 'portal/PalaceControls', 'portal/PalaceBuilder'):
+    for cls in ('item/RoyalCrown', 'portal/PalaceBattle', 'portal/PalaceControls', 'portal/PalaceBuilder',
+                'portal/PalaceWings', 'portal/PalaceLab'):
         assert 'com/skibidicraft/gmanmorph/' + cls + '.class' in jar.namelist()
     crown = data('models/item/royal_crown.json')
     assert crown['display']['head'] and crown['elements']
@@ -114,8 +115,14 @@ def check(jar):
         for face in cube['faces'].values():
             assert face['texture'][1:] in crown['textures']
     translated('item.gman_morph.royal_crown')
-    for action in ('skibidi', 'camera', 'astro', 'attack', 'clear', 'crown', 'speed', 'lift', 'use'):
+    controls = ('skibidi', 'camera', 'astro', 'attack', 'clear', 'crown', 'speed', 'lift',
+                'bedroom', 'barracks', 'laboratory', 'throne', 'scientist')
+    for action in controls + ('use',):
         translated('palace.gman_morph.sign.' + action)
+    for title in controls + ('treasury', 'workshop', 'bunks', 'red_factory', 'blue_factory'):
+        translated('palace.gman_morph.label.' + title)
+    for msg in ('mixing', 'sample', 'experiment', 'blocked'):
+        translated('palace.gman_morph.' + msg)
     for key in {k for lang in labels for k in lang if k.startswith('palace.gman_morph.')}:
         translated(key)
         assert labels[0][key].count('%s') == labels[1][key].count('%s'), key

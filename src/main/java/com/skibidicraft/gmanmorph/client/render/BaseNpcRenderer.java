@@ -7,6 +7,7 @@ import com.skibidicraft.gmanmorph.entity.BaseNpcEntity;
 import com.skibidicraft.gmanmorph.morph.CharacterDef;
 import com.skibidicraft.gmanmorph.morph.CharacterRegistry;
 import com.skibidicraft.gmanmorph.portal.PalaceBattle;
+import com.skibidicraft.gmanmorph.portal.PalaceLab;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -47,7 +48,7 @@ public class BaseNpcRenderer extends EntityRenderer<BaseNpcEntity> {
             poseStack.pushPose();
             // Lively procedural motion by role & active meme dance state
             boolean royal = PalaceBattle.isPalaceNpc(entity);
-            if (royal) {
+            if (royal && !PalaceLab.PROFESSOR.equals(role)) {
                 // Tilt around the feet along the local forward axis, towards the wearer.
                 poseStack.mulPose(Axis.YP.rotationDegrees(-bodyYaw));
                 if (dancing) {

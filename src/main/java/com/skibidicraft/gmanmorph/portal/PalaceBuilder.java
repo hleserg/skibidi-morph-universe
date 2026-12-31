@@ -87,6 +87,7 @@ final class PalaceBuilder {
                 n -> PalaceBattle.isPalaceNpc(n) && origin.equals(n.station()))) npc.discard();
         for (ArmorStand stand : level.getEntitiesOfClass(ArmorStand.class,box,
                 a -> a.getTags().contains("palace_"+origin.asLong()))) stand.discard();
+        PalaceWings.removeLabels(level, origin);
     }
 
     private void deck() {
@@ -336,8 +337,9 @@ final class PalaceBuilder {
             put(s,1,-25,GOLD);
             put(s,4,-26,SOUL_LANTERN);
             put(s*2,1,-25,GOLD);
-            battle.deploy(s==1?PalaceBattle.MARSHAL:"guard",s==1?"astro_bastion":"canyon_reaper",
+            BaseNpcEntity guard = battle.deploy(s==1?PalaceBattle.MARSHAL:"guard",s==1?"astro_bastion":"canyon_reaper",
                     2.8f, Vec3.atBottomCenterOf(at(5*s,1,-27)), s*42);
+            if (s==1 && guard!=null) new PalaceWings(level,origin,generation).build(guard);
         }
         put(-2,1,-24,WARPED_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING,Direction.SOUTH));
         PalaceControls.link(level,at(-2,1,-24),origin,generation,"crown");

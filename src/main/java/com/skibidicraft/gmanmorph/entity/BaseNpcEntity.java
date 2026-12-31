@@ -12,6 +12,7 @@ import com.skibidicraft.gmanmorph.network.S2CSpawnEffectPacket;
 import com.skibidicraft.gmanmorph.network.S2CSpawnEffectPacket.EffectKind;
 import com.skibidicraft.gmanmorph.portal.CityPortalSavedData;
 import com.skibidicraft.gmanmorph.portal.PalaceBattle;
+import com.skibidicraft.gmanmorph.portal.PalaceLab;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -250,6 +251,8 @@ public class BaseNpcEntity extends Mob {
             if (PalaceBattle.isPalaceNpc(this)) {
                 if (baseOrigin != null && PalaceBattle.MARSHAL.equals(getRole())) {
                     PalaceBattle.tick(sl, baseOrigin, this);
+                } else if (PalaceLab.PROFESSOR.equals(getRole())) {
+                    PalaceLab.tick(sl, this);
                 }
             } else tickLivingBaseVibes(sl);
         }
@@ -450,7 +453,11 @@ public class BaseNpcEntity extends Mob {
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (PalaceBattle.isPalaceNpc(this)) return InteractionResult.PASS;
+        if (PalaceBattle.isPalaceNpc(this)) {
+            if (!PalaceLab.PROFESSOR.equals(getRole())) return InteractionResult.PASS;
+            if (player instanceof ServerPlayer sp && hand == InteractionHand.MAIN_HAND) PalaceLab.start(sp, this);
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (!this.level().isClientSide && player instanceof ServerPlayer sp && this.level() instanceof ServerLevel sl) {
             String role = getRole();

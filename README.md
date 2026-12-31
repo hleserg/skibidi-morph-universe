@@ -8,7 +8,11 @@ Choose **9 built-in forms** or unlock **up to 82 playable characters** with the 
 
 ## Ivan's Palace
 
-Open **G → Locations → Worlds → Ivan's Palace**. Right-click the crown pedestal to the left of the throne with an empty head slot. Right-click the red seat to sit down and press Shift to stand up. Try speed and lift behind the throne, or brew your own potions with the ingredients in the barrels.
+Open **G → Locations → Worlds → Ivan's Palace**. Right-click the crown pedestal to the left of the throne with an empty head slot. Right-click the red seat to sit down and press Shift to stand up.
+
+Facing the throne, go left for the golden bedroom, enchanting table, workshop and treasure barrels. The barracks on the right house six guards and two recruitment stations. Walk through the side doors or right-click a marked console. Visit the throne once to add the rooms to an older palace. The upgrade only builds in empty space.
+
+Behind the throne, right-click the scientist and wait three seconds by the bench. Each reaction yields a splash potion, cycling through night vision, healing and fire resistance. Try the speed and lift stations, or brew your own potions with the supplies in the barrels.
 
 Turn towards the plaza. Each press of **Skibidi** or **Astro** adds three soldiers at the red factory. **Cameras** adds three at the blue one. Each side can field twelve. Press **Charge!** once to send both armies through the barricades. Survivors return to formation. **Clear armies** starts a fresh round without changing your Lineup. Without the optional skibidi_toilet_vit pack the ground troops use the built-in Reaper and Watchman models.
 
@@ -105,7 +109,7 @@ Requires **JDK 17**.
 ./gradlew build
 ```
 
-The build writes `build/libs/gman_morph-3.19.0.jar`. The assets are included. Run `python art/expedition_models.py` with Pillow to regenerate the five expedition models, their animations and the relic sprites. Run `python art/obliterator.py` to rebuild the gunship on its existing texture atlas. Run `python art/bastion.py` to regenerate the Bastion model, textures and animations.
+The build writes `build/libs/gman_morph-3.20.0.jar`. The assets are included. Run `python art/expedition_models.py` with Pillow to regenerate the five expedition models, their animations and the relic sprites. Run `python art/obliterator.py` to rebuild the gunship on its existing texture atlas. Run `python art/bastion.py` to regenerate the Bastion model, textures and animations.
 
 For the opt-in palace playtest run `./gradlew -I art/palace.gradle runClient`. The client creates a disposable world in `build/palace-test`. Check the log for `PALACE FAIL` and inspect the screenshots in that folder.
 
@@ -115,7 +119,11 @@ For the opt-in palace playtest run `./gradlew -I art/palace.gradle runClient`. T
 
 В моде для **Minecraft 1.20.1 (Forge)** доступны 9 встроенных форм и до 82 персонажей с дополнительными модами.
 
-**Дворец Вани** откроется через **G → Локации → Миры**. Сними шлем и нажми правой кнопкой мыши на корону слева от трона. Нажми на красное сиденье, чтобы сесть. Встать можно клавишей Shift. За троном в лаборатории попробуй «Взлёт» и «Скорость». В бочках есть всё для зельеварения.
+**Дворец Вани** откроется через **G → Локации → Миры**. Сними шлем и нажми правой кнопкой мыши на корону слева от трона. Нажми на красное сиденье, чтобы сесть. Встать можно клавишей Shift.
+
+Встань лицом к трону. Слева будут **золотые покои Вани** с кроватью под балдахином, чародейским столом, мастерской и тремя бочками с сокровищами. Справа **казарма** с шестью гвардейцами и кнопками набора войск. Заходи через боковые двери или нажми на подписанную кнопку. В старом дворце достаточно подойти к трону. Новые комнаты займут только свободное место.
+
+За троном находится **лаборатория**. Нажми правой кнопкой мыши на учёного и подожди у стола три секунды. За каждый опыт ты получишь одно взрывное зелье. По очереди выпадают ночное зрение, лечение и огнестойкость. Рядом можно попробовать «Взлёт» и «Скорость» или сварить зелье самостоятельно.
 
 Повернись к площади. Красная и оранжевая кнопки добавляют по три скибидиста или астро на одном заводе, голубая выпускает трёх камерамэнов на другом. На каждой стороне помещается 12 бойцов. Нажми **«В бой!»**, и обе армии пойдут на штурм баррикад. Победители вернутся в строй. **«Сброс войск»** убирает солдат только из этого дворца.
 
