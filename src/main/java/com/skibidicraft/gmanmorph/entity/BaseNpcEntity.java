@@ -11,6 +11,7 @@ import com.skibidicraft.gmanmorph.network.S2COpenMenuPacket;
 import com.skibidicraft.gmanmorph.network.S2CSpawnEffectPacket;
 import com.skibidicraft.gmanmorph.network.S2CSpawnEffectPacket.EffectKind;
 import com.skibidicraft.gmanmorph.portal.CityPortalSavedData;
+import com.skibidicraft.gmanmorph.portal.PalaceBattle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -134,6 +135,13 @@ public class BaseNpcEntity extends Mob {
     public float getVisualHeight() { return this.entityData.get(DATA_VISUAL_HEIGHT); }
     public String getRole() { return this.entityData.get(DATA_ROLE); }
     public float getStationYaw() { return this.entityData.get(DATA_STATION_YAW); }
+    public void face(float yaw) { this.entityData.set(DATA_STATION_YAW, yaw); }
+    @Nullable public BlockPos station() { return baseOrigin; }
+    public int generation() { return buildGen; }
+    public void endBow() { this.entityData.set(DATA_DANCE_TICKS, 0); }
+    public boolean stationedAt(BlockPos origin, int generation) {
+        return origin != null && origin.equals(baseOrigin) && buildGen == generation;
+    }
     public int getDanceTicks() { return this.entityData.get(DATA_DANCE_TICKS); }
     public int getPoseTicks() { return this.entityData.get(DATA_POSE_TICKS); }
     public String getLandmarkKey() { return this.entityData.get(DATA_LANDMARK_KEY); }
@@ -185,6 +193,7 @@ public class BaseNpcEntity extends Mob {
 
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
+        if (PalaceBattle.opponents(this, source.getEntity())) return false;
         return !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
     }
 
@@ -238,7 +247,11 @@ public class BaseNpcEntity extends Mob {
             int pt = getPoseTicks();
             if (pt > 0) this.entityData.set(DATA_POSE_TICKS, pt - 1);
 
-            tickLivingBaseVibes(sl);
+            if (PalaceBattle.isPalaceNpc(this)) {
+                if (baseOrigin != null && PalaceBattle.MARSHAL.equals(getRole())) {
+                    PalaceBattle.tick(sl, baseOrigin, this);
+                }
+            } else tickLivingBaseVibes(sl);
         }
 
         Vec3 dm = this.getDeltaMovement();
@@ -250,7 +263,7 @@ public class BaseNpcEntity extends Mob {
         this.yBodyRotO = yaw;
         this.setYRot(yaw);
 
-        Player nearest = this.level().getNearestPlayer(this, 18.0);
+        Player nearest = PalaceBattle.isPalaceNpc(this) ? null : this.level().getNearestPlayer(this, 18.0);
         float desiredHeadYaw = yaw;
         float desiredPitch = 0.0f;
         if (nearest != null) {
@@ -437,6 +450,7 @@ public class BaseNpcEntity extends Mob {
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (PalaceBattle.isPalaceNpc(this)) return InteractionResult.PASS;
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (!this.level().isClientSide && player instanceof ServerPlayer sp && this.level() instanceof ServerLevel sl) {
             String role = getRole();

@@ -39,7 +39,8 @@ public class LocationsScreen extends Screen {
             LandmarkKind.SPEAKER_BASE, LandmarkKind.ASTRO_CITADEL
     };
     private static final LandmarkKind[] WORLDS = {
-            LandmarkKind.RED_CANYON, LandmarkKind.SKY_CITY, LandmarkKind.FIRE_CRATER, LandmarkKind.TITAN_VALLEY
+            LandmarkKind.PALACE, LandmarkKind.RED_CANYON, LandmarkKind.SKY_CITY,
+            LandmarkKind.FIRE_CRATER, LandmarkKind.TITAN_VALLEY
     };
     private static final LandmarkKind[] MEME_KINDS = {
             LandmarkKind.SOVIET_SILO, LandmarkKind.SKIBIDI_CATHEDRAL, LandmarkKind.EP1_BATHROOM
@@ -48,6 +49,9 @@ public class LocationsScreen extends Screen {
     public LocationsScreen() {
         super(Component.translatable("gui.gman_morph.locations_title"));
     }
+
+    private int rowHeight() { return selectedTab == 3 ? 22 : CARD_H; }
+    private int rowStep() { return rowHeight() + (selectedTab == 3 ? 1 : CARD_GAP); }
 
     @Override
     protected void init() {
@@ -153,20 +157,20 @@ public class LocationsScreen extends Screen {
                 this.addRenderableWidget(Button.builder(Component.empty(), b -> {
                     GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.TELEPORT_LANDMARK, k.id));
                     this.onClose();
-                }).bounds(lx, y, tpW, CARD_H).build());
+                }).bounds(lx, y, tpW, rowHeight()).build());
                 this.addRenderableWidget(Button.builder(
                         Component.literal(k.chatColor + resetText), b -> {
                             GManNetwork.CHANNEL.sendToServer(new C2SMorphActionPacket(Action.RESET_LANDMARK, k.id));
                             this.onClose();
-                        }).bounds(rx, y, RESET_W, CARD_H).build());
-                y += CARD_H + CARD_GAP;
+                        }).bounds(rx, y, RESET_W, rowHeight()).build());
+                y += rowStep();
             }
             int bgap = 3;
-            int bw = (innerW - bgap * 3) / 4;
+            int bw = (innerW - bgap * (kinds.length - 1)) / kinds.length;
             for (int i = 0; i < kinds.length; i++) {
                 final LandmarkKind k = kinds[i];
                 int bx = lx + i * (bw + bgap);
-                int curW = (i < 3) ? bw : (innerW - (bw + bgap) * 3);
+                int curW = i < kinds.length - 1 ? bw : lx + innerW - bx;
                 String label = Component.translatable(k.langBase() + ".build").getString();
                 if (k.isExpedition()) label = "+ " + label;
                 this.addRenderableWidget(Button.builder(
@@ -275,8 +279,8 @@ public class LocationsScreen extends Screen {
                                  int accentColor, String title, String sub) {
         gg.fill(lx + 1, cy + 1, lx + 4, cy + cardH - 1, accentColor);
         String ttl = this.font.width(title) > maxW ? this.font.plainSubstrByWidth(title, maxW - 4) + ".." : title;
-        int ty = cy + (cardH <= 24 ? 3 : 4);
-        int sy = cy + (cardH <= 24 ? 13 : 15);
+        int ty = cy + (cardH - 18) / 2;
+        int sy = ty + (cardH <= 24 ? 10 : 11);
         gg.drawCenteredString(this.font, ttl, cardCenterX, ty, 0xFFFFFFFF);
         String s = this.font.width(sub) > maxW ? this.font.plainSubstrByWidth(sub, maxW - 4) + ".." : sub;
         gg.drawCenteredString(this.font, s, cardCenterX, sy, 0xFFB0C4DE);
@@ -366,7 +370,7 @@ public class LocationsScreen extends Screen {
                 boolean sameDim = GManClientState.isLandmarkInCity(k.id) ? inCity : inOw;
                 String title = k.chatColor + "✦ " + Component.translatable(k.langBase()).getString();
                 String sub = coordHint(pos, sameDim, k.langBase() + ".sub");
-                drawCardOverlay(gg, lx, y + i * (CARD_H + CARD_GAP), CARD_H, cardCenterX, maxW, 0xFF000000 | k.colorRgb, title, sub);
+                drawCardOverlay(gg, lx, y + i * rowStep(), rowHeight(), cardCenterX, maxW, 0xFF000000 | k.colorRgb, title, sub);
             }
         } else {
             for (int i = 0; i < MEME_KINDS.length; i++) {

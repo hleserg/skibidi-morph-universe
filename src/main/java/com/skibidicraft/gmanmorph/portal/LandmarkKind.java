@@ -15,7 +15,8 @@ public enum LandmarkKind {
     RED_CANYON("canyon", 0xFF8A42, "§6", 3, 560, -280, 35, 33, 38, 0.5, 23.5, 180.0f, 62),
     SKY_CITY("sky", 0xD29BFF, "§d", 3, -520, -330, 32, 46, 42, 0.5, 29.5, 180.0f, 72),
     FIRE_CRATER("crater", 0xFF453A, "§c", 3, 510, 310, 33, 33, 33, 0.5, 24.5, 180.0f, 60),
-    TITAN_VALLEY("valley", 0x4DECCC, "§b", 3, -530, 320, 35, 33, 36, 0.5, 24.5, 180.0f, 62);
+    TITAN_VALLEY("valley", 0x4DECCC, "§b", 3, -530, 320, 35, 33, 36, 0.5, 24.5, 180.0f, 62),
+    PALACE("palace", 0xFFD351, "§6", 3, 0, 680, 88, 72, 128, 0.5, -20.5, 180.0f, 134);
 
     public boolean isExpedition() {
         return tabIndex == 3;

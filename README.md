@@ -6,6 +6,12 @@
 
 Choose **9 built-in forms** or unlock **up to 82 playable characters** with the optional Skibidi add-ons.
 
+## Ivan's Palace
+
+Open **G → Locations → Worlds → Ivan's Palace**. Right-click the crown pedestal to the left of the throne with an empty head slot. Right-click the red seat to sit down and press Shift to stand up. Try speed and lift behind the throne, or brew your own potions with the ingredients in the barrels.
+
+Turn towards the plaza. Each press of **Skibidi** or **Astro** adds three soldiers at the red factory. **Cameras** adds three at the blue one. Each side can field twelve. Press **Charge!** once to send both armies through the barricades. Survivors return to formation. **Clear armies** starts a fresh round without changing your Lineup. Without the optional skibidi_toilet_vit pack the ground troops use the built-in Reaper and Watchman models.
+
 ## Astro Bastion
 
 Choose **G → Astro → Astro Bastion**. With the first skill selected, right-click to fire two rockets at the crosshair. The remaining slots trigger a flame blade, a warp with a shield and a plasma barrage. The first figure in **Figures** deploys a flying Bastion that can fire on its own.
@@ -99,13 +105,19 @@ Requires **JDK 17**.
 ./gradlew build
 ```
 
-The build writes `build/libs/gman_morph-3.18.0.jar`. The assets are included. Run `python art/expedition_models.py` with Pillow to regenerate the five expedition models, their animations and the relic sprites. Run `python art/obliterator.py` to rebuild the gunship on its existing texture atlas. Run `python art/bastion.py` to regenerate the Bastion model, textures and animations.
+The build writes `build/libs/gman_morph-3.19.0.jar`. The assets are included. Run `python art/expedition_models.py` with Pillow to regenerate the five expedition models, their animations and the relic sprites. Run `python art/obliterator.py` to rebuild the gunship on its existing texture atlas. Run `python art/bastion.py` to regenerate the Bastion model, textures and animations.
+
+For the opt-in palace playtest run `./gradlew -I art/palace.gradle runClient`. The client creates a disposable world in `build/palace-test`. Check the log for `PALACE FAIL` and inspect the screenshots in that folder.
 
 ---
 
 ## Русский / Russian
 
 В моде для **Minecraft 1.20.1 (Forge)** доступны 9 встроенных форм и до 82 персонажей с дополнительными модами.
+
+**Дворец Вани** откроется через **G → Локации → Миры**. Сними шлем и нажми правой кнопкой мыши на корону слева от трона. Нажми на красное сиденье, чтобы сесть. Встать можно клавишей Shift. За троном в лаборатории попробуй «Взлёт» и «Скорость». В бочках есть всё для зельеварения.
+
+Повернись к площади. Красная и оранжевая кнопки добавляют по три скибидиста или астро на одном заводе, голубая выпускает трёх камерамэнов на другом. На каждой стороне помещается 12 бойцов. Нажми **«В бой!»**, и обе армии пойдут на штурм баррикад. Победители вернутся в строй. **«Сброс войск»** убирает солдат только из этого дворца.
 
 В **G → Астро** выбери **Астро-Бастион**. С первым навыком нажми правую кнопку мыши, чтобы обе руки-базуки выстрелили в точку прицела. Дальше по порядку идут огненный клинок, рывок со щитом и плазменный шквал. Бастион также доступен как первая фигурка.
 

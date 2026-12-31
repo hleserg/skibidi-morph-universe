@@ -15,6 +15,7 @@ public final class ModItems {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, GManMorphMod.MOD_ID);
 
+    public static final RegistryObject<Item> ROYAL_CROWN = ITEMS.register("royal_crown", RoyalCrown::new);
     public static final RegistryObject<Item> DIVINE_PICKAXE = ITEMS.register("divine_pickaxe", DivineRelics.Pick::new);
     public static final RegistryObject<Item> DIVINE_BLADE = ITEMS.register("divine_blade", DivineRelics.Blade::new);
     public static final RegistryObject<Item> VOID_SHARD = ITEMS.register("void_shard", DivineRelics.Crystal::new);

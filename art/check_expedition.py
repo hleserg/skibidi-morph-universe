@@ -105,7 +105,21 @@ def check(jar):
         translated('char.gman_morph.' + name)
         for i in range(4):
             translated(f'skill.gman_morph.{name}.{i}')
-    for name in ('canyon', 'sky', 'crater', 'valley'):
+    assert not any('/dev/PalacePlaytest' in name for name in jar.namelist())
+    for cls in ('item/RoyalCrown', 'portal/PalaceBattle', 'portal/PalaceControls', 'portal/PalaceBuilder'):
+        assert 'com/skibidicraft/gmanmorph/' + cls + '.class' in jar.namelist()
+    crown = data('models/item/royal_crown.json')
+    assert crown['display']['head'] and crown['elements']
+    for cube in crown['elements']:
+        for face in cube['faces'].values():
+            assert face['texture'][1:] in crown['textures']
+    translated('item.gman_morph.royal_crown')
+    for action in ('skibidi', 'camera', 'astro', 'attack', 'clear', 'crown', 'speed', 'lift', 'use'):
+        translated('palace.gman_morph.sign.' + action)
+    for key in {k for lang in labels for k in lang if k.startswith('palace.gman_morph.')}:
+        translated(key)
+        assert labels[0][key].count('%s') == labels[1][key].count('%s'), key
+    for name in ('canyon', 'sky', 'crater', 'valley', 'palace'):
         for suffix in ('', '.build', '.sub', '.nav'):
             translated('landmark.gman_morph.' + name + suffix)
     for name in ('divine_blade', 'divine_pickaxe', 'void_shard'):
@@ -121,4 +135,4 @@ def check(jar):
 if __name__ == '__main__':
     with zipfile.ZipFile(Path(sys.argv[1])) as file:
         check(file)
-    print('Expedition, Obliterator, Bastion, battle lineup and figures OK')
+    print('Expedition, palace, crown, Obliterator, Bastion, battle lineup and figures OK')

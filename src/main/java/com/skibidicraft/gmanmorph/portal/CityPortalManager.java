@@ -659,6 +659,7 @@ public final class CityPortalManager {
             case SKIBIDI_CATHEDRAL -> SkibidiMemeLandmarksBuilder.buildCathedral(level, pos, buildGen);
             case EP1_BATHROOM -> SkibidiMemeLandmarksBuilder.buildEp1Bathroom(level, pos, buildGen);
             case SOVIET_SILO -> SovietMissileBaseBuilder.buildSovietBase(level, pos, buildGen);
+            case PALACE -> new PalaceBuilder(level, pos, buildGen).build();
             case RED_CANYON, SKY_CITY, FIRE_CRATER, TITAN_VALLEY -> ExpeditionBuilder.build(level, pos, kind, buildGen);
         }
     }
@@ -788,6 +789,7 @@ public final class CityPortalManager {
         GManSounds.playTeleport(sp);
         Component name = Component.translatable(kind.langBase());
         sp.displayClientMessage(Component.translatable("msg.gman_morph.landmark_tp", name, pos.getX(), pos.getY(), pos.getZ()), false);
+        if (kind == LandmarkKind.PALACE) sp.sendSystemMessage(Component.translatable("palace.gman_morph.welcome"));
         if (fresh[0]) {
             TitleUtil.sendTitle(sp,
                     Component.literal(kind.chatColor + "★ ").append(name),

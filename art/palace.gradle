@@ -1,0 +1,15 @@
+// Run only with -I art/palace.gradle runClient. Never include the autoplay driver in a release.
+allprojects { project ->
+    project.afterEvaluate {
+        if (gradle.startParameter.taskNames != ['runClient']) throw new GradleException('Palace test requires runClient only')
+        project.sourceSets.main.java.srcDir 'src/test/java'
+        def game = project.file('build/palace-test')
+        game.mkdirs()
+        def options = new File(game, 'options.txt')
+        if (!options.exists()) options.text = 'version:3465\nlang:ru_ru\nguiScale:2\nonboardAccessibility:false\nrenderDistance:10\nsimulationDistance:6\nmaxFps:60\npauseOnLostFocus:false\n'
+        project.minecraft.runs.client {
+            workingDirectory game
+            args '--width','1380','--height','820'
+        }
+    }
+}

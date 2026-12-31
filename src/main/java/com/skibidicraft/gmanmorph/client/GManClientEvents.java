@@ -12,6 +12,10 @@ import com.skibidicraft.gmanmorph.client.render.GManMorphAnimatable;
 import com.skibidicraft.gmanmorph.client.render.GManMorphRenderer;
 import com.skibidicraft.gmanmorph.client.render.GManVisualEffects;
 import com.skibidicraft.gmanmorph.item.SkillSlotItem;
+import com.skibidicraft.gmanmorph.registry.ModItems;
+import com.mojang.math.Axis;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemDisplayContext;
 import com.skibidicraft.gmanmorph.morph.*;
 import com.skibidicraft.gmanmorph.network.C2SAbilityPacket;
 import com.skibidicraft.gmanmorph.network.C2SDirectorActionPacket;
@@ -66,6 +70,20 @@ public class GManClientEvents {
 
         GManMorphRenderer renderer = GManClientState.getRenderer(def);
         renderer.renderForPlayer(event.getPoseStack(), anim, event.getMultiBufferSource(), bodyYaw, pt, event.getPackedLight(), scale);
+        // A morph replaces the vanilla player render, including its head equipment layer.
+        ItemStack crown = player.getItemBySlot(EquipmentSlot.HEAD);
+        if (crown.is(ModItems.ROYAL_CROWN.get())) {
+            var pose = event.getPoseStack();
+            float height = def.rawHeight * scale;
+            float width = height * 0.38f;
+            pose.pushPose();
+            pose.translate(0, height, 0);
+            pose.mulPose(Axis.YP.rotationDegrees(-headYaw));
+            pose.scale(width, width, width);
+            Minecraft.getInstance().getItemRenderer().renderStatic(crown, ItemDisplayContext.NONE,
+                    event.getPackedLight(), 0, pose, event.getMultiBufferSource(), player.level(), player.getId());
+            pose.popPose();
+        }
     }
 
     @SubscribeEvent
@@ -119,6 +137,9 @@ public class GManClientEvents {
         Block b = bs.getBlock();
         return b instanceof CommandTerminalBlock || b instanceof CityPortalBlock || b instanceof AlphaTvBlock
                 || b instanceof NukeConsoleBlock
+                || (b == Blocks.CRIMSON_STAIRS && mc.level.getBlockState(bhr.getBlockPos().north()).is(Blocks.RED_WOOL))
+                || (b == Blocks.GOLD_BLOCK && mc.level.getBlockState(bhr.getBlockPos().south()).is(Blocks.WARPED_WALL_SIGN))
+                || mc.level.getBlockState(bhr.getBlockPos().above()).is(Blocks.WARPED_SIGN)
                 || b instanceof DoorBlock || b instanceof TrapDoorBlock || b instanceof FenceGateBlock
                 || b instanceof ButtonBlock || b instanceof LeverBlock || b instanceof CraftingTableBlock
                 || b instanceof BedBlock || b instanceof AnvilBlock || b instanceof EnchantmentTableBlock;
@@ -142,7 +163,9 @@ public class GManClientEvents {
         // Empty-hand RMB works EVERYWHERE (aiming at sky, blocks, or mobs!) except interactive blocks & base NPCs
         if (event.isUseItem() && event.getHand() == InteractionHand.MAIN_HAND && held.isEmpty()) {
             if (mc.hitResult instanceof EntityHitResult ehr
-                    && ehr.getEntity() instanceof com.skibidicraft.gmanmorph.entity.BaseNpcEntity) {
+                      && (ehr.getEntity() instanceof com.skibidicraft.gmanmorph.entity.BaseNpcEntity
+                      || ehr.getEntity() instanceof net.minecraft.world.entity.decoration.ArmorStand stand
+                      && stand.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.ROYAL_CROWN.get()))) {
                 return;
             }
             if (mc.hitResult instanceof BlockHitResult bhr && bhr.getType() == HitResult.Type.BLOCK

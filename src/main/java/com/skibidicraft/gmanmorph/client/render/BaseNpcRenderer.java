@@ -6,6 +6,7 @@ import com.skibidicraft.gmanmorph.client.GManClientState;
 import com.skibidicraft.gmanmorph.entity.BaseNpcEntity;
 import com.skibidicraft.gmanmorph.morph.CharacterDef;
 import com.skibidicraft.gmanmorph.morph.CharacterRegistry;
+import com.skibidicraft.gmanmorph.portal.PalaceBattle;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -45,7 +46,21 @@ public class BaseNpcRenderer extends EntityRenderer<BaseNpcEntity> {
 
             poseStack.pushPose();
             // Lively procedural motion by role & active meme dance state
-            if (dancing || speakerRave) {
+            boolean royal = PalaceBattle.isPalaceNpc(entity);
+            if (royal) {
+                // Tilt around the feet along the local forward axis, towards the wearer.
+                poseStack.mulPose(Axis.YP.rotationDegrees(-bodyYaw));
+                if (dancing) {
+                    float bow = Mth.sin((entity.getDanceTicks() - partialTick) * Mth.PI / PalaceBattle.BOW_TICKS);
+                    poseStack.translate(0, -0.18 * bow, 0);
+                    poseStack.mulPose(Axis.XP.rotationDegrees(bow * 38));
+                } else if (entity.getPoseTicks() > 0) {
+                    float hit = Mth.sin((entity.getPoseTicks() - partialTick) * Mth.PI / 8);
+                    poseStack.translate(0, 0.12 * hit, 0.45 * hit);
+                    poseStack.mulPose(Axis.XP.rotationDegrees(12 * hit));
+                }
+                poseStack.mulPose(Axis.YP.rotationDegrees(bodyYaw));
+            } else if (dancing || speakerRave) {
                 float speed = dancing ? 0.48f : 0.34f;
                 float bounceAmp = dancing ? 0.24f : 0.12f;
                 float rollAmp = dancing ? 8.5f : 4.0f;
@@ -89,6 +104,7 @@ public class BaseNpcRenderer extends EntityRenderer<BaseNpcEntity> {
 
             GManMorphAnimatable anim = GManClientState.getAnimatable(entity.getUUID(), def);
             anim.updateForNpc(entity.getPoseTicks() > 0, netHeadYaw, headPitch);
+            if (royal) anim.moving = Math.abs(entity.getX() - entity.xo) + Math.abs(entity.getZ() - entity.zo) > 0.01;
 
             float scale = entity.getVisualHeight() / def.rawHeight;
             GManMorphRenderer renderer = GManClientState.getRenderer(def);
